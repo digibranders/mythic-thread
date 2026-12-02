@@ -11,6 +11,22 @@ const FIRST_Z = -4;
 const THREAD_COLOUR = 0x8d2a1a;
 const TUBE_SEGMENTS = 600;
 
+/** A blurred dark rectangle: the soft contact shadow a print casts on a wall. */
+function softShadowTexture(): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 320;
+  const ctx = c.getContext('2d');
+  if (!ctx) throw new Error('2D canvas context is unavailable');
+  ctx.shadowColor = 'rgba(40, 28, 14, 1)';
+  ctx.shadowBlur = 38;
+  ctx.fillStyle = '#000';
+  ctx.fillRect(-1000 + 56, 62, 144, 190);
+  ctx.shadowOffsetX = 1000;
+  ctx.fillRect(-1000 + 56, 62, 144, 190);
+  return new THREE.CanvasTexture(c);
+}
+
 /**
  * A spatial gallery: sketch plates hang in fog along a red thread, and the
  * camera rides the thread as the page scrolls.
@@ -36,8 +52,6 @@ export class Corridor {
   private raf = 0;
   private last = 0;
   private narrow = false;
-  private viewW = 1;
-  private viewH = 1;
   private readonly disposables: Array<{ dispose: () => void }> = [];
 
   constructor(private readonly opts: CorridorOptions) {
@@ -88,30 +102,31 @@ export class Corridor {
 
     // plates
     const plateGeo = new THREE.PlaneGeometry(2.4, 3.2);
-    const frameGeo = new THREE.PlaneGeometry(2.45, 3.25);
-    this.disposables.push(plateGeo, frameGeo);
+    const shadowGeo = new THREE.PlaneGeometry(3.1, 3.9);
+    const shadowTex = softShadowTexture();
+    this.disposables.push(plateGeo, shadowGeo, shadowTex);
     plates.forEach((source, i) => {
       const tex = new THREE.CanvasTexture(source);
       tex.colorSpace = THREE.SRGBColorSpace;
       tex.anisotropy = this.renderer.capabilities.getMaxAnisotropy();
       const mat = new THREE.MeshBasicMaterial({ map: tex });
-      const frameMat = new THREE.MeshBasicMaterial({ color: 0x2a1d10, transparent: true, opacity: 0.22 });
+      const shadowMat = new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, opacity: 0.5, depthWrite: false });
       const plate = new THREE.Mesh(plateGeo, mat);
-      const frame = new THREE.Mesh(frameGeo, frameMat);
-      frame.position.set(0.1, -0.12, -0.06);
+      const shadow = new THREE.Mesh(shadowGeo, shadowMat);
+      shadow.position.set(0.02, -0.16, -0.05);
       const group = new THREE.Group();
-      group.add(frame, plate);
+      group.add(shadow, plate);
       const side = i % 2 === 0 ? -1 : 1;
       const z = FIRST_Z - i * SPACING;
       group.userData = { side, baseX: side * 2.15, baseY: 0.1 + (i % 3) * 0.12, z, index: i };
       group.position.set(group.userData.baseX as number, group.userData.baseY as number, z);
-      group.rotation.y = -side * 0.34;
+      group.rotation.y = -side * 0.1;
       this.scene.add(group);
       this.meshes.push(group);
       this.plateZ.push(z);
       this.hoverTargets.push(plate);
       plate.userData = { index: i };
-      this.disposables.push(tex, mat, frameMat);
+      this.disposables.push(tex, mat, shadowMat);
     });
 
     window.addEventListener('pointermove', this.onPointer, { passive: true });
@@ -154,14 +169,12 @@ export class Corridor {
     this.camera.aspect = w / h;
     this.narrow = window.innerWidth < 1000;
     this.camera.fov = this.narrow ? 62 : 46;
-    this.viewW = w;
-    this.viewH = h;
-    this.applyView(0);
+    this.camera.updateProjectionMatrix();
     this.meshes.forEach((g) => {
       const side = g.userData.side as number;
       const baseX = side * (this.narrow ? 0.95 : 2.05);
       g.userData.baseX = baseX;
-      g.scale.setScalar(this.narrow ? 0.66 : 0.74);
+      g.scale.setScalar(this.narrow ? 0.7 : 0.86);
     });
     this.renderOnce();
   };
@@ -182,19 +195,8 @@ export class Corridor {
     this.renderer.render(this.scene, this.camera);
   }
 
-  /** The first print hangs right of centre beside the headline, then drifts to centre as the gallery begins. */
-  private applyView(p: number): void {
-    const settle = Math.min(1, p / 0.07);
-    // desktop: the print hangs right of the headline. phone: it hangs centred above it.
-    const x = this.narrow ? -this.viewW * 0.42 * (1 - settle) : -this.viewW * 0.43 * (1 - settle);
-    const y = this.narrow ? this.viewH * 0.3 * (1 - settle) : 0;
-    this.camera.setViewOffset(this.viewW, this.viewH, x, y, this.viewW, this.viewH);
-    this.camera.updateProjectionMatrix();
-  }
-
   private update(t: number): void {
     const p = this.current;
-    this.applyView(p);
     const at = this.curve.getPointAt(p);
     const ahead = this.curve.getPointAt(Math.min(1, p + 0.035));
     // ride just above the thread so it trails ahead as a fine line, not a wedge
@@ -226,7 +228,7 @@ export class Corridor {
       g.position.x = (g.userData.baseX as number) - side * nk * 0.25;
       g.position.y = (g.userData.baseY as number) + Math.sin(t * 0.6 + i) * 0.05;
       g.position.z = (g.userData.z as number) + nk * 0.5;
-      g.rotation.y = -side * (0.34 - nk * 0.16) + this.smoothPointer.x * 0.06;
+      g.rotation.y = -side * (0.1 - nk * 0.05) + this.smoothPointer.x * 0.04;
       const d = Math.abs(at.z - ((g.userData.z as number) + 4.6));
       if (d < best) {
         best = d;

@@ -71,31 +71,48 @@
 
     <main id="main">
       <!-- 1. Journey: hero + spatial sketchbook -->
-      <section class="journey" id="journey" data-nav="light" aria-labelledby="journey-h">
-        <div class="journey__stick" id="top">
-          <div class="stage">
-          <canvas class="journey__canvas" id="corridor" aria-hidden="true"></canvas>
-
-          <div class="hero" id="hero">
-            <p class="eyebrow">Real ink. Wearable chapters. Zero fillers.</p>
-            <h1 class="hero__title" id="journey-h">
+      <!-- 1. Hero: an unframed hang of drawings -->
+      <section class="hero" id="top" data-nav="light" aria-labelledby="hero-h">
+        <div class="hero__inner">
+          <div class="hero__copy">
+            <p class="hero__eyebrow">Real ink. Wearable chapters. Zero fillers.</p>
+            <h1 class="hero__title" id="hero-h">
               <span class="line"><span>Stories that walk</span></span>
               <span class="line"><span>out the <em>front door.</em></span></span>
             </h1>
-            <p class="hero__sub">
-              Hand-sketched tees and hoodies for men, women and children.
-            </p>
+            <p class="hero__sub">Hand-sketched tees and hoodies for men, women and children.</p>
             <div class="hero__actions">
               <a class="btn btn--ink" href="#wear">See it on cloth <span aria-hidden="true">↓</span></a>
               <a class="btn btn--glass" href="https://www.facebook.com/share/1EtgSa2Gnd/" target="_blank" rel="noopener noreferrer">Read on Facebook <span aria-hidden="true">↗</span></a>
             </div>
           </div>
-
-          <div class="caption" id="caption" aria-live="polite">
-            <p class="caption__num"><span id="capNum">01</span><i></i><span id="capTotal">06</span></p>
-            <h2 class="caption__title" id="capTitle">Kitten, looking up</h2>
-            <p class="caption__line" id="capLine">Ink on paper.</p>
+          <div class="hero__hang">
+            <figure class="art art--a">
+              <img src="/art/ganesha.jpg" width="515" height="640" alt="Pen and ink sketch of a dancing Ganesha with a yellow dhoti" fetchpriority="high" />
+              <figcaption><span>01</span> Dancing Ganesha<br />Ink on paper</figcaption>
+            </figure>
+            <figure class="art art--b">
+              <img src="/art/kitten.jpg" width="480" height="640" alt="Pen sketch of a fluffy kitten looking up" />
+              <figcaption><span>02</span> Kitten, looking up<br />Ink on paper</figcaption>
+            </figure>
+            <figure class="art art--c">
+              <img src="/art/street.jpg" width="488" height="640" alt="Pen sketch of an old town street with a bell tower" />
+              <figcaption><span>03</span> Old town street<br />Pen hatching</figcaption>
+            </figure>
           </div>
+        </div>
+      </section>
+
+      <!-- 2. Sketchbook: the spatial gallery -->
+      <section class="journey" id="journey" data-nav="light" aria-label="Sketchbook">
+        <div class="journey__stick">
+          <div class="stage">
+            <canvas class="journey__canvas" id="corridor" aria-hidden="true"></canvas>
+            <div class="caption" id="caption" aria-live="polite">
+              <p class="caption__num"><span id="capNum">01</span><i></i><span id="capTotal">06</span></p>
+              <h2 class="caption__title" id="capTitle">Kitten, looking up</h2>
+              <p class="caption__line" id="capLine">Ink on paper.</p>
+            </div>
           </div>
         </div>
       </section>

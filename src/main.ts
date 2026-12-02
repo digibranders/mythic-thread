@@ -134,7 +134,7 @@ function initConfigurator(stage: ShirtStage, plates: readonly HTMLCanvasElement[
 /* ───────── page ───────── */
 async function boot(): Promise<void> {
   const [plates] = await Promise.all([
-    fontsReady().then(() => Promise.all(ARTWORKS.map((m, i) => buildPlate(m, i)))),
+    fontsReady().then(() => Promise.all(ARTWORKS.map((m) => buildPlate(m)))),
     hold(reduced ? 0 : 900),
   ]);
 
@@ -251,9 +251,7 @@ async function boot(): Promise<void> {
   }
 
   // journey progress drives the corridor, hero and caption
-  const hero = must<HTMLElement>('#hero');
   const floatCta = must<HTMLElement>('#floatCta');
-  gsap.set(caption, { opacity: 0 });
 
   ScrollTrigger.create({
     trigger: '#journey',
@@ -262,11 +260,7 @@ async function boot(): Promise<void> {
     onUpdate: (self) => {
       const p = self.progress;
       corridor?.setProgress(p);
-      const heroO = 1 - clamp(p / 0.06);
-      hero.style.opacity = String(heroO);
-      hero.style.transform = `translateY(${(1 - heroO) * -40}px)`;
-      hero.style.pointerEvents = heroO < 0.3 ? 'none' : 'auto';
-      caption.style.opacity = String(clamp((p - 0.05) / 0.04) * (1 - clamp((p - 0.97) / 0.03)));
+      caption.style.opacity = String(1 - clamp((p - 0.97) / 0.03));
     },
     onToggle: (self) => corridor?.setRunning(self.isActive),
   });
@@ -369,8 +363,26 @@ async function boot(): Promise<void> {
     .to(preloader, { yPercent: -100, duration: reduced ? 0.01 : 1.1, ease: 'expo.inOut' })
     .set(preloader, { display: 'none' })
     .from('.hero__title .line > span', { yPercent: 110, duration: 1.3, stagger: 0.12 }, reduced ? 0 : '-=0.5')
-    .from('.hero .eyebrow, .hero__sub, .hero .btn', { y: 24, opacity: 0, duration: 1, stagger: 0.1 }, '-=0.9')
-    .from('.nav', { y: -60, opacity: 0, duration: 1 }, '-=1');
+    .from('.hero__eyebrow, .hero__sub, .hero__actions .btn', { y: 22, opacity: 0, duration: 1, stagger: 0.08 }, '-=1')
+    .from('.art', { clipPath: 'inset(0 0 100% 0)', duration: 1.5, stagger: 0.14, ease: 'expo.inOut' }, '-=1.2')
+    .from('.art img', { scale: 1.18, duration: 1.8, stagger: 0.14 }, '<')
+    .from('.nav', { y: -60, opacity: 0, duration: 1 }, '-=1.6');
+
+  // the hung drawings drift at slightly different speeds as the page scrolls away
+  if (!reduced) {
+    const drift: ReadonlyArray<readonly [string, number]> = [
+      ['.art--a', -7],
+      ['.art--b', 9],
+      ['.art--c', -12],
+    ];
+    drift.forEach(([sel, y]) => {
+      gsap.to(sel, {
+        yPercent: y,
+        ease: 'none',
+        scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true },
+      });
+    });
+  }
 }
 
 boot().catch((err: unknown) => {
