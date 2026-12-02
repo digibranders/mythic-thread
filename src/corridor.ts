@@ -53,9 +53,11 @@ export class Corridor {
     const startZ = 2.2;
     const endZ = lastZ + 2.4;
     const steps = Math.ceil((startZ - endZ) / 3.4);
+    // phones: keep the thread, and so the camera, close to the centre line
+    const sway = window.innerWidth < 1000 ? 0.16 : 0.95;
     for (let k = 0; k <= steps; k++) {
       const z = startZ + ((endZ - startZ) * k) / steps;
-      waypoints.push(new THREE.Vector3(Math.sin(k * 1.05) * 0.95, 0.1 + Math.sin(k * 0.7) * 0.28, z));
+      waypoints.push(new THREE.Vector3(Math.sin(k * 1.05) * sway, 0.1 + Math.sin(k * 0.7) * 0.28, z));
     }
     this.curve = new THREE.CatmullRomCurve3(waypoints, false, 'catmullrom', 0.5);
 
@@ -150,14 +152,14 @@ export class Corridor {
     const h = this.opts.canvas.clientHeight || window.innerHeight;
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
-    this.narrow = this.camera.aspect < 0.8;
+    this.narrow = window.innerWidth < 1000;
     this.camera.fov = this.narrow ? 62 : 46;
     this.viewW = w;
     this.viewH = h;
     this.applyView(0);
     this.meshes.forEach((g) => {
       const side = g.userData.side as number;
-      const baseX = side * (this.narrow ? 1.3 : 2.05);
+      const baseX = side * (this.narrow ? 0.95 : 2.05);
       g.userData.baseX = baseX;
       g.scale.setScalar(this.narrow ? 0.66 : 0.74);
     });
@@ -184,7 +186,7 @@ export class Corridor {
   private applyView(p: number): void {
     const settle = Math.min(1, p / 0.07);
     // desktop: the print hangs right of the headline. phone: it hangs centred above it.
-    const x = this.narrow ? -this.viewW * 0.5 * (1 - settle) : -this.viewW * 0.43 * (1 - settle);
+    const x = this.narrow ? -this.viewW * 0.42 * (1 - settle) : -this.viewW * 0.43 * (1 - settle);
     const y = this.narrow ? this.viewH * 0.3 * (1 - settle) : 0;
     this.camera.setViewOffset(this.viewW, this.viewH, x, y, this.viewW, this.viewH);
     this.camera.updateProjectionMatrix();
