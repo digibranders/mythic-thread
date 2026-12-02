@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mythic Thread | Hand-sketched tees and hoodies</title>
+    <meta
+      name="description"
+      content="Real ink. Wearable chapters. Zero fillers. Hand-sketched tees and hoodies for men, women and children, by Sanchita Bhattacharya (Titir Pakhi)."
+    />
+    <meta name="theme-color" content="#14110e" />
+    <meta property="og:title" content="Mythic Thread | Hand-sketched tees and hoodies" />
+    <meta property="og:description" content="Good art shouldn’t stay locked behind glass. Real ink, wearable chapters, zero fillers." />
+    <meta property="og:type" content="website" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2314110e'/%3E%3Cpath d='M8 23C12 9 20 9 24 23' fill='none' stroke='%23c9a257' stroke-width='2.4' stroke-linecap='round'/%3E%3Ccircle cx='24' cy='23' r='2.6' fill='%23b23a26'/%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://api.fontshare.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link href="https://api.fontshare.com/v2/css?f[]=gambetta@300,400,500&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <div class="preloader" id="preloader" aria-hidden="true">
+      <div class="preloader__mark">Mythic Thread</div>
+    </div>
+
+    <header class="nav" id="nav" data-theme="dark">
+      <a class="nav__logo" href="#top" aria-label="Mythic Thread, home">
+        <svg viewBox="0 0 40 40" width="32" height="32" aria-hidden="true">
+          <circle cx="20" cy="20" r="18.6" fill="none" stroke="currentColor" stroke-width="1.2" />
+          <circle cx="20" cy="20" r="13.2" fill="none" stroke="currentColor" stroke-width="1" />
+          <circle cx="20" cy="20" r="15.9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-dasharray="2.2 2.2" />
+          <text x="20" y="24.2" text-anchor="middle" font-family="Gambetta, Georgia, serif" font-size="11.5" font-weight="600" fill="currentColor">MT</text>
+        </svg>
+        <span>Mythic Thread</span>
+      </a>
+      <nav class="nav__links" aria-label="Primary">
+        <a href="#journey" data-spy="journey" data-hover>Sketchbook</a>
+        <a href="#wear" data-spy="wear" data-hover>Wear it</a>
+        <a href="#shop" data-spy="shop" data-hover>On cloth</a>
+        <a href="#maker" data-spy="maker" data-hover>The maker</a>
+      </nav>
+      <div class="nav__end">
+        <a class="nav__fb" href="https://www.facebook.com/share/1EtgSa2Gnd/" target="_blank" rel="noopener noreferrer" data-hover>Facebook <span aria-hidden="true">↗</span></a>
+        <button class="nav__burger" id="burger" type="button" aria-expanded="false" aria-controls="menu">
+          <span class="nav__burger-label" data-open="Menu" data-close="Close">Menu</span>
+          <span class="nav__burger-lines" aria-hidden="true"><i></i><i></i></span>
+        </button>
+      </div>
+    </header>
+
+    <div class="menu" id="menu" aria-hidden="true">
+      <nav class="menu__nav" aria-label="Menu">
+        <ol class="menu__list">
+          <li><a href="#journey" data-img="/art/street.jpg"><i>01</i><span>Sketchbook</span></a></li>
+          <li><a href="#wear" data-img="/art/kitten2.jpg"><i>02</i><span>Wear it</span></a></li>
+          <li><a href="#shop" data-img="/art/chairtee.jpg"><i>03</i><span>On cloth</span></a></li>
+          <li><a href="#maker" data-img="/art/tree.jpg"><i>04</i><span>The maker</span></a></li>
+        </ol>
+        <p class="menu__foot">
+          <a href="https://www.facebook.com/share/1EtgSa2Gnd/" target="_blank" rel="noopener noreferrer">Read my writings on Facebook ↗</a>
+          <a href="https://www.instagram.com/mythicthreadshop" target="_blank" rel="noopener noreferrer">Instagram ↗</a>
+        </p>
+      </nav>
+      <div class="menu__preview" aria-hidden="true">
+        <img id="menuImg" src="/art/street.jpg" alt="" width="488" height="640" />
+      </div>
+    </div>
+
+    <main id="main">
+      <!-- 1. Journey: hero + spatial sketchbook -->
+      <section class="journey" id="journey" data-nav="light" aria-labelledby="journey-h">
+        <div class="journey__stick" id="top">
+          <div class="stage">
+          <canvas class="journey__canvas" id="corridor" aria-hidden="true"></canvas>
+
+          <div class="hero" id="hero">
+            <p class="eyebrow">Real ink. Wearable chapters. Zero fillers.</p>
+            <h1 class="hero__title" id="journey-h">
+              <span class="line"><span>Stories that walk</span></span>
+              <span class="line"><span>out the <em>front door.</em></span></span>
+            </h1>
+            <p class="hero__sub">
+              Hand-sketched tees and hoodies for men, women and children.
+            </p>
+            <div class="hero__actions">
+              <a class="btn btn--ink" href="#wear">See it on cloth <span aria-hidden="true">↓</span></a>
+              <a class="btn btn--glass" href="https://www.facebook.com/share/1EtgSa2Gnd/" target="_blank" rel="noopener noreferrer">Read on Facebook <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+
+          <div class="caption" id="caption" aria-live="polite">
+            <p class="caption__num"><span id="capNum">01</span><i></i><span id="capTotal">06</span></p>
+            <h2 class="caption__title" id="capTitle">Kitten, looking up</h2>
+            <p class="caption__line" id="capLine">Ink on paper.</p>
+          </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Manifesto -->
+      <section class="manifesto" id="manifesto" data-nav="accent-red" aria-labelledby="manifesto-h">
+        <div class="wrap">
+          <p class="eyebrow eyebrow--ink">Why it exists</p>
+          <h2 class="manifesto__text" id="manifesto-h">
+            Good art shouldn’t stay locked behind glass, and good stories shouldn’t end on the last page.
+          </h2>
+          <ol class="steps">
+            <li><span>01</span><p>Every piece starts with a sketch.</p></li>
+            <li><span>02</span><p>It carries a bit of story.</p></li>
+            <li><span>03</span><p>It’s made to feel right at home on you.</p></li>
+          </ol>
+          <p class="manifesto__note">No hollow trends, just timeless art stitched for the modern street.</p>
+        </div>
+      </section>
+
+      <!-- 3. Wear it -->
+      <section class="wear" id="wear" data-nav="dark" aria-labelledby="wear-h">
+        <div class="wrap wear__grid">
+          <div class="wear__panel">
+            <p class="eyebrow">From ink to thread</p>
+            <h2 id="wear-h" class="wear__title">Choose a sketch.<br />See it on cloth.</h2>
+            <p class="wear__sub">
+              The same drawing for everyone, cut for men, women and children.
+            </p>
+
+            <fieldset class="ctl">
+              <legend>Piece</legend>
+              <div class="seg" role="radiogroup" aria-label="Piece">
+                <button type="button" role="radio" aria-checked="true" data-product="tee" data-hover>Tee</button>
+                <button type="button" role="radio" aria-checked="false" data-product="hoodie" data-hover>Hoodie</button>
+              </div>
+            </fieldset>
+            <fieldset class="ctl">
+              <legend>Cut</legend>
+              <div class="seg" role="radiogroup" aria-label="Cut">
+                <button type="button" role="radio" aria-checked="true" data-fit="men" data-hover>Men</button>
+                <button type="button" role="radio" aria-checked="false" data-fit="women" data-hover>Women</button>
+                <button type="button" role="radio" aria-checked="false" data-fit="kids" data-hover>Kids</button>
+              </div>
+            </fieldset>
+            <fieldset class="ctl">
+              <legend>Colour: <span id="swatchName">Marigold</span></legend>
+              <div class="swatches" id="swatches" role="radiogroup" aria-label="Colour"></div>
+            </fieldset>
+            <fieldset class="ctl">
+              <legend>Sketch: <span id="sketchName">Kitten, looking up</span></legend>
+              <div class="thumbs" id="thumbs" role="radiogroup" aria-label="Sketch"></div>
+            </fieldset>
+
+            <p class="wear__note">A preview. Printed pieces use the line work of each drawing in one colour.</p>
+            <a class="btn btn--ghost" href="https://www.facebook.com/share/1EtgSa2Gnd/" target="_blank" rel="noopener noreferrer" data-hover>
+              Ask about this piece on Facebook <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+
+          <div class="wear__stage" id="stage">
+            <div class="wear__glow" id="glow"></div>
+            <span class="wear__word" aria-hidden="true">WEAR</span>
+            <canvas id="shirtCanvas" role="img" aria-label="A garment printed with the selected ink sketch"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. On cloth -->
+      <section class="shop" id="shop" data-nav="light" aria-labelledby="shop-h">
+        <div class="wrap">
+          <p class="eyebrow eyebrow--ink">On cloth</p>
+          <h2 class="shop__title" id="shop-h">Tees and totes, printed from the drawings.</h2>
+          <div class="shop__grid">
+            <figure class="ph ph--chair"><img src="/art/chairtee.jpg" width="1200" height="1600" alt="White tee draped over a wooden chair, printed with a pen sketch of a monkey holding a toy" loading="lazy" /></figure>
+            <figure class="ph ph--hanger"><img src="/art/hangertee.jpg" width="640" height="862" alt="White tee on a hanger in a studio, printed with a sketch of a kitten looking up" loading="lazy" /></figure>
+            <figure class="ph ph--rack"><img src="/art/racktees.jpg" width="640" height="1046" alt="Two white tees on a rail, one printed with a stretching cat and one with a monkey" loading="lazy" /></figure>
+            <figure class="ph ph--totes"><img src="/art/totes.jpg" width="640" height="948" alt="Four canvas tote bags printed with ink sketches of a landscape, a bison, a harbour and a bare tree" loading="lazy" /></figure>
+            <figure class="ph ph--buffalo"><img src="/art/tee.jpg" width="361" height="640" alt="White tee printed with a figure riding a water buffalo and a line by Mahmoud Darwish" loading="lazy" /></figure>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Maker -->
+      <section class="maker" id="maker" data-nav="dark" aria-labelledby="maker-h">
+        <div class="wrap maker__grid">
+          <div class="maker__art"><img src="/art/street.jpg" width="488" height="640" alt="Pen sketch of an old town street with a bell tower, drawn in dense hatching" loading="lazy" /></div>
+          <div class="maker__copy">
+            <p class="eyebrow eyebrow--ink">The maker</p>
+            <h2 id="maker-h" class="maker__title">Sanchita Bhattacharya, <em>Titir Pakhi.</em></h2>
+            <p>
+              I started Mythic Thread to bridge sketchbooks, literature and daily streetwear. My t-shirts and hoodies are made for men, women and children alike. They are crafted to be effortlessly wearable for anyone, while holding subtle layers of meaning for those who look a little closer.
+            </p>
+            <p>
+              No loud gimmicks, no disposable hype. Just thoughtful art you can wear to a coffee shop, a gallery, or a late-night walk.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. Read -->
+      <section class="read" id="read" data-nav="accent" aria-labelledby="read-h">
+        <div class="marquee" aria-hidden="true">
+          <div class="marquee__track"><span>Real ink</span><i>✦</i><span>Wearable chapters</span><i>✦</i><span>Zero fillers</span><i>✦</i><span>Real ink</span><i>✦</i><span>Wearable chapters</span><i>✦</i><span>Zero fillers</span><i>✦</i><span>Real ink</span><i>✦</i><span>Wearable chapters</span><i>✦</i><span>Zero fillers</span><i>✦</i><span>Real ink</span><i>✦</i><span>Wearable chapters</span><i>✦</i><span>Zero fillers</span><i>✦</i></div>
+        </div>
+        <div class="wrap read__inner">
+          <p class="read__lead">
+            From quiet lines on my Facebook feed to light cotton on your shoulders, this is my world in thread.
+          </p>
+          <a class="read__link" id="read-h" href="https://www.facebook.com/share/1EtgSa2Gnd/" target="_blank" rel="noopener noreferrer" data-hover>
+            <span>Read my writings</span>
+            <span>on Facebook <b aria-hidden="true">↗</b></span>
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer" data-nav="dark">
+      <p class="footer__mark" aria-hidden="true">MYTHIC THREAD</p>
+      <div class="wrap footer__row">
+        <p>Mythic Thread. Hand-sketched tees and hoodies.</p>
+        <p>© 2026 Sanchita Bhattacharya</p>
+        <p class="footer__links">
+          <a href="https://www.facebook.com/share/1EtgSa2Gnd/" target="_blank" rel="noopener noreferrer" data-hover>Facebook ↗</a>
+          <a href="https://www.instagram.com/mythicthreadshop" target="_blank" rel="noopener noreferrer" data-hover>Instagram ↗</a>
+        </p>
+      </div>
+    </footer>
+
+    <a class="float-cta" id="floatCta" href="https://www.facebook.com/share/1EtgSa2Gnd/" target="_blank" rel="noopener noreferrer" data-hover>
+      Read my writings on Facebook <span aria-hidden="true">↗</span>
+    </a>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
