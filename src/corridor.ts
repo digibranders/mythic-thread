@@ -159,7 +159,7 @@ export class Corridor {
       const side = g.userData.side as number;
       const baseX = side * (this.narrow ? 1.3 : 2.05);
       g.userData.baseX = baseX;
-      g.scale.setScalar(this.narrow ? 0.66 : 0.9);
+      g.scale.setScalar(this.narrow ? 0.66 : 0.74);
     });
     this.renderOnce();
   };
@@ -184,7 +184,7 @@ export class Corridor {
   private applyView(p: number): void {
     const settle = Math.min(1, p / 0.07);
     // desktop: the print hangs right of the headline. phone: it hangs centred above it.
-    const x = this.narrow ? -this.viewW * 0.5 * (1 - settle) : -this.viewW * 0.4 * (1 - settle);
+    const x = this.narrow ? -this.viewW * 0.5 * (1 - settle) : -this.viewW * 0.43 * (1 - settle);
     const y = this.narrow ? this.viewH * 0.3 * (1 - settle) : 0;
     this.camera.setViewOffset(this.viewW, this.viewH, x, y, this.viewW, this.viewH);
     this.camera.updateProjectionMatrix();
