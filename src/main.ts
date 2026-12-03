@@ -114,6 +114,36 @@ function initConfigurator(stage: WearStage, plates: readonly HTMLCanvasElement[]
   apply(false);
 }
 
+/* ───────── footer name: two words part, a pencil jumps in between (after serious.business) ───────── */
+function initFooterName(): void {
+  const wrap = document.querySelector<HTMLElement>('.footer__markwrap');
+  const a = wrap?.querySelector<HTMLElement>('.fm__word--a');
+  const b = wrap?.querySelector<HTMLElement>('.fm__word--b');
+  const gap = wrap?.querySelector<HTMLElement>('.fm__gap');
+  const pencil = wrap?.querySelector<SVGElement>('.fm__pencil');
+  if (!wrap || !a || !b || !gap || !pencil || reduced) return;
+  const rises = [a, b].map((w) => w.querySelector<HTMLElement>('.fm__rise')).filter((el): el is HTMLElement => el !== null);
+
+  // start: both words below the line and pressed together, the pencil waiting under the floor
+  const squeeze = gap.getBoundingClientRect().width / 2;
+  gsap.set(rises, { yPercent: 115 });
+  gsap.set(a, { x: squeeze });
+  gsap.set(b, { x: -squeeze });
+  gsap.set(pencil, { yPercent: 150, rotation: 0 });
+
+  const tl = gsap.timeline({ paused: true });
+  tl.to(rises, { yPercent: 0, duration: 1.1, ease: 'expo.out', stagger: 0.09 })
+    .to([a, b], { x: 0, duration: 1, ease: 'expo.inOut' }, '-=0.45')
+    // the pencil leaps up into the opening gap, tilting as it goes, and overshoots a little
+    .to(pencil, { yPercent: -12, rotation: 24, duration: 0.8, ease: 'expo.out' }, '<0.12')
+    .to(pencil, { yPercent: 0, rotation: 20, duration: 0.4, ease: 'power2.inOut' })
+    // it lands on its tip with a small squash, then springs back
+    .to(pencil, { scaleY: 0.86, duration: 0.12, ease: 'power2.in' })
+    .to(pencil, { scaleY: 1, duration: 0.6, ease: 'elastic.out(1, 0.4)' });
+
+  ScrollTrigger.create({ trigger: wrap, start: 'top 94%', once: true, onEnter: () => tl.play() });
+}
+
 /* ───────── contact links ───────── */
 function wireWhatsApp(): void {
   document.querySelectorAll<HTMLAnchorElement>('a[data-wa]').forEach((a) => {
@@ -131,6 +161,7 @@ async function boot(): Promise<void> {
 
   wireWhatsApp();
   initCtaHover();
+  initFooterName();
 
   // smooth scroll
   let lenis: Lenis | null = null;
