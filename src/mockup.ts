@@ -62,6 +62,7 @@ function seeded(seed: number): () => number {
 }
 
 /** Wear the print down a little so it reads as ink on cloth, not a sticker. */
+/** `art` is already at print size, so the number of specks follows its area (1800 on a 1500 x 2000 layer). */
 function distress(art: HTMLCanvasElement, seed: number): HTMLCanvasElement {
   const out = document.createElement('canvas');
   out.width = art.width;
@@ -71,13 +72,18 @@ function distress(art: HTMLCanvasElement, seed: number): HTMLCanvasElement {
   ctx.drawImage(art, 0, 0);
   const r = seeded(seed);
   ctx.globalCompositeOperation = 'destination-out';
-  for (let i = 0; i < 1800; i++) {
+  const specks = Math.max(160, Math.round((1800 * art.width * art.height) / 3_000_000));
+  for (let i = 0; i < specks; i++) {
     ctx.fillStyle = `rgba(0,0,0,${0.2 + r() * 0.45})`;
     const s = 0.8 + r() * 2.6;
     ctx.fillRect(r() * out.width, r() * out.height, s, s);
   }
   return out;
 }
+
+/** The worn ink layer for one sketch on one piece at one size. It never changes, so it is built once. */
+const inkCache = new Map<string, HTMLCanvasElement>();
+const INK_CACHE_LIMIT = 30;
 
 function context(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
   const ctx = canvas.getContext('2d');
@@ -116,14 +122,28 @@ export async function drawMockup(canvas: HTMLCanvasElement, product: Product, mo
   const th = Math.max(1, Math.round(h * k));
 
   // the ink, partly taking on the colour and folds of the cloth beneath it
-  const ink = document.createElement('canvas');
-  ink.width = tw;
-  ink.height = th;
-  const ictx = context(ink);
-  ictx.drawImage(distress(art, 17), 0, 0, tw, th);
-  ictx.globalCompositeOperation = 'source-atop';
-  ictx.globalAlpha = 0.34;
-  ictx.drawImage(photo, px, py, w, h, 0, 0, tw, th);
+  const inkKey = `${motif.id}:${product}:${size}`;
+  let ink = inkCache.get(inkKey);
+  if (!ink) {
+    ink = document.createElement('canvas');
+    ink.width = tw;
+    ink.height = th;
+    const ictx = context(ink);
+    // work at about 1.5x the final size: the wear is made on a small canvas, not on the full ink layer
+    const work = document.createElement('canvas');
+    work.width = Math.round(tw * 1.5);
+    work.height = Math.round(th * 1.5);
+    context(work).drawImage(art, 0, 0, work.width, work.height);
+    ictx.drawImage(distress(work, 17), 0, 0, tw, th);
+    ictx.globalCompositeOperation = 'source-atop';
+    ictx.globalAlpha = 0.34;
+    ictx.drawImage(photo, px, py, w, h, 0, 0, tw, th);
+    if (inkCache.size >= INK_CACHE_LIMIT) {
+      const oldest = inkCache.keys().next().value;
+      if (oldest !== undefined) inkCache.delete(oldest);
+    }
+    inkCache.set(inkKey, ink);
+  }
 
   ctx.save();
   ctx.globalCompositeOperation = 'multiply';

@@ -45,7 +45,7 @@ export const ARTWORKS: readonly Artwork[] = [
     id: 'stretch',
     title: 'The stretch',
     line: 'Loose ink lines, tail to paws.',
-    src: '/art/stretch.jpg',
+    src: '/art/stretch.webp',
     ground: 'light',
     printable: true,
   },
@@ -53,7 +53,7 @@ export const ARTWORKS: readonly Artwork[] = [
     id: 'street',
     title: 'Old town street',
     line: 'Pen hatching, a bell tower, a street full of people.',
-    src: '/art/street.jpg',
+    src: '/art/street.webp',
     ground: 'light',
     printable: true,
   },
@@ -61,7 +61,7 @@ export const ARTWORKS: readonly Artwork[] = [
     id: 'tree',
     title: 'The old oak',
     line: 'An oak, and the field behind it.',
-    src: '/art/tree.jpg',
+    src: '/art/tree.webp',
     ground: 'light',
     printable: true,
   },
@@ -69,7 +69,7 @@ export const ARTWORKS: readonly Artwork[] = [
     id: 'blackcat',
     title: 'The black cat',
     line: 'Dense pen strokes, and one golden eye.',
-    src: '/art/blackcat.jpg',
+    src: '/art/blackcat.webp',
     ground: 'light',
     printable: true,
     inkFloor: 0.5,
@@ -78,7 +78,7 @@ export const ARTWORKS: readonly Artwork[] = [
     id: 'fish',
     title: 'The fish, rising',
     line: 'Fine pen work, fins and bubbles.',
-    src: '/art/fish.jpg',
+    src: '/art/fish.webp',
     ground: 'light',
     printable: true,
   },
@@ -86,7 +86,7 @@ export const ARTWORKS: readonly Artwork[] = [
     id: 'monkeys',
     title: 'Monkey and the toy',
     line: 'Scribbled ink, one hug.',
-    src: '/art/monkeys.jpg',
+    src: '/art/monkeys.webp',
     ground: 'light',
     printable: true,
   },
@@ -94,7 +94,7 @@ export const ARTWORKS: readonly Artwork[] = [
     id: 'squint',
     title: 'Kitten, eyes closed',
     line: 'Scribbled ink, a happy tongue.',
-    src: '/art/squint.jpg',
+    src: '/art/squint.webp',
     ground: 'light',
     printable: true,
   },
@@ -168,7 +168,8 @@ async function buildPrint(art: Artwork, ink: PrintInk): Promise<HTMLCanvasElemen
   const sy = Math.round(img.naturalHeight * cy);
   const sw = Math.round(img.naturalWidth * cw);
   const sh = Math.round(img.naturalHeight * ch);
-  const scale = 1.5;
+  // about 1100px on the long side: plenty for the biggest print, and far fewer pixels to lift ink from
+  const scale = Math.min(1.75, Math.max(1, 1100 / Math.max(sw, sh)));
   const canvas = document.createElement('canvas');
   canvas.width = Math.round(sw * scale);
   canvas.height = Math.round(sh * scale);

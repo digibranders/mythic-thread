@@ -62,8 +62,11 @@ export class Corridor {
 
   constructor(private readonly opts: CorridorOptions) {
     const { canvas, plates } = opts;
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+    // phones get a lighter renderer: no multisampling and a lower pixel ratio. The plates are flat and
+    // textured, so edges stay clean, and the saved fill rate keeps the scroll smooth.
+    const phone = window.innerWidth < 1000;
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: !phone, alpha: true, powerPreference: 'high-performance' });
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, phone ? 1.25 : 1.5));
     this.renderer.setClearColor(0x000000, 0);
     this.scene.fog = new THREE.FogExp2(0xf1ece2, 0.03);
 
@@ -122,7 +125,7 @@ export class Corridor {
     plates.forEach((source, i) => {
       const tex = new THREE.CanvasTexture(source);
       tex.colorSpace = THREE.SRGBColorSpace;
-      tex.anisotropy = this.renderer.capabilities.getMaxAnisotropy();
+      tex.anisotropy = Math.min(phone ? 4 : 8, this.renderer.capabilities.getMaxAnisotropy());
       const mat = new THREE.MeshBasicMaterial({ map: tex });
       const shadowMat = new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, opacity: 0.5, depthWrite: false });
       const plate = new THREE.Mesh(plateGeo, mat);

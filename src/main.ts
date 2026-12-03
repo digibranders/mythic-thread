@@ -4,7 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import { ARTWORKS, PRINTABLE, printLayer, type Artwork } from './art';
 import { buildPlate } from './plate';
-import { Corridor } from './corridor';
+import type { Corridor } from './corridor';
 import { drawLive } from './draw';
 import { initCtaHover } from './cta';
 import { whatsappUrl } from './contact';
@@ -64,10 +64,13 @@ function runLoader(): Promise<void> {
 
 async function fontsReady(): Promise<void> {
   const timeout = new Promise<void>((r) => setTimeout(r, 1800));
-  const loaded = Promise.all([
-    document.fonts.load('500 28px Gambetta'),
-    document.fonts.ready,
-  ]).then(() => undefined);
+  // the font stylesheets load without blocking the page; wait for them here, then for the faces themselves
+  const sheets = Array.from(document.querySelectorAll<HTMLLinkElement>('link[data-font]')).map((link) =>
+    link.sheet ? Promise.resolve() : new Promise<void>((resolve) => link.addEventListener('load', () => resolve(), { once: true })),
+  );
+  const loaded = Promise.all(sheets)
+    .then(() => Promise.all([document.fonts.load('500 28px Gambetta'), document.fonts.ready]))
+    .then(() => undefined);
   await Promise.race([loaded, timeout]);
 }
 
@@ -97,10 +100,10 @@ function initConfigurator(stage: WearStage, plates: readonly HTMLCanvasElement[]
   const apply = (animate = true): void => {
     const motif = PRINTABLE[motifIdx] ?? (PRINTABLE[0] as (typeof PRINTABLE)[number]);
     sketchName.textContent = motif.title;
-    void stage.setState(product, motif, animate);
+    // the big preview first; the three piece cards follow once it is on screen, so the click feels instant
+    void stage.setState(product, motif, animate).then(() => drawPieceThumbs(motif));
     const piece = product === 'bag' ? 'handbag' : product;
     askPiece.href = whatsappUrl(`Hi Mythic Thread, I'm interested in the ${piece} with the "${motif.title}" sketch.`);
-    void drawPieceThumbs(motif);
   };
 
   const radio = (group: Element, pick: (btn: HTMLElement) => boolean): void => {
@@ -283,9 +286,11 @@ async function boot(): Promise<void> {
   must<HTMLElement>('#capTotal').textContent = String(ARTWORKS.length).padStart(2, '0');
 
   let corridor: Corridor | null = null;
-  const initScenes = (plates: readonly HTMLCanvasElement[]): void => {
+  const initScenes = async (plates: readonly HTMLCanvasElement[]): Promise<void> => {
     try {
-      corridor = new Corridor({
+      // three.js is the biggest part of the bundle: it loads only now, after the page is up and the curtain has gone
+      const { Corridor: CorridorScene } = await import('./corridor');
+      corridor = new CorridorScene({
         canvas: must<HTMLCanvasElement>('#corridor'),
         plates,
         onActive: (i) => {
@@ -327,6 +332,18 @@ async function boot(): Promise<void> {
     }
 
     initConfigurator(new WearStage(must<HTMLCanvasElement>('#shirtCanvas')), plates);
+    // lift the ink from every sketch while the browser is idle, so the first click on each one is quick
+    void (async (): Promise<void> => {
+      for (const art of PRINTABLE) {
+        await new Promise<void>((resolve) => {
+          // Safari has no requestIdleCallback
+          const idle: ((cb: () => void, o?: { timeout: number }) => number) | undefined = window.requestIdleCallback?.bind(window);
+          if (idle) idle(() => resolve(), { timeout: 1500 });
+          else window.setTimeout(resolve, 120);
+        });
+        await printLayer(art, { ink: 'dark', accent: '#e2a82a' }).catch(() => undefined);
+      }
+    })();
     // the visitor may already be scrolling: bring the new scene up to the current scroll position
     corridor?.setProgress(journey.progress / ARRIVE_AT);
     corridor?.setRunning(journey.isActive);
@@ -413,9 +430,33 @@ async function boot(): Promise<void> {
       scrollTrigger: { trigger: '.steps', start: 'top 85%' },
     });
     // images are uncovered as they arrive, headings rise: one language for every section
+    // phones get a plain rise and fade, which the compositor handles on its own; the uncovering clip and the
+    // zoom repaint a large image on every frame and, with the img's own CSS transition, fought each other
+    const phoneScreen = window.matchMedia('(max-width: 999px)').matches;
     gsap.utils.toArray<HTMLElement>('.shop__fig .ph').forEach((el) => {
-      gsap.from(el, { clipPath: 'inset(0 0 100% 0)', duration: 1.4, ease: 'expo.inOut', scrollTrigger: { trigger: el, start: 'top 88%' } });
-      gsap.from(el.querySelector('img'), { scale: 1.18, duration: 1.9, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 88%' } });
+      const trigger = { trigger: el, start: 'top 92%' };
+      if (phoneScreen) {
+        gsap.from(el, { y: 32, opacity: 0, duration: 0.9, ease: 'power3.out', clearProps: 'transform,opacity', scrollTrigger: trigger });
+        return;
+      }
+      const img = el.querySelector<HTMLElement>('img');
+      gsap.from(el, { clipPath: 'inset(0 0 100% 0)', duration: 1.4, ease: 'expo.inOut', clearProps: 'clipPath', scrollTrigger: trigger });
+      if (img) {
+        gsap.from(img, {
+          scale: 1.18,
+          duration: 1.9,
+          ease: 'expo.out',
+          scrollTrigger: trigger,
+          // the CSS hover transition must not run against the tween
+          onStart: () => {
+            img.style.transition = 'none';
+          },
+          onComplete: () => {
+            gsap.set(img, { clearProps: 'transform' });
+            img.style.transition = '';
+          },
+        });
+      }
     });
     gsap.utils.toArray<HTMLElement>('.wear__title, .shop__title, .maker__title').forEach((el) => {
       gsap.from(el, { y: 36, opacity: 0, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 90%' } });
@@ -505,8 +546,7 @@ async function boot(): Promise<void> {
     .then(([plates]) => {
       // a beat after the curtain: let the hero's first frames paint before the heavy work
       window.setTimeout(() => {
-        initScenes(plates);
-        performance.mark('scenes-ready');
+        void initScenes(plates).then(() => performance.mark('scenes-ready'));
       }, reduced ? 0 : 250);
     })
     .catch((err: unknown) => console.error('Sketches failed to load', err));

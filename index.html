@@ -18,8 +18,13 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="preconnect" href="https://api.fontshare.com" />
-    <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
-    <link href="https://api.fontshare.com/v2/css?f[]=gambetta@300,400,500&display=swap" rel="stylesheet" />
+    <!-- the font stylesheets load without blocking the page (print media, switched on when they arrive) -->
+    <link data-font href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+    <link data-font href="https://api.fontshare.com/v2/css?f[]=gambetta@300,400,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+    <noscript>
+      <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+      <link href="https://api.fontshare.com/v2/css?f[]=gambetta@300,400,500&display=swap" rel="stylesheet" />
+    </noscript>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
@@ -187,15 +192,15 @@
           <h2 class="shop__title" id="shop-h">Tees and totes, printed from the drawings.</h2>
           <div class="shop__grid">
             <figure class="shop__fig">
-              <div class="ph"><img src="/art/chairtee.jpg" width="1200" height="1600" alt="White tee draped over a wooden chair, printed with a pen sketch of a monkey holding a toy" loading="lazy" /></div>
+              <div class="ph"><img src="/art/chairtee.webp" decoding="async" width="825" height="1100" alt="White tee draped over a wooden chair, printed with a pen sketch of a monkey holding a toy" loading="lazy" /></div>
               <figcaption><i>01</i> Tee, the monkey and the toy</figcaption>
             </figure>
             <figure class="shop__fig">
-              <div class="ph"><img src="/art/hangertee.jpg" width="640" height="862" alt="White tee on a hanger in a studio, printed with a sketch of a kitten looking up" loading="lazy" /></div>
+              <div class="ph"><img src="/art/hangertee.webp" decoding="async" width="640" height="862" alt="White tee on a hanger in a studio, printed with a sketch of a kitten looking up" loading="lazy" /></div>
               <figcaption><i>02</i> Tee, kitten looking up</figcaption>
             </figure>
             <figure class="shop__fig">
-              <div class="ph"><img src="/art/totes.jpg" width="640" height="948" alt="Four canvas tote bags printed with ink sketches of a landscape, a bison, a harbour and a bare tree" loading="lazy" /></div>
+              <div class="ph"><img src="/art/totes.webp" decoding="async" width="640" height="948" alt="Four canvas tote bags printed with ink sketches of a landscape, a bison, a harbour and a bare tree" loading="lazy" /></div>
               <figcaption><i>03</i> Totes, four sketches</figcaption>
             </figure>
           </div>
@@ -205,7 +210,7 @@
       <!-- 5. Maker -->
       <section class="maker" id="maker" data-nav="accent" aria-labelledby="maker-h">
         <div class="wrap maker__grid">
-          <div class="maker__art"><img src="/art/street.jpg" width="488" height="640" alt="Pen sketch of an old town street with a bell tower, drawn in dense hatching" loading="lazy" /></div>
+          <div class="maker__art"><img src="/art/street.webp" decoding="async" width="860" height="1100" alt="Pen sketch of an old town street with a bell tower, drawn in dense hatching" loading="lazy" /></div>
           <div class="maker__copy">
             <p class="eyebrow eyebrow--ink">The maker</p>
             <h2 id="maker-h" class="maker__title">Sanchita Bhattacharya, <em>Titir Pakhi.</em></h2>
