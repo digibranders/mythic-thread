@@ -233,8 +233,7 @@ img {
   padding: 0 var(--pad);
   color: var(--fg);
   background: var(--bg);
-  border-bottom: 1px solid color-mix(in srgb, var(--fg) 14%, transparent);
-  transition: color 0.4s, background 0.4s, border-color 0.4s;
+  transition: color 0.4s, background 0.4s;
 }
 /* the bar takes the ground of whatever it sits over */
 .nav[data-theme='accent'] {
