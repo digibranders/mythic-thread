@@ -62,15 +62,6 @@ export const ARTWORKS: readonly Artwork[] = [
     ground: 'light',
     printable: true,
   },
-  {
-    id: 'stag',
-    title: 'The stag',
-    line: 'I am a museum of everything I have ever loved.',
-    src: '/art/stag.jpg',
-    ground: 'dark',
-    crop: [0, 0.22, 1, 0.6],
-    printable: true,
-  },
 ];
 
 export const PRINTABLE: readonly Artwork[] = ARTWORKS.filter((a) => a.printable);

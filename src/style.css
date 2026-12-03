@@ -515,7 +515,7 @@ img {
 /* ───────── journey: hero and spatial sketchbook ───────── */
 .journey {
   position: relative;
-  height: 480vh;
+  height: 400vh;
 }
 .journey__stick {
   position: sticky;
