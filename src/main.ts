@@ -319,6 +319,14 @@ async function boot(): Promise<void> {
       stagger: 0.12,
       scrollTrigger: { trigger: '.steps', start: 'top 85%' },
     });
+    // images are uncovered as they arrive, headings rise: one language for every section
+    gsap.utils.toArray<HTMLElement>('.shop__fig .ph').forEach((el) => {
+      gsap.from(el, { clipPath: 'inset(0 0 100% 0)', duration: 1.4, ease: 'expo.inOut', scrollTrigger: { trigger: el, start: 'top 88%' } });
+      gsap.from(el.querySelector('img'), { scale: 1.18, duration: 1.9, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 88%' } });
+    });
+    gsap.utils.toArray<HTMLElement>('.wear__title, .shop__title, .maker__title').forEach((el) => {
+      gsap.from(el, { y: 36, opacity: 0, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 90%' } });
+    });
     gsap.from('.maker__art', {
       rotate: -3,
       y: 50,
