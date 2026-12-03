@@ -295,8 +295,8 @@ async function boot(): Promise<void> {
     },
   });
   ScrollTrigger.create({
-    trigger: '#read',
-    start: 'top 80%',
+    trigger: '.footer',
+    start: 'top 92%',
     end: 'bottom top',
     onToggle: (self) => {
       inRead = self.isActive;
@@ -351,14 +351,6 @@ async function boot(): Promise<void> {
       duration: 1.1,
       ease: 'expo.out',
       scrollTrigger: { trigger: '.maker__art', start: 'top 85%' },
-    });
-    gsap.from('.read__link span', {
-      yPercent: 40,
-      opacity: 0,
-      duration: 1,
-      ease: 'expo.out',
-      stagger: 0.12,
-      scrollTrigger: { trigger: '.read__link', start: 'top 88%' },
     });
   }
 
