@@ -185,7 +185,30 @@ async function boot(): Promise<void> {
     else lenis?.start();
     document.body.style.overflow = open && !lenis ? 'hidden' : '';
   };
-  burger.addEventListener('click', () => setMenu(!document.documentElement.classList.contains('menu-open')));
+  const isOpen = (): boolean => document.documentElement.classList.contains('menu-open');
+
+  // with a mouse the menu opens on hover. A short pause of intent keeps a stray sweep across the
+  // bar from opening it, and a click just after a hover-open is ignored so it does not snap shut.
+  const HOVER_INTENT_MS = 140;
+  const CLICK_GRACE_MS = 700;
+  const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  let hoverTimer = 0;
+  let hoverOpenedAt = -Infinity;
+  if (canHover) {
+    burger.addEventListener('pointerenter', (e) => {
+      if (e.pointerType !== 'mouse' || isOpen()) return;
+      hoverTimer = window.setTimeout(() => {
+        hoverOpenedAt = performance.now();
+        setMenu(true);
+      }, HOVER_INTENT_MS);
+    });
+    burger.addEventListener('pointerleave', () => window.clearTimeout(hoverTimer));
+  }
+  burger.addEventListener('click', () => {
+    window.clearTimeout(hoverTimer);
+    if (performance.now() - hoverOpenedAt < CLICK_GRACE_MS) return;
+    setMenu(!isOpen());
+  });
   menu.addEventListener('click', (e) => {
     if ((e.target as Element).closest('a')) setMenu(false);
   }, true);
