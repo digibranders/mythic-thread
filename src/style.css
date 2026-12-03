@@ -285,23 +285,39 @@ img {
   width: 24px;
   height: 24px;
 }
+/* the Menu pill: frosted glass, kept quiet. A fine light edge and one soft top highlight, nothing glossy. */
+.nav {
+  --glass-fill: rgba(255, 255, 255, 0.5);
+  --glass-edge: rgba(34, 34, 34, 0.1);
+  --glass-light: rgba(255, 255, 255, 0.7);
+}
+.nav[data-theme='dark'],
+.menu-open .nav {
+  --glass-fill: rgba(255, 255, 255, 0.1);
+  --glass-edge: rgba(255, 255, 255, 0.16);
+  --glass-light: rgba(255, 255, 255, 0.22);
+}
 .nav__menu {
   justify-self: center;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 36px;
-  padding: 0 20px;
+  height: 38px;
+  padding: 0 22px;
   border: 0;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--fg) 16%, transparent);
-  -webkit-backdrop-filter: blur(24px) saturate(1.2);
-  backdrop-filter: blur(24px) saturate(1.2);
+  background: var(--glass-fill);
+  -webkit-backdrop-filter: blur(22px) saturate(1.6);
+  backdrop-filter: blur(22px) saturate(1.6);
+  box-shadow: inset 0 0 0 1px var(--glass-edge), inset 0 1px 0 var(--glass-light);
   color: var(--fg);
   font: 500 13px/1 var(--sans);
   letter-spacing: 0.01em;
   cursor: pointer;
-  transition: background 0.5s cubic-bezier(0.165, 0.84, 0.44, 1), color 0.5s cubic-bezier(0.165, 0.84, 0.44, 1);
+  transition: background 0.45s cubic-bezier(0.165, 0.84, 0.44, 1), transform 0.45s cubic-bezier(0.165, 0.84, 0.44, 1), color 0.45s;
+}
+.nav__menu:active {
+  transform: scale(0.97);
 }
 .nav__menu-label {
   display: block;
@@ -554,7 +570,7 @@ img {
 /* ───────── journey: hero and spatial sketchbook ───────── */
 .journey {
   position: relative;
-  height: 400vh;
+  height: 560vh;
 }
 .journey__stick {
   position: sticky;
@@ -1454,10 +1470,9 @@ img {
   }
 }
 @media (hover: hover) {
-  .nav__menu:hover,
-  .menu-open .nav__menu:hover {
-    background: var(--fg);
-    color: var(--bg);
+  .nav__menu:hover {
+    background: color-mix(in srgb, var(--glass-fill) 100%, var(--fg) 8%);
+    transform: scale(1.03);
   }
   .nav__menu:hover .nav__menu-label {
     transform: translateY(-1px);

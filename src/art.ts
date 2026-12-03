@@ -19,6 +19,8 @@ export interface Artwork {
   /** Where to centre the crop when the image is fitted to a plate, 0 to 1. */
   readonly focusY?: number;
   readonly printable: boolean;
+  /** How much paper shadow to ignore when lifting ink, 0 to 1 (default 0.27). Raise it for photos with a shadow across the paper. */
+  readonly inkFloor?: number;
 }
 
 export const ARTWORKS: readonly Artwork[] = [
@@ -59,6 +61,31 @@ export const ARTWORKS: readonly Artwork[] = [
     title: 'The old oak',
     line: 'An oak, and the field behind it.',
     src: '/art/tree.jpg',
+    ground: 'light',
+    printable: true,
+  },
+  {
+    id: 'blackcat',
+    title: 'The black cat',
+    line: 'Dense pen strokes, and one golden eye.',
+    src: '/art/blackcat.jpg',
+    ground: 'light',
+    printable: true,
+    inkFloor: 0.5,
+  },
+  {
+    id: 'fish',
+    title: 'The fish, rising',
+    line: 'Fine pen work, fins and bubbles.',
+    src: '/art/fish.jpg',
+    ground: 'light',
+    printable: true,
+  },
+  {
+    id: 'monkeys',
+    title: 'Monkey and the toy',
+    line: 'Scribbled ink, one hug.',
+    src: '/art/monkeys.jpg',
     ground: 'light',
     printable: true,
   },
@@ -154,6 +181,7 @@ async function buildPrint(art: Artwork, ink: PrintInk): Promise<HTMLCanvasElemen
   const fg = dark ? percentile(hist, total, 0.995) : percentile(hist, total, 0.02);
   const span = Math.max(24, Math.abs(bg - fg));
 
+  const floor = art.inkFloor ?? 0.27;
   const [ir, ig, ib] = hexToRgb(INKS[ink.ink]);
   const [ar, ag, ab] = hexToRgb(ink.accent ?? '#000000');
 
@@ -165,7 +193,7 @@ async function buildPrint(art: Artwork, ink: PrintInk): Promise<HTMLCanvasElemen
     let a = dark ? (l - bg) / span : (bg - l) / span;
     a = Math.min(1, Math.max(0, a));
     // lift paper tone and vignette out entirely, keep only the pen
-    a = Math.min(1, Math.max(0, (a - 0.27) / 0.66));
+    a = Math.min(1, Math.max(0, (a - floor) / (0.93 - floor)));
     a = Math.pow(a, 0.8);
 
     // a turmeric-yellow passage keeps its colour as a spot accent
