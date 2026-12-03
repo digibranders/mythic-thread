@@ -432,7 +432,8 @@ img {
 .hero__hang {
   order: 3;
   position: relative;
-  height: 344px;
+  /* scales with the art, which is sized in % of the width */
+  height: calc(100vw - 4px);
   margin: 22px 0 26px;
 }
 .art {
@@ -1086,8 +1087,10 @@ img {
     font-size: clamp(3.4rem, 8vw, 5.6rem);
   }
   .hero__hang {
-    height: 500px;
+    height: 66vw;
   }
+  .art--a { width: 45%; }
+  .art--b { top: 28%; width: 32%; }
   .hero__sub {
     font-size: 17px;
   }
