@@ -7,6 +7,7 @@ import { buildPlate } from './plate';
 import { Corridor } from './corridor';
 import { ShirtStage } from './stage';
 import { drawLive } from './draw';
+import { whatsappUrl } from './contact';
 import { CLOTH, drawGarment, GARMENT_SIZE, type Fit, type GarmentState, type Product } from './garment';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -66,6 +67,7 @@ function initConfigurator(stage: ShirtStage, plates: readonly HTMLCanvasElement[
   const thumbBox = must<HTMLElement>('#thumbs');
   const sketchName = must<HTMLElement>('#sketchName');
   const cutCtl = must<HTMLElement>('#cutCtl');
+  const askPiece = must<HTMLAnchorElement>('#askPiece');
 
   let product: Product = 'tee';
   let fit: Fit = 'men';
@@ -83,6 +85,9 @@ function initConfigurator(stage: ShirtStage, plates: readonly HTMLCanvasElement[
     const plate = plates[ARTWORKS.indexOf(motif)] ?? (plates[0] as HTMLCanvasElement);
     sketchName.textContent = motif.title;
     void stage.setState(s, motif, plate, animate);
+    const piece = s.product === 'bag' ? 'handbag' : s.product;
+    const cut = s.product === 'bag' ? '' : ` (${s.fit})`;
+    askPiece.href = whatsappUrl(`Hi Mythic Thread, I'm interested in the ${piece}${cut} with the "${motif.title}" sketch.`);
     void drawPieceThumbs(motif, fit);
   };
 
@@ -136,6 +141,13 @@ function initConfigurator(stage: ShirtStage, plates: readonly HTMLCanvasElement[
   apply(false);
 }
 
+/* ───────── contact links ───────── */
+function wireWhatsApp(): void {
+  document.querySelectorAll<HTMLAnchorElement>('a[data-wa]').forEach((a) => {
+    a.href = whatsappUrl('Hi Mythic Thread, I found you on your website and would like to know more.');
+  });
+}
+
 /* ───────── page ───────── */
 async function boot(): Promise<void> {
   const [plates] = await Promise.all([
@@ -143,6 +155,8 @@ async function boot(): Promise<void> {
     hold(reduced ? 0 : 900),
   ]);
 
+
+  wireWhatsApp();
 
   // smooth scroll
   let lenis: Lenis | null = null;
