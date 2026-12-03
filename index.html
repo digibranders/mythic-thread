@@ -36,36 +36,47 @@
         </svg>
         <span>Mythic Thread</span>
       </a>
-      <nav class="nav__links" aria-label="Primary">
-        <a href="#journey" data-spy="journey" data-hover>Sketchbook</a>
-        <a href="#wear" data-spy="wear" data-hover>Wear it</a>
-        <a href="#shop" data-spy="shop" data-hover>On cloth</a>
-        <a href="#maker" data-spy="maker" data-hover>The maker</a>
-      </nav>
-      <div class="nav__end">
-        <a class="nav__fb" href="https://www.facebook.com/share/1EtgSa2Gnd/" target="_blank" rel="noopener noreferrer" data-hover>Facebook <span aria-hidden="true">↗</span></a>
-        <button class="nav__burger" id="burger" type="button" aria-expanded="false" aria-controls="menu">
-          <span class="nav__burger-label" data-open="Menu" data-close="Close">Menu</span>
-          <span class="nav__burger-lines" aria-hidden="true"><i></i><i></i></span>
-        </button>
-      </div>
+      <button class="nav__menu" id="burger" type="button" aria-expanded="false" aria-controls="menu">
+        <span class="nav__menu-label" data-open="Menu" data-close="Close">Menu</span>
+      </button>
+      <a class="nav__bird" href="#maker" aria-label="The maker, Sanchita Bhattacharya">
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <path d="M23,10 C20,5 16,3 12,3 M25,12 C23,6 21,3 18,1" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
+          <path d="M27,14 C31,10 38,12 38,19 C38,23 36,26 38,30 C42,36 54,34 62,30 C58,42 46,52 30,50 C16,48 10,38 14,28 C17,21 22,19 27,14 Z" fill="currentColor" />
+          <circle cx="31" cy="17" r="1.7" fill="var(--bg)" />
+          <path d="M38,16 L46,17 L38,21 Z" fill="currentColor" />
+          <path d="M26,50 L25,61 M32,51 L33,61" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
+        </svg>
+      </a>
     </header>
 
     <div class="menu" id="menu" aria-hidden="true">
       <nav class="menu__nav" aria-label="Menu">
         <ol class="menu__list">
-          <li><a href="#journey" data-img="/art/street.jpg"><i>01</i><span>Sketchbook</span></a></li>
-          <li><a href="#wear" data-img="/art/kitten2.jpg"><i>02</i><span>Wear it</span></a></li>
-          <li><a href="#shop" data-img="/art/chairtee.jpg"><i>03</i><span>On cloth</span></a></li>
-          <li><a href="#maker" data-img="/art/tree.jpg"><i>04</i><span>The maker</span></a></li>
+          <li style="--i: 0"><a href="#top" data-spy="top">Home</a></li>
+          <li style="--i: 1"><a href="#journey" data-spy="journey">Sketchbook</a></li>
+          <li style="--i: 2"><a href="#wear" data-spy="wear">Wear it</a></li>
+          <li style="--i: 3"><a href="#shop" data-spy="shop">On cloth</a></li>
+          <li style="--i: 4"><a href="#maker" data-spy="maker">The maker</a></li>
         </ol>
-        <p class="menu__foot">
-          <a href="https://www.facebook.com/share/1EtgSa2Gnd/" target="_blank" rel="noopener noreferrer">Read my writings on Facebook ↗</a>
-          <a href="https://www.instagram.com/mythicthreadshop" target="_blank" rel="noopener noreferrer">Instagram ↗</a>
-        </p>
       </nav>
-      <div class="menu__preview" aria-hidden="true">
-        <img id="menuImg" src="/art/street.jpg" alt="" width="488" height="640" />
+      <div class="menu__info">
+        <div>
+          <h3>Say hello</h3>
+          <a data-wa href="#" target="_blank" rel="noopener noreferrer">WhatsApp ↗</a>
+        </div>
+        <div>
+          <h3>Follow us</h3>
+          <a href="https://www.instagram.com/mythicthreadshop" target="_blank" rel="noopener noreferrer">Instagram ↗</a>
+          <a href="https://www.facebook.com/share/1EtgSa2Gnd/" target="_blank" rel="noopener noreferrer">Facebook ↗</a>
+        </div>
+        <div>
+          <h3>Pieces</h3>
+          <a href="#wear">Tees</a>
+          <a href="#wear">Hoodies</a>
+          <a href="#wear">Handbags</a>
+        </div>
+        <p class="menu__copy">© 2026 Sanchita Bhattacharya</p>
       </div>
     </div>
 

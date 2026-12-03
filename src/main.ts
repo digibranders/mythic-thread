@@ -141,11 +141,10 @@ async function boot(): Promise<void> {
     gsap.ticker.lagSmoothing(0);
   }
 
-  // full-screen menu (small screens). Registered before the anchor handler so it closes first.
+  // full-screen menu. Registered before the anchor handler so it closes first.
   const burger = must<HTMLButtonElement>('#burger');
   const menu = must<HTMLElement>('#menu');
-  const burgerLabel = must<HTMLElement>('.nav__burger-label');
-  const menuImg = must<HTMLImageElement>('#menuImg');
+  const burgerLabel = must<HTMLElement>('.nav__menu-label');
   const setMenu = (open: boolean): void => {
     document.documentElement.classList.toggle('menu-open', open);
     burger.setAttribute('aria-expanded', String(open));
@@ -165,20 +164,6 @@ async function boot(): Promise<void> {
       burger.focus();
     }
   });
-  menu.querySelectorAll<HTMLAnchorElement>('a[data-img]').forEach((a) => {
-    const swap = (): void => {
-      const next = a.dataset.img;
-      if (!next || menuImg.getAttribute('src') === next) return;
-      menuImg.classList.add('is-swapping');
-      window.setTimeout(() => {
-        menuImg.src = next;
-        menuImg.classList.remove('is-swapping');
-      }, 180);
-    };
-    a.addEventListener('pointerenter', swap);
-    a.addEventListener('focus', swap);
-  });
-
   document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((a) => {
     a.addEventListener('click', (e) => {
       const id = a.getAttribute('href');
@@ -284,7 +269,7 @@ async function boot(): Promise<void> {
   // nav hides on the way down, returns on the way up
   const nav = must<HTMLElement>('#nav');
   // the bar takes the colour of whatever it sits over, and marks where you are
-  const spyLinks = document.querySelectorAll<HTMLAnchorElement>('.nav__links a[data-spy]');
+  const spyLinks = document.querySelectorAll<HTMLAnchorElement>('.menu__list a[data-spy]');
   document.querySelectorAll<HTMLElement>('[data-nav]').forEach((section) => {
     const enter = (): void => {
       nav.dataset.theme = section.dataset.nav ?? 'dark';
