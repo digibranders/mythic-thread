@@ -1019,28 +1019,89 @@ img {
   flex-wrap: wrap;
   gap: 10px;
 }
-.footer__strip {
+.footer__line {
+  position: relative;
+  margin-top: 56px;
+  padding-top: 6px;
+}
+.footer__thread {
+  position: absolute;
+  top: 0;
+  left: calc(var(--pad) * -1);
+  width: calc(100% + var(--pad) * 2);
+  height: 32px;
+  overflow: visible;
+  pointer-events: none;
+}
+.footer__thread path {
+  stroke: var(--terracotta);
+  stroke-width: 2.4px;
+  stroke-linecap: round;
+}
+.footer__prints {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  margin-top: 44px;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
-.footer__strip a {
+.footer__prints li {
+  --sag: 28px;
+  position: relative;
+  /* each print hangs from where the thread has sagged to */
+  margin-top: calc(var(--sag) * var(--k, 1) - 2px);
+  transform-origin: 50% 0;
+  transform: rotate(var(--r, 0deg));
+  animation: hang-sway 6s ease-in-out var(--d, 0s) infinite alternate;
+}
+.footer__prints li:nth-child(1) { --k: 0.556; }
+.footer__prints li:nth-child(2) { --k: 1; }
+.footer__prints li:nth-child(3) { --k: 0.556; }
+.footer__prints li:nth-child(n + 4) {
+  display: none;
+}
+/* the wooden peg */
+.footer__prints li::before {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  top: -12px;
+  left: 50%;
+  width: 11px;
+  height: 26px;
+  margin-left: -5.5px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #d8c29a, #bfa377);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(60, 40, 15, 0.25);
+}
+.footer__prints li::after {
+  content: '';
+  position: absolute;
+  z-index: 3;
+  top: 2px;
+  left: 50%;
+  width: 11px;
+  height: 1.5px;
+  margin-left: -5.5px;
+  background: rgba(60, 40, 15, 0.45);
+}
+.footer__prints a {
   display: block;
   overflow: hidden;
   aspect-ratio: 3 / 4;
   border-radius: 2px;
-  background: rgba(250, 248, 245, 0.06);
+  background: #faf8f5;
+  box-shadow: 0 14px 24px -12px rgba(0, 0, 0, 0.7);
 }
-.footer__strip a:nth-child(n + 4) {
-  display: none;
-}
-.footer__strip img {
+.footer__prints img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  opacity: 0.92;
-  transition: transform 0.7s var(--ease, ease), opacity 0.4s;
+}
+@keyframes hang-sway {
+  from { transform: rotate(calc(var(--r, 0deg) - 1.4deg)); }
+  to { transform: rotate(calc(var(--r, 0deg) + 1.4deg)); }
 }
 .footer__follow {
   display: flex;
@@ -1105,17 +1166,42 @@ img {
   font-size: 15px;
   color: rgba(250, 248, 245, 0.82);
 }
+.footer__markwrap {
+  position: relative;
+  margin-top: 44px;
+  user-select: none;
+}
 .footer__mark {
-  margin: 40px 0 0;
+  margin: 0;
   text-align: center;
   white-space: nowrap;
   font-family: var(--serif);
-  font-weight: 300;
-  font-size: 12vw;
-  line-height: 0.82;
-  letter-spacing: -0.01em;
-  color: rgba(250, 248, 245, 0.08);
-  user-select: none;
+  font-weight: 500;
+  font-size: 11.6vw;
+  line-height: 0.86;
+  letter-spacing: -0.015em;
+  /* the letters are cut from one of the ink drawings */
+  color: transparent;
+  background: #efe7d6 url('/art/street.jpg') center 38% / 130% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+.footer__stitch {
+  position: absolute;
+  left: 2%;
+  right: 2%;
+  top: 22%;
+  width: 96%;
+  height: 56%;
+  overflow: visible;
+  pointer-events: none;
+}
+.footer__stitch path {
+  stroke: #e0583a;
+  stroke-width: 4px;
+  stroke-linecap: round;
+  stroke-dasharray: 12 9;
+  filter: drop-shadow(0 1.5px 1px rgba(0, 0, 0, 0.5));
 }
 .footer__base {
   display: flex;
@@ -1472,13 +1558,26 @@ img {
     align-items: end;
     gap: 40px;
   }
-  .footer__strip {
-    grid-template-columns: repeat(5, 1fr);
-    gap: 12px;
-    margin-top: 64px;
+  .footer__line {
+    margin-top: 72px;
   }
-  .footer__strip a:nth-child(n + 4) {
+  .footer__prints {
+    grid-template-columns: repeat(5, 1fr);
+    gap: 16px;
+  }
+  .footer__prints li {
+    --sag: 44px;
+  }
+  .footer__prints li:nth-child(1),
+  .footer__prints li:nth-child(5) { --k: 0.36; }
+  .footer__prints li:nth-child(2),
+  .footer__prints li:nth-child(4) { --k: 0.84; }
+  .footer__prints li:nth-child(3) { --k: 1; }
+  .footer__prints li:nth-child(n + 4) {
     display: block;
+  }
+  .footer__thread {
+    height: 48px;
   }
   .footer__grid {
     grid-template-columns: 1.7fr 1fr 1fr 1fr;
@@ -1489,15 +1588,18 @@ img {
   .footer__brand {
     grid-column: auto;
   }
+  .footer__markwrap {
+    margin-top: 64px;
+  }
   .footer__mark {
-    margin-top: 56px;
-    font-size: 12vw;
+    font-size: 11.6vw;
   }
 }
 @media (hover: hover) {
-  .footer__strip a:hover img {
-    transform: scale(1.05);
-    opacity: 1;
+  .footer__prints li:hover {
+    animation-play-state: paused;
+    transform: rotate(0deg) translateY(4px) scale(1.04);
+    z-index: 3;
   }
   .footer__col a:hover,
   .footer__base a:hover,
@@ -1654,7 +1756,8 @@ body,
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .marquee__track {
+  .marquee__track,
+  .footer__prints li {
     animation: none;
   }
   * {
