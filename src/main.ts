@@ -2,13 +2,12 @@ import './style.css';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
-import { ARTWORKS, PRINTABLE, printLayer, type Artwork } from './art';
+import { ARTWORKS, PRINTABLE, type Artwork } from './art';
 import { buildPlate } from './plate';
 import { Corridor } from './corridor';
-import { ShirtStage } from './stage';
 import { drawLive } from './draw';
 import { whatsappUrl } from './contact';
-import { CLOTH, drawGarment, GARMENT_SIZE, type Fit, type GarmentState, type Product } from './garment';
+import { drawMockup, WearStage, type Product } from './mockup';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -42,53 +41,35 @@ async function fontsReady(): Promise<void> {
 }
 
 /* ───────── piece cards: each shows the chosen sketch on that piece ───────── */
-const thumbScratch = document.createElement('canvas');
 let thumbRun = 0;
-async function drawPieceThumbs(motif: Artwork, fit: Fit): Promise<void> {
+async function drawPieceThumbs(motif: Artwork): Promise<void> {
   const run = ++thumbRun;
   const cards = document.querySelectorAll<HTMLCanvasElement>('canvas[data-thumb]');
   for (const card of cards) {
     const product: Product = card.dataset.thumb === 'hoodie' ? 'hoodie' : card.dataset.thumb === 'bag' ? 'bag' : 'tee';
-    const cloth = CLOTH[product];
-    const art = await printLayer(motif, { ink: cloth.print, accent: cloth.accent });
+    await drawMockup(card, product, motif, card.width);
     if (run !== thumbRun) return;
-    drawGarment(thumbScratch, { product, fit, swatch: cloth }, art);
-    const ctx = card.getContext('2d');
-    if (!ctx) continue;
-    ctx.clearRect(0, 0, card.width, card.height);
-    ctx.drawImage(thumbScratch, 0, 0, GARMENT_SIZE, GARMENT_SIZE, 0, 0, card.width, card.height);
-    // let the browser breathe between the heavy draws
+    // let the browser breathe between draws
     await new Promise<void>((r) => setTimeout(r, 0));
   }
 }
 
 /* ───────── wear-it configurator ───────── */
-function initConfigurator(stage: ShirtStage, plates: readonly HTMLCanvasElement[]): void {
+function initConfigurator(stage: WearStage, plates: readonly HTMLCanvasElement[]): void {
   const thumbBox = must<HTMLElement>('#thumbs');
   const sketchName = must<HTMLElement>('#sketchName');
-  const cutCtl = must<HTMLElement>('#cutCtl');
   const askPiece = must<HTMLAnchorElement>('#askPiece');
 
   let product: Product = 'tee';
-  let fit: Fit = 'men';
   let motifIdx = 0;
 
-  const state = (): GarmentState => ({
-    product,
-    fit,
-    swatch: CLOTH[product],
-  });
-
   const apply = (animate = true): void => {
-    const s = state();
     const motif = PRINTABLE[motifIdx] ?? (PRINTABLE[0] as (typeof PRINTABLE)[number]);
-    const plate = plates[ARTWORKS.indexOf(motif)] ?? (plates[0] as HTMLCanvasElement);
     sketchName.textContent = motif.title;
-    void stage.setState(s, motif, plate, animate);
-    const piece = s.product === 'bag' ? 'handbag' : s.product;
-    const cut = s.product === 'bag' ? '' : ` (${s.fit})`;
-    askPiece.href = whatsappUrl(`Hi Mythic Thread, I'm interested in the ${piece}${cut} with the "${motif.title}" sketch.`);
-    void drawPieceThumbs(motif, fit);
+    void stage.setState(product, motif, animate);
+    const piece = product === 'bag' ? 'handbag' : product;
+    askPiece.href = whatsappUrl(`Hi Mythic Thread, I'm interested in the ${piece} with the "${motif.title}" sketch.`);
+    void drawPieceThumbs(motif);
   };
 
   const radio = (group: Element, pick: (btn: HTMLElement) => boolean): void => {
@@ -101,15 +82,6 @@ function initConfigurator(stage: ShirtStage, plates: readonly HTMLCanvasElement[
     btn.addEventListener('click', () => {
       const p = btn.dataset.product;
       product = p === 'hoodie' || p === 'bag' ? p : 'tee';
-      cutCtl.hidden = product === 'bag';
-      radio(btn.parentElement as Element, (b) => b === btn);
-      apply();
-    });
-  });
-  document.querySelectorAll<HTMLButtonElement>('[data-fit]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const v = btn.dataset.fit;
-      fit = v === 'women' || v === 'kids' ? v : 'men';
       radio(btn.parentElement as Element, (b) => b === btn);
       apply();
     });
@@ -224,7 +196,6 @@ async function boot(): Promise<void> {
   must<HTMLElement>('#capTotal').textContent = String(ARTWORKS.length).padStart(2, '0');
 
   let corridor: Corridor | null = null;
-  let stage: ShirtStage | null = null;
   try {
     corridor = new Corridor({
       canvas: must<HTMLCanvasElement>('#corridor'),
@@ -253,8 +224,6 @@ async function boot(): Promise<void> {
         });
       },
     });
-    stage = new ShirtStage(must<HTMLCanvasElement>('#shirtCanvas'), must<HTMLElement>('#stage'));
-    initConfigurator(stage, plates);
   } catch (err) {
     console.error('WebGL scene unavailable, showing static fallback', err);
     const strip = document.createElement('div');
@@ -268,6 +237,8 @@ async function boot(): Promise<void> {
     });
     must<HTMLElement>('.journey__stick').append(strip);
   }
+
+  initConfigurator(new WearStage(must<HTMLCanvasElement>('#shirtCanvas')), plates);
 
   // journey progress drives the corridor, hero and caption
   const floatCta = must<HTMLElement>('#floatCta');
@@ -283,16 +254,6 @@ async function boot(): Promise<void> {
     },
     onToggle: (self) => corridor?.setRunning(self.isActive),
   });
-
-  if (stage) {
-    const s = stage;
-    ScrollTrigger.create({
-      trigger: '#wear',
-      start: 'top bottom',
-      end: 'bottom top',
-      onToggle: (self) => s.setRunning(self.isActive),
-    });
-  }
 
   // floating pill: appears after the hero, hides while the Facebook section is in view
   let pastHero = false;
