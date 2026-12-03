@@ -2,12 +2,12 @@ import './style.css';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
-import { ARTWORKS, PRINTABLE } from './art';
+import { ARTWORKS, PRINTABLE, printLayer, type Artwork } from './art';
 import { buildPlate } from './plate';
 import { Corridor } from './corridor';
 import { ShirtStage } from './stage';
 import { drawLive } from './draw';
-import { SWATCHES, type Fit, type GarmentState, type Product } from './garment';
+import { CLOTH, drawGarment, GARMENT_SIZE, type Fit, type GarmentState, type Product } from './garment';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -40,32 +40,50 @@ async function fontsReady(): Promise<void> {
   await Promise.race([loaded, timeout]);
 }
 
+/* ───────── piece cards: each shows the chosen sketch on that piece ───────── */
+const thumbScratch = document.createElement('canvas');
+let thumbRun = 0;
+async function drawPieceThumbs(motif: Artwork, fit: Fit): Promise<void> {
+  const run = ++thumbRun;
+  const cards = document.querySelectorAll<HTMLCanvasElement>('canvas[data-thumb]');
+  for (const card of cards) {
+    const product: Product = card.dataset.thumb === 'hoodie' ? 'hoodie' : card.dataset.thumb === 'bag' ? 'bag' : 'tee';
+    const cloth = CLOTH[product];
+    const art = await printLayer(motif, { ink: cloth.print, accent: cloth.accent });
+    if (run !== thumbRun) return;
+    drawGarment(thumbScratch, { product, fit, swatch: cloth }, art);
+    const ctx = card.getContext('2d');
+    if (!ctx) continue;
+    ctx.clearRect(0, 0, card.width, card.height);
+    ctx.drawImage(thumbScratch, 0, 0, GARMENT_SIZE, GARMENT_SIZE, 0, 0, card.width, card.height);
+    // let the browser breathe between the heavy draws
+    await new Promise<void>((r) => setTimeout(r, 0));
+  }
+}
+
 /* ───────── wear-it configurator ───────── */
 function initConfigurator(stage: ShirtStage, plates: readonly HTMLCanvasElement[]): void {
-  const swatchBox = must<HTMLElement>('#swatches');
   const thumbBox = must<HTMLElement>('#thumbs');
-  const swatchName = must<HTMLElement>('#swatchName');
   const sketchName = must<HTMLElement>('#sketchName');
   const cutCtl = must<HTMLElement>('#cutCtl');
 
   let product: Product = 'tee';
   let fit: Fit = 'men';
-  let swatchIdx = 0;
   let motifIdx = 0;
 
   const state = (): GarmentState => ({
     product,
     fit,
-    swatch: SWATCHES[swatchIdx] ?? (SWATCHES[0] as (typeof SWATCHES)[number]),
+    swatch: CLOTH[product],
   });
 
   const apply = (animate = true): void => {
     const s = state();
     const motif = PRINTABLE[motifIdx] ?? (PRINTABLE[0] as (typeof PRINTABLE)[number]);
     const plate = plates[ARTWORKS.indexOf(motif)] ?? (plates[0] as HTMLCanvasElement);
-    swatchName.textContent = s.swatch.name;
     sketchName.textContent = motif.title;
     void stage.setState(s, motif, plate, animate);
+    void drawPieceThumbs(motif, fit);
   };
 
   const radio = (group: Element, pick: (btn: HTMLElement) => boolean): void => {
@@ -90,23 +108,6 @@ function initConfigurator(stage: ShirtStage, plates: readonly HTMLCanvasElement[
       radio(btn.parentElement as Element, (b) => b === btn);
       apply();
     });
-  });
-
-  SWATCHES.forEach((sw, i) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'swatch';
-    b.setAttribute('role', 'radio');
-    b.setAttribute('aria-checked', String(i === swatchIdx));
-    b.setAttribute('aria-label', sw.name);
-    b.style.setProperty('--c', sw.hex);
-    b.dataset.hover = '';
-    b.addEventListener('click', () => {
-      swatchIdx = i;
-      radio(swatchBox, (x) => x === b);
-      apply();
-    });
-    swatchBox.append(b);
   });
 
   PRINTABLE.forEach((m, i) => {

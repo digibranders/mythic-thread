@@ -155,10 +155,10 @@
 
             <fieldset class="ctl">
               <legend>Piece</legend>
-              <div class="seg" role="radiogroup" aria-label="Piece">
-                <button type="button" role="radio" aria-checked="true" data-product="tee" data-hover>Tee</button>
-                <button type="button" role="radio" aria-checked="false" data-product="hoodie" data-hover>Hoodie</button>
-                <button type="button" role="radio" aria-checked="false" data-product="bag" data-hover>Handbag</button>
+              <div class="picks" role="radiogroup" aria-label="Piece">
+                <button type="button" class="pick" role="radio" aria-checked="true" data-product="tee" data-hover><canvas data-thumb="tee" width="240" height="240" aria-hidden="true"></canvas><span>Tee</span></button>
+                <button type="button" class="pick" role="radio" aria-checked="false" data-product="hoodie" data-hover><canvas data-thumb="hoodie" width="240" height="240" aria-hidden="true"></canvas><span>Hoodie</span></button>
+                <button type="button" class="pick" role="radio" aria-checked="false" data-product="bag" data-hover><canvas data-thumb="bag" width="240" height="240" aria-hidden="true"></canvas><span>Handbag</span></button>
               </div>
             </fieldset>
             <fieldset class="ctl" id="cutCtl">
@@ -170,15 +170,11 @@
               </div>
             </fieldset>
             <fieldset class="ctl">
-              <legend>Colour: <span id="swatchName">Marigold</span></legend>
-              <div class="swatches" id="swatches" role="radiogroup" aria-label="Colour"></div>
-            </fieldset>
-            <fieldset class="ctl">
               <legend>Sketch: <span id="sketchName">Kitten, looking up</span></legend>
               <div class="thumbs" id="thumbs" role="radiogroup" aria-label="Sketch"></div>
             </fieldset>
 
-            <p class="wear__note">A preview. Printed pieces use the line work of each drawing in one colour.</p>
+            <p class="wear__note">A preview. Tees and hoodies are white, handbags are natural canvas, and each drawing is printed in black ink.</p>
             <a class="btn btn--ghost" href="https://www.facebook.com/share/1EtgSa2Gnd/" target="_blank" rel="noopener noreferrer" data-hover>
               Ask about this piece on Facebook <span aria-hidden="true">↗</span>
             </a>

@@ -1509,6 +1509,49 @@ img {
   }
 }
 
+/* piece cards */
+.picks {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.pick {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 4px 10px;
+  border: 1px solid rgba(34, 34, 34, 0.14);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.42);
+  color: var(--ink);
+  font: 500 13px/1 var(--sans);
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition: background 0.3s, border-color 0.3s, transform 0.4s var(--ease);
+}
+.pick canvas {
+  display: block;
+  width: 100%;
+  max-width: 120px;
+  aspect-ratio: 1;
+}
+.pick[aria-checked='true'] {
+  border-color: var(--ink);
+  background: #fff;
+  box-shadow: 0 10px 22px -14px rgba(34, 34, 34, 0.5);
+}
+.pick:focus-visible {
+  outline: 2px solid var(--terracotta-deep);
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .pick:hover {
+    background: #fff;
+    transform: translateY(-2px);
+  }
+}
+
 /* ───────── hover effects, only where there is a hover ───────── */
 @media (hover: hover) {
   .btn:hover {

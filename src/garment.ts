@@ -12,14 +12,15 @@ export interface Swatch {
   readonly accent: string;
 }
 
-export const SWATCHES: readonly Swatch[] = [
-  { id: 'terracotta', name: 'Terracotta', hex: '#c84b31', print: 'cream', accent: '#f5cb44' },
-  { id: 'ochre', name: 'Ochre', hex: '#d4a359', print: 'dark', accent: '#c84b31' },
-  { id: 'marigold', name: 'Marigold', hex: '#f09a1a', print: 'dark', accent: '#c84b31' },
-  { id: 'haldi', name: 'Haldi yellow', hex: '#f6cf45', print: 'dark', accent: '#c84b31' },
-  { id: 'ink', name: 'Ink black', hex: '#1b150f', print: 'cream', accent: '#f0a41c' },
-  { id: 'natural', name: 'Natural canvas', hex: '#e4d9c1', print: 'dark', accent: '#c84b31' },
-];
+/**
+ * The shop sells white tees and hoodies and natural canvas totes, printed in black ink,
+ * so the cloth is fixed per piece. The yellow is the turmeric passage in the drawings.
+ */
+export const CLOTH: Readonly<Record<Product, Swatch>> = {
+  tee: { id: 'white', name: 'White', hex: '#f8f6f0', print: 'dark', accent: '#e2a82a' },
+  hoodie: { id: 'white', name: 'White', hex: '#f8f6f0', print: 'dark', accent: '#e2a82a' },
+  bag: { id: 'natural', name: 'Natural canvas', hex: '#e3d8bf', print: 'dark', accent: '#e2a82a' },
+};
 
 export const GARMENT_SIZE = 1100;
 const S = GARMENT_SIZE;
@@ -201,9 +202,11 @@ function placePrint(ctx: Ctx, art: HTMLCanvasElement, cx: number, cy: number, ma
     w *= maxH / h;
     h = maxH;
   }
-  ctx.globalAlpha = 0.93;
+  ctx.save();
+  ctx.globalCompositeOperation = 'multiply';
+  ctx.globalAlpha = 0.95;
   ctx.drawImage(distress(art, seed), cx - w / 2, cy - h / 2, w, h);
-  ctx.globalAlpha = 1;
+  ctx.restore();
 }
 
 /** Contact shadow on the surface the piece is lying on. */
@@ -254,6 +257,8 @@ function drawTee(ctx: Ctx, base: string, art: HTMLCanvasElement): void {
   ctx.fillStyle = shade(base, -0.46);
   ctx.fill(new Path2D(`${TEE_BACK_ARC} C650,236 604,270 550,270 C496,270 450,236 438,148 Z`));
 
+  ctx.fillStyle = '#c8352b';
+  ctx.fillRect(538, 122, 24, 15);
   ctx.fillStyle = base;
   ctx.fill(body);
 
@@ -263,9 +268,9 @@ function drawTee(ctx: Ctx, base: string, art: HTMLCanvasElement): void {
   fabric(ctx, r, 'knit');
 
   // light falls from above and the sides turn away
-  sideShade(ctx, 86, 1014, 0.34);
-  verticalShade(ctx, 150, 925, 0.13, 0.22);
-  hotspot(ctx, 500, 400, 420, 0.09);
+  sideShade(ctx, 86, 1014, 0.2);
+  verticalShade(ctx, 150, 925, 0.2, 0.1);
+  hotspot(ctx, 500, 400, 420, 0.16);
 
   sym(ctx, () => {
     // the sleeve is a separate tube: dark underneath, light on top
@@ -369,9 +374,9 @@ function drawHoodie(ctx: Ctx, base: string, art: HTMLCanvasElement): void {
   placePrint(ctx, art, 550, 596, 260, 236, 21);
   fabric(ctx, r, 'knit');
 
-  sideShade(ctx, 108, 992, 0.36);
-  verticalShade(ctx, 176, 960, 0.12, 0.22);
-  hotspot(ctx, 500, 460, 430, 0.08);
+  sideShade(ctx, 108, 992, 0.22);
+  verticalShade(ctx, 176, 960, 0.2, 0.11);
+  hotspot(ctx, 500, 460, 430, 0.15);
 
   sym(ctx, () => {
     // the sleeve falls away from the body: dark where it tucks in
@@ -528,9 +533,9 @@ function drawBag(ctx: Ctx, base: string, art: HTMLCanvasElement): void {
   placePrint(ctx, art, 550, 664, 410, 430, 37);
   fabric(ctx, r, 'canvas');
 
-  sideShade(ctx, 248, 852, 0.3);
-  verticalShade(ctx, 334, 964, 0.12, 0.3);
-  hotspot(ctx, 470, 520, 440, 0.1);
+  sideShade(ctx, 248, 852, 0.2);
+  verticalShade(ctx, 334, 964, 0.18, 0.18);
+  hotspot(ctx, 470, 520, 440, 0.14);
 
   // the fabric sags toward the middle and creases at the corners
   crease(ctx, 'M292,360 C318,470 338,560 344,660', 22, 16, 0.14, 0.08);
@@ -569,6 +574,29 @@ function drawBag(ctx: Ctx, base: string, art: HTMLCanvasElement): void {
   ctx.stroke(strap);
   stitch(ctx, 'M377,404 L377,340 C366,154 405,52 550,52 C695,52 734,154 723,340 L723,404', 0.4, [8, 5]);
   stitch(ctx, 'M403,404 L403,340 C411,180 442,100 550,100 C658,100 689,180 697,340 L697,404', 0.4, [8, 5]);
+  // kraft hang tag, as on the shop's own totes
+  ctx.save();
+  const tagString = new Path2D('M712,356 C740,372 770,382 786,414');
+  ctx.strokeStyle = '#a88556';
+  ctx.lineWidth = 3;
+  ctx.stroke(tagString);
+  ctx.translate(790, 420);
+  ctx.rotate(0.14);
+  soft(ctx, `rgba(${SHADOW}, 0.4)`, 10, () => ctx.fillRect(-34, 0, 68, 104), 6);
+  ctx.fillStyle = '#c29a66';
+  ctx.beginPath();
+  ctx.roundRect(-34, 0, 68, 104, 5);
+  ctx.fill();
+  ctx.fillStyle = '#7d6039';
+  ctx.beginPath();
+  ctx.arc(0, 12, 4.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(60, 38, 14, 0.78)';
+  ctx.textAlign = 'center';
+  ctx.font = '600 10.5px Gambetta, Georgia, serif';
+  ['ARTISANAL', 'SKETCH', 'TOTE'].forEach((t, i) => ctx.fillText(t, 0, 46 + i * 16));
+  ctx.restore();
+
   // box-and-cross stitching where each handle is sewn on
   [390, 710].forEach((x) => {
     ctx.strokeStyle = `rgba(${SHADOW}, 0.5)`;
