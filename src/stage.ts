@@ -82,7 +82,7 @@ export class ShirtStage {
     const plateGeo = new THREE.PlaneGeometry(1.35, 1.8);
     const frameGeo = new THREE.PlaneGeometry(1.47, 1.92);
     this.plateMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
-    const frame = new THREE.Mesh(frameGeo, new THREE.MeshBasicMaterial({ color: 0xece4d4 }));
+    const frame = new THREE.Mesh(frameGeo, new THREE.MeshBasicMaterial({ color: 0xfaf8f5 }));
     frame.position.z = -0.03;
     this.plateGroup.add(frame, new THREE.Mesh(plateGeo, this.plateMat));
     this.plateGroup.position.set(-2.4, 0.45, -0.6);
@@ -97,7 +97,7 @@ export class ShirtStage {
       new THREE.Vector3(-0.2, 0.55, 0.12),
     ]).getPoints(80);
     const tGeo = new THREE.BufferGeometry().setFromPoints(this.threadPoints);
-    const tMat = new THREE.LineDashedMaterial({ color: 0xc9a257, dashSize: 0.1, gapSize: 0.07 });
+    const tMat = new THREE.LineDashedMaterial({ color: 0xc84b31, dashSize: 0.1, gapSize: 0.07 });
     this.thread = new THREE.Line(tGeo, tMat);
     this.thread.computeLineDistances();
     this.scene.add(this.thread);

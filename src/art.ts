@@ -77,14 +77,14 @@ export const PRINTABLE: readonly Artwork[] = ARTWORKS.filter((a) => a.printable)
 
 export const INKS = {
   dark: '#17120d',
-  cream: '#f3e9d2',
+  cream: '#faf6ee',
 } as const;
 export type InkName = keyof typeof INKS;
 
 export interface PrintInk {
   readonly ink: InkName;
   /** Spot colour for the few yellow passages in a drawing. */
-  readonly accent: string;
+  readonly accent: string | null;
 }
 
 const images = new Map<string, Promise<HTMLImageElement>>();
@@ -125,7 +125,7 @@ const printCache = new Map<string, Promise<HTMLCanvasElement>>();
  * Transparent everywhere the pen did not touch.
  */
 export function printLayer(art: Artwork, ink: PrintInk): Promise<HTMLCanvasElement> {
-  const key = `${art.id}:${ink.ink}:${ink.accent}`;
+  const key = `${art.id}:${ink.ink}:${ink.accent ?? 'none'}`;
   let hit = printCache.get(key);
   if (!hit) {
     hit = buildPrint(art, ink);
@@ -164,7 +164,7 @@ async function buildPrint(art: Artwork, ink: PrintInk): Promise<HTMLCanvasElemen
   const span = Math.max(24, Math.abs(bg - fg));
 
   const [ir, ig, ib] = hexToRgb(INKS[ink.ink]);
-  const [ar, ag, ab] = hexToRgb(ink.accent);
+  const [ar, ag, ab] = hexToRgb(ink.accent ?? '#000000');
 
   for (let i = 0; i < px.length; i += 4) {
     const r = px[i] ?? 0;
@@ -178,7 +178,7 @@ async function buildPrint(art: Artwork, ink: PrintInk): Promise<HTMLCanvasElemen
     a = Math.pow(a, 0.8);
 
     // a turmeric-yellow passage keeps its colour as a spot accent
-    const yellow = r > 150 && g > 110 && b < 120 && r - b > 90 && g - b > 60;
+    const yellow = ink.accent !== null && r > 150 && g > 110 && b < 120 && r - b > 90 && g - b > 60;
     if (yellow && !dark) {
       px[i] = ar;
       px[i + 1] = ag;

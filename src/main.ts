@@ -6,6 +6,7 @@ import { ARTWORKS, PRINTABLE } from './art';
 import { buildPlate } from './plate';
 import { Corridor } from './corridor';
 import { ShirtStage } from './stage';
+import { drawLive } from './draw';
 import { SWATCHES, type Fit, type GarmentState, type Product } from './garment';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -357,6 +358,21 @@ async function boot(): Promise<void> {
     });
   }
 
+  // the first drawing in the hero is drawn live; everyone else sees it finished
+  const heroArt = document.querySelector<HTMLElement>('.art--a');
+  const startDrawing = (): void => {
+    const first = ARTWORKS.find((a) => a.id === 'ganesha');
+    const final = heroArt?.querySelector<HTMLImageElement>('.art__final');
+    const canvas = heroArt?.querySelector<HTMLCanvasElement>('.art__draw');
+    const pen = heroArt?.querySelector<HTMLElement>('.pen');
+    if (reduced || !first || !heroArt || !final || !canvas || !pen) return;
+    heroArt.classList.add('is-drawing');
+    drawLive(first, '/art/ganesha-strokes.json', { final, canvas, pen }, 9).catch((err: unknown) => {
+      console.error('Live drawing unavailable, showing the finished sketch', err);
+      gsap.set(final, { opacity: 1 });
+    });
+  };
+
   // lift the curtain, then play the hero entrance
   const intro = gsap.timeline({ defaults: { ease: 'expo.out' } });
   intro
@@ -364,8 +380,9 @@ async function boot(): Promise<void> {
     .set(preloader, { display: 'none' })
     .from('.hero__title .line > span', { yPercent: 110, duration: 1.3, stagger: 0.12 }, reduced ? 0 : '-=0.5')
     .from('.hero__eyebrow, .hero__sub, .hero__actions .btn', { y: 22, opacity: 0, duration: 1, stagger: 0.08 }, '-=1')
-    .from('.art', { clipPath: 'inset(0 0 100% 0)', duration: 1.5, stagger: 0.14, ease: 'expo.inOut' }, '-=1.2')
-    .from('.art img', { scale: 1.18, duration: 1.8, stagger: 0.14 }, '<')
+    .from('.art--b, .art--c', { clipPath: 'inset(0 0 100% 0)', duration: 1.5, stagger: 0.14, ease: 'expo.inOut' }, '-=1.2')
+    .from('.art--b img, .art--c img', { scale: 1.18, duration: 1.8, stagger: 0.14 }, '<')
+    .add(() => startDrawing(), '-=1.1')
     .from('.nav', { y: -60, opacity: 0, duration: 1 }, '-=1.6');
 
   // the hung drawings drift at slightly different speeds as the page scrolls away

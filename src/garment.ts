@@ -13,10 +13,10 @@ export interface Swatch {
 }
 
 export const SWATCHES: readonly Swatch[] = [
-  { id: 'sindoor', name: 'Sindoor red', hex: '#b9301f', print: 'cream', accent: '#f5cb44' },
-  { id: 'gold', name: 'Old gold', hex: '#c18f2b', print: 'dark', accent: '#b9301f' },
-  { id: 'marigold', name: 'Marigold', hex: '#f09a1a', print: 'dark', accent: '#b9301f' },
-  { id: 'haldi', name: 'Haldi yellow', hex: '#f6cf45', print: 'dark', accent: '#b9301f' },
+  { id: 'terracotta', name: 'Terracotta', hex: '#c84b31', print: 'cream', accent: '#f5cb44' },
+  { id: 'ochre', name: 'Ochre', hex: '#d4a359', print: 'dark', accent: '#c84b31' },
+  { id: 'marigold', name: 'Marigold', hex: '#f09a1a', print: 'dark', accent: '#c84b31' },
+  { id: 'haldi', name: 'Haldi yellow', hex: '#f6cf45', print: 'dark', accent: '#c84b31' },
   { id: 'ink', name: 'Ink black', hex: '#1b150f', print: 'cream', accent: '#f0a41c' },
 ];
 

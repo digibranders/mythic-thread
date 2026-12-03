@@ -8,11 +8,11 @@
       name="description"
       content="Real ink. Wearable chapters. Zero fillers. Hand-sketched tees and hoodies for men, women and children, by Sanchita Bhattacharya (Titir Pakhi)."
     />
-    <meta name="theme-color" content="#14110e" />
+    <meta name="theme-color" content="#faf8f5" />
     <meta property="og:title" content="Mythic Thread | Hand-sketched tees and hoodies" />
     <meta property="og:description" content="Good art shouldn’t stay locked behind glass. Real ink, wearable chapters, zero fillers." />
     <meta property="og:type" content="website" />
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2314110e'/%3E%3Cpath d='M8 23C12 9 20 9 24 23' fill='none' stroke='%23c9a257' stroke-width='2.4' stroke-linecap='round'/%3E%3Ccircle cx='24' cy='23' r='2.6' fill='%23b23a26'/%3E%3C/svg%3E" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23faf8f5'/%3E%3Cpath d='M8 23C12 9 20 9 24 23' fill='none' stroke='%23c84b31' stroke-width='2.4' stroke-linecap='round'/%3E%3Ccircle cx='24' cy='23' r='2.6' fill='%23c84b31'/%3E%3C/svg%3E" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="preconnect" href="https://api.fontshare.com" />
@@ -88,7 +88,17 @@
           </div>
           <div class="hero__hang">
             <figure class="art art--a">
-              <img src="/art/ganesha.jpg" width="515" height="640" alt="Pen and ink sketch of a dancing Ganesha with a yellow dhoti" fetchpriority="high" />
+              <div class="art__frame">
+                <img class="art__final" src="/art/ganesha.jpg" width="515" height="640" alt="Pen and ink sketch of a dancing Ganesha with a yellow dhoti" fetchpriority="high" />
+                <canvas class="art__draw" aria-hidden="true"></canvas>
+                <div class="pen" aria-hidden="true">
+                  <svg class="pen__art" viewBox="0 0 100 100" width="100" height="100">
+                    <path d="M4 96 L18.7 85.2 L14.1 80.8 Z" fill="#222" />
+                    <path d="M18.7 85.2 L89.3 13.2 L82.7 6.8 L14.1 80.8 Z" fill="#f4efe6" stroke="#222" stroke-width="1.1" stroke-linejoin="round" />
+                    <path d="M57.5 45.6 L64.4 38.2 L58.8 32.8 L51.9 40.2 Z" fill="#c84b31" />
+                  </svg>
+                </div>
+              </div>
               <figcaption><span>01</span> Dancing Ganesha<br />Ink on paper</figcaption>
             </figure>
             <figure class="art art--b">
@@ -118,7 +128,7 @@
       </section>
 
       <!-- 2. Manifesto -->
-      <section class="manifesto" id="manifesto" data-nav="accent-red" aria-labelledby="manifesto-h">
+      <section class="manifesto" id="manifesto" data-nav="accent" aria-labelledby="manifesto-h">
         <div class="wrap">
           <p class="eyebrow eyebrow--ink">Why it exists</p>
           <h2 class="manifesto__text" id="manifesto-h">
@@ -134,7 +144,7 @@
       </section>
 
       <!-- 3. Wear it -->
-      <section class="wear" id="wear" data-nav="dark" aria-labelledby="wear-h">
+      <section class="wear" id="wear" data-nav="light" aria-labelledby="wear-h">
         <div class="wrap wear__grid">
           <div class="wear__panel">
             <p class="eyebrow">From ink to thread</p>
@@ -197,7 +207,7 @@
       </section>
 
       <!-- 5. Maker -->
-      <section class="maker" id="maker" data-nav="dark" aria-labelledby="maker-h">
+      <section class="maker" id="maker" data-nav="accent" aria-labelledby="maker-h">
         <div class="wrap maker__grid">
           <div class="maker__art"><img src="/art/street.jpg" width="488" height="640" alt="Pen sketch of an old town street with a bell tower, drawn in dense hatching" loading="lazy" /></div>
           <div class="maker__copy">
@@ -214,7 +224,7 @@
       </section>
 
       <!-- 6. Read -->
-      <section class="read" id="read" data-nav="accent" aria-labelledby="read-h">
+      <section class="read" id="read" data-nav="accent-red" aria-labelledby="read-h">
         <div class="marquee" aria-hidden="true">
           <div class="marquee__track"><span>Real ink</span><i>✦</i><span>Wearable chapters</span><i>✦</i><span>Zero fillers</span><i>✦</i><span>Real ink</span><i>✦</i><span>Wearable chapters</span><i>✦</i><span>Zero fillers</span><i>✦</i><span>Real ink</span><i>✦</i><span>Wearable chapters</span><i>✦</i><span>Zero fillers</span><i>✦</i><span>Real ink</span><i>✦</i><span>Wearable chapters</span><i>✦</i><span>Zero fillers</span><i>✦</i></div>
         </div>

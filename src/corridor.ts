@@ -8,7 +8,7 @@ export interface CorridorOptions {
 
 const SPACING = 7;
 const FIRST_Z = -4;
-const THREAD_COLOUR = 0x8d2a1a;
+const THREAD_COLOUR = 0xc84b31;
 const TUBE_SEGMENTS = 600;
 
 /** A blurred dark rectangle: the soft contact shadow a print casts on a wall. */
@@ -59,7 +59,7 @@ export class Corridor {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     this.renderer.setClearColor(0x000000, 0);
-    this.scene.fog = new THREE.FogExp2(0xe0d7c3, 0.03);
+    this.scene.fog = new THREE.FogExp2(0xf1ece2, 0.03);
 
     const count = plates.length;
     const lastZ = FIRST_Z - (count - 1) * SPACING;
