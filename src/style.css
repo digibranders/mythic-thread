@@ -1359,26 +1359,58 @@ img {
   }
 }
 
+/* ───────── button hover: colour floods in from the cursor (see src/cta.ts) ───────── */
+.btn,
+.nav__fb,
+.float-cta {
+  overflow: hidden;
+  --fill: var(--ink);
+  --fill-text: var(--ivory);
+}
+.btn,
+.nav__fb {
+  position: relative;
+}
+.footer .btn {
+  --fill: var(--ivory);
+  --fill-text: var(--ink);
+}
+.nav__fb {
+  --fill: var(--fg);
+  --fill-text: var(--bg);
+}
+.cta__fill {
+  position: absolute;
+  left: var(--x, 50%);
+  top: var(--y, 50%);
+  width: var(--d, 320px);
+  height: var(--d, 320px);
+  margin: calc(var(--d, 320px) / -2) 0 0 calc(var(--d, 320px) / -2);
+  border-radius: 50%;
+  background: var(--fill);
+  transform: scale(0);
+  transition: transform 0.55s var(--ease);
+  pointer-events: none;
+}
+.cta__inner {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: inherit;
+  transition: transform 0.3s var(--ease), color 0.35s;
+}
+.is-hot > .cta__fill {
+  transform: scale(1);
+}
+.is-hot > .cta__inner {
+  color: var(--fill-text);
+}
+
 /* ───────── hover effects, only where there is a hover ───────── */
 @media (hover: hover) {
-  .btn:hover {
-    background: #a63a22;
-    transform: translateY(-2px);
-  }
-  .btn--glass:hover {
-    background: rgba(255, 255, 255, 0.9);
-    color: var(--ink);
-  }
-  .btn--ghost:hover {
-    background: var(--ink);
-    color: var(--ivory);
-  }
   .nav__links a:hover {
     opacity: 1;
-  }
-  .nav__fb:hover {
-    background: #a63a22;
-    transform: translateY(-1px);
   }
   .menu__list:hover a {
     opacity: 0.4;
@@ -1405,10 +1437,6 @@ img {
   .ph:hover img,
   .art:hover img {
     transform: scale(1.03);
-  }
-  .float-cta.is-on:hover {
-    background: #a63a22;
-    transform: translate(-50%, -2px);
   }
 }
 

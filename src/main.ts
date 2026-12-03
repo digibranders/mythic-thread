@@ -6,6 +6,7 @@ import { ARTWORKS, PRINTABLE, type Artwork } from './art';
 import { buildPlate } from './plate';
 import { Corridor } from './corridor';
 import { drawLive } from './draw';
+import { initCtaHover } from './cta';
 import { whatsappUrl } from './contact';
 import { drawMockup, WearStage, type Product } from './mockup';
 
@@ -129,6 +130,7 @@ async function boot(): Promise<void> {
 
 
   wireWhatsApp();
+  initCtaHover();
 
   // smooth scroll
   let lenis: Lenis | null = null;
