@@ -720,6 +720,9 @@ img {
   min-width: 0;
   border: 0;
 }
+.ctl[hidden] {
+  display: none;
+}
 .ctl legend {
   padding: 0;
   margin-bottom: 10px;

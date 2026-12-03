@@ -46,6 +46,7 @@ function initConfigurator(stage: ShirtStage, plates: readonly HTMLCanvasElement[
   const thumbBox = must<HTMLElement>('#thumbs');
   const swatchName = must<HTMLElement>('#swatchName');
   const sketchName = must<HTMLElement>('#sketchName');
+  const cutCtl = must<HTMLElement>('#cutCtl');
 
   let product: Product = 'tee';
   let fit: Fit = 'men';
@@ -75,7 +76,9 @@ function initConfigurator(stage: ShirtStage, plates: readonly HTMLCanvasElement[
 
   document.querySelectorAll<HTMLButtonElement>('[data-product]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      product = btn.dataset.product === 'hoodie' ? 'hoodie' : 'tee';
+      const p = btn.dataset.product;
+      product = p === 'hoodie' || p === 'bag' ? p : 'tee';
+      cutCtl.hidden = product === 'bag';
       radio(btn.parentElement as Element, (b) => b === btn);
       apply();
     });
@@ -360,13 +363,15 @@ async function boot(): Promise<void> {
 
   // the first drawing in the hero is drawn live; everyone else sees it finished
   const heroArt = document.querySelector<HTMLElement>('.art--a');
+  const first = ARTWORKS.find((a) => a.id === 'ganesha');
+  const final = heroArt?.querySelector<HTMLImageElement>('.art__final');
+  const canvas = heroArt?.querySelector<HTMLCanvasElement>('.art__draw');
+  const pen = heroArt?.querySelector<HTMLElement>('.pen');
+  const canDraw = !reduced && first && heroArt && final && canvas && pen;
+  // hide the finished scan before the curtain lifts, so the page opens on blank paper
+  if (canDraw) heroArt.classList.add('is-drawing');
   const startDrawing = (): void => {
-    const first = ARTWORKS.find((a) => a.id === 'ganesha');
-    const final = heroArt?.querySelector<HTMLImageElement>('.art__final');
-    const canvas = heroArt?.querySelector<HTMLCanvasElement>('.art__draw');
-    const pen = heroArt?.querySelector<HTMLElement>('.pen');
-    if (reduced || !first || !heroArt || !final || !canvas || !pen) return;
-    heroArt.classList.add('is-drawing');
+    if (!canDraw) return;
     drawLive(first, '/art/ganesha-strokes.json', { final, canvas, pen }, 9).catch((err: unknown) => {
       console.error('Live drawing unavailable, showing the finished sketch', err);
       gsap.set(final, { opacity: 1 });
