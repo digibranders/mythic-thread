@@ -541,6 +541,8 @@ img {
   width: 100%;
   height: 100%;
   display: block;
+  /* sit higher in the frame: the top of the stage was empty, the bottom crowded */
+  transform: translateY(-6%);
 }
 
 .caption {
@@ -549,7 +551,7 @@ img {
   left: 0;
   right: 0;
   bottom: 0;
-  padding: 56px var(--pad) 24px;
+  padding: 56px var(--pad) calc(84px + env(safe-area-inset-bottom));
   background: linear-gradient(to top, var(--wall) 62%, transparent);
   text-align: center;
   pointer-events: none;
@@ -1085,7 +1087,7 @@ img {
     --s: 1;
   }
   .caption {
-    padding-bottom: 40px;
+    padding-bottom: calc(92px + env(safe-area-inset-bottom));
   }
   .steps {
     grid-template-columns: repeat(3, 1fr);
@@ -1207,7 +1209,7 @@ img {
   }
 
   .caption {
-    padding-bottom: clamp(36px, 8vh, 84px);
+    padding-bottom: calc(clamp(88px, 12vh, 120px) + env(safe-area-inset-bottom));
     background: linear-gradient(to top, var(--wall) 40%, transparent);
   }
   .caption__title {
