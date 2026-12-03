@@ -37,7 +37,7 @@ const SPECS: Readonly<Record<Product, Spec>> = {
   hoodie: {
     src: '/stock/hoodie.jpg',
     crop: [310, 130, 1000, 1000],
-    print: { cx: 812, cy: 520, maxW: 250, maxH: 290 },
+    print: { cx: 812, cy: 585, maxW: 250, maxH: 290 },
     inFront: [
       [[761, 380], [758, 440], [772, 520], [770, 575], [772, 592]],
       [[866, 378], [872, 450], [856, 520], [859, 590], [860, 612]],

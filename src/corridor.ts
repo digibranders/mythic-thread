@@ -36,6 +36,8 @@ export class Corridor {
   private readonly scene = new THREE.Scene();
   private readonly camera = new THREE.PerspectiveCamera(46, 1, 0.1, 80);
   private readonly curve: THREE.CatmullRomCurve3;
+  /** The last plate. Near the end of the ride the camera turns to face it squarely. */
+  private readonly endFocus = new THREE.Vector3();
   private readonly meshes: THREE.Group[] = [];
   private readonly plateZ: number[] = [];
   private readonly tube: THREE.Mesh;
@@ -44,6 +46,10 @@ export class Corridor {
   private readonly pointer = new THREE.Vector2(9, 9);
   private readonly smoothPointer = new THREE.Vector2();
   private readonly hoverTargets: THREE.Object3D[] = [];
+  /** Invisible stand-ins that never move, so the hover test cannot be thrown off by the hover lift. */
+  private readonly hitProxies: THREE.Mesh[] = [];
+  private lastMoveAt = 0;
+  private prevCurrent = 0;
   private target = 0;
   private current = 0;
   private active = -1;
@@ -65,14 +71,22 @@ export class Corridor {
     const lastZ = FIRST_Z - (count - 1) * SPACING;
     const waypoints: THREE.Vector3[] = [];
     const startZ = 2.2;
-    const endZ = lastZ + 2.4;
+    const narrow = window.innerWidth < 1000;
+    // the ride ends well back from the last plate, so it can be seen whole and left standing
+    const endZ = lastZ + (narrow ? 4.0 : 7.6);
     const steps = Math.ceil((startZ - endZ) / 3.4);
     // phones: keep the thread, and so the camera, close to the centre line
-    const sway = window.innerWidth < 1000 ? 0.16 : 0.95;
+    const sway = narrow ? 0.16 : 0.95;
     for (let k = 0; k <= steps; k++) {
       const z = startZ + ((endZ - startZ) * k) / steps;
       waypoints.push(new THREE.Vector3(Math.sin(k * 1.05) * sway, 0.1 + Math.sin(k * 0.7) * 0.28, z));
     }
+    // the last plate: where the camera will finally settle its gaze
+    const lastIndex = count - 1;
+    const lastSide = lastIndex % 2 === 0 ? -1 : 1;
+    this.endFocus.set(lastSide * (narrow ? 0.95 : 1.95), 0.1 + (lastIndex % 3) * 0.12, lastZ);
+    const finalWaypoint = waypoints[waypoints.length - 1];
+    if (finalWaypoint) finalWaypoint.x = this.endFocus.x * 0.5;
     this.curve = new THREE.CatmullRomCurve3(waypoints, false, 'catmullrom', 0.5);
 
     // thread
@@ -124,8 +138,14 @@ export class Corridor {
       this.scene.add(group);
       this.meshes.push(group);
       this.plateZ.push(z);
-      this.hoverTargets.push(plate);
-      plate.userData = { index: i };
+      const proxy = new THREE.Mesh(plateGeo, new THREE.MeshBasicMaterial({ visible: false }));
+      proxy.position.set(group.userData.baseX as number, group.userData.baseY as number, z);
+      proxy.rotation.y = -side * 0.1;
+      proxy.userData = { index: i };
+      this.scene.add(proxy);
+      this.hitProxies.push(proxy);
+      this.disposables.push(proxy.material as THREE.Material);
+      this.hoverTargets.push(proxy);
       this.disposables.push(tex, mat, shadowMat);
     });
 
@@ -175,6 +195,11 @@ export class Corridor {
       const baseX = side * (this.narrow ? 0.95 : 1.95);
       g.userData.baseX = baseX;
       g.scale.setScalar(this.narrow ? 0.86 : 1.28);
+      const proxy = this.hitProxies[this.meshes.indexOf(g)];
+      if (proxy) {
+        proxy.position.x = baseX;
+        proxy.scale.setScalar(g.scale.x);
+      }
     });
     this.renderOnce();
   };
@@ -183,7 +208,7 @@ export class Corridor {
     if (!this.running) return;
     const dt = Math.min(0.05, Math.max(0, (now - this.last) / 1000));
     this.last = now;
-    this.current += (this.target - this.current) * (1 - Math.exp(-dt * 5));
+    this.current += (this.target - this.current) * (1 - Math.exp(-dt * 6.5));
     this.smoothPointer.lerp(this.pointer.x > 5 ? this.smoothPointer : this.pointer, 1 - Math.exp(-dt * 4));
     this.update(now / 1000);
     this.renderer.render(this.scene, this.camera);
@@ -201,7 +226,14 @@ export class Corridor {
     const ahead = this.curve.getPointAt(Math.min(1, p + 0.035));
     // ride just above the thread so it trails ahead as a fine line, not a wedge
     this.camera.position.set(at.x, at.y + 0.55, at.z);
-    this.camera.lookAt(ahead.x * 0.6, ahead.y + 0.45, ahead.z);
+    // over the last stretch the gaze eases from "down the thread" to "the last plate, head on"
+    const k = Math.min(1, Math.max(0, (p - 0.6) / 0.3));
+    const e = k * k * (3 - 2 * k);
+    this.camera.lookAt(
+      THREE.MathUtils.lerp(ahead.x * 0.6, this.endFocus.x, e),
+      THREE.MathUtils.lerp(ahead.y + 0.45, this.endFocus.y + 0.1, e),
+      THREE.MathUtils.lerp(ahead.z, this.endFocus.z, e),
+    );
     this.camera.translateX(this.smoothPointer.x * 0.5);
     this.camera.translateY(this.smoothPointer.y * 0.28);
     this.camera.rotateY(-this.smoothPointer.x * 0.05);
@@ -212,10 +244,18 @@ export class Corridor {
     const startIndex = startSeg * 36;
     this.tube.geometry.setDrawRange(startIndex, Math.max(0, this.tubeIndexCount - startIndex));
 
-    // hover
-    this.raycaster.setFromCamera(this.pointer, this.camera);
-    const hit = this.raycaster.intersectObjects(this.hoverTargets, false)[0];
-    this.hovered = hit ? (hit.object.userData.index as number) : -1;
+    // hover, but only while the camera is at rest: a plate sliding under a resting pointer would
+    // otherwise flicker in and out of hover, and look like a shake
+    const now = performance.now();
+    if (Math.abs(p - this.prevCurrent) > 0.00012) this.lastMoveAt = now;
+    this.prevCurrent = p;
+    if (now - this.lastMoveAt > 220) {
+      this.raycaster.setFromCamera(this.pointer, this.camera);
+      const hit = this.raycaster.intersectObjects(this.hoverTargets, false)[0];
+      this.hovered = hit ? (hit.object.userData.index as number) : -1;
+    } else {
+      this.hovered = -1;
+    }
 
     let nearest = 0;
     let best = Infinity;

@@ -25,18 +25,19 @@ export interface Artwork {
 
 export const ARTWORKS: readonly Artwork[] = [
   {
-    id: 'kitten',
-    title: 'Kitten, looking up',
-    line: 'Ink on paper.',
-    src: '/art/kitten.jpg',
-    ground: 'light',
-    printable: true,
-  },
-  {
     id: 'ganesha',
     title: 'Dancing Ganesha',
     line: 'Ink, with one passage of turmeric yellow.',
     src: '/art/ganesha.jpg',
+    ground: 'light',
+    printable: true,
+    inkFloor: 0.38,
+  },
+  {
+    id: 'kitten',
+    title: 'Kitten, looking up',
+    line: 'Ink on paper.',
+    src: '/art/kitten.jpg',
     ground: 'light',
     printable: true,
   },
@@ -86,6 +87,14 @@ export const ARTWORKS: readonly Artwork[] = [
     title: 'Monkey and the toy',
     line: 'Scribbled ink, one hug.',
     src: '/art/monkeys.jpg',
+    ground: 'light',
+    printable: true,
+  },
+  {
+    id: 'squint',
+    title: 'Kitten, eyes closed',
+    line: 'Scribbled ink, a happy tongue.',
+    src: '/art/squint.jpg',
     ground: 'light',
     printable: true,
   },

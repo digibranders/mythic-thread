@@ -8,8 +8,8 @@ interface StrokeFile {
 }
 
 export interface DrawTargets {
-  /** The finished scan. It fades in at the end, bringing the paper and the colour. */
-  final: HTMLImageElement;
+  /** The finished drawing, ink only with its yellow passage. It fades in at the end over the live ink. */
+  final: HTMLCanvasElement;
   /** Where the live ink is painted. */
   canvas: HTMLCanvasElement;
   /** The pen that follows the stroke. */
@@ -32,7 +32,7 @@ const easeInOut = (t: number): number => 0.5 - 0.5 * Math.cos(Math.PI * Math.min
 /**
  * Redraws a scanned sketch as if by hand. The strokes (traced offline, see scripts/trace-sketch.mjs)
  * only steer the pen. What appears under it is the real ink from the scan, so the pencil texture
- * is the artist's own. When the pen lifts for the last time, the full scan develops on top.
+ * is the artist's own. When the pen lifts for the last time, the finished drawing develops on top.
  */
 export async function drawLive(art: Artwork, strokesUrl: string, t: DrawTargets, seconds: number): Promise<void> {
   const [file, ink] = await Promise.all([
@@ -141,7 +141,7 @@ export async function drawLive(art: Artwork, strokesUrl: string, t: DrawTargets,
     requestAnimationFrame(frame);
   });
 
-  // the pen lifts away, and the full scan develops: paper tone, shading, the yellow
+  // the pen lifts away, and the finished drawing develops: every fine line and the yellow
   gsap.to(t.pen, { opacity: 0, duration: 0.9, ease: 'power2.in' });
   if (t.pen.firstElementChild) gsap.to(t.pen.firstElementChild, { x: 40, y: 30, duration: 0.9, ease: 'power2.in' });
   await gsap.to(t.final, { opacity: 1, duration: 1.6, ease: 'power1.inOut' });

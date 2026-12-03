@@ -2,7 +2,7 @@ import './style.css';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
-import { ARTWORKS, PRINTABLE, type Artwork } from './art';
+import { ARTWORKS, PRINTABLE, printLayer, type Artwork } from './art';
 import { buildPlate } from './plate';
 import { Corridor } from './corridor';
 import { drawLive } from './draw';
@@ -18,7 +18,8 @@ function must<T extends Element>(selector: string, root: ParentNode = document):
   return el;
 }
 
-const clamp = (v: number, lo = 0, hi = 1): number => Math.min(hi, Math.max(lo, v));
+/** Share of the sketchbook's scroll the camera needs to reach the last plate; the rest is a hold. */
+const ARRIVE_AT = 0.93;
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* Always begin at the top: the page is a journey with a start. */
@@ -27,13 +28,42 @@ window.scrollTo(0, 0);
 
 /* ───────── preloader ───────── */
 const preloader = must<HTMLElement>('#preloader');
-/** A short, quiet hold so the page never flashes unstyled. */
-function hold(ms: number): Promise<void> {
-  return new Promise((resolve) => window.setTimeout(resolve, ms));
+/**
+ * The loader: the badge eases in, a fine ochre thread draws a ring around it and a counter runs to 100.
+ * About a second, never longer than the page needs. It resolves when the thread is closed.
+ */
+function runLoader(): Promise<void> {
+  const badge = preloader.querySelector<HTMLElement>('.preloader__badge');
+  const thread = preloader.querySelector<SVGCircleElement>('.preloader__thread');
+  const count = preloader.querySelector<HTMLElement>('.preloader__count');
+  if (reduced || !badge || !thread || !count) {
+    gsap.set(badge, { opacity: 1 });
+    return Promise.resolve();
+  }
+  return new Promise((resolve) => {
+    const state = { v: 0 };
+    gsap
+      .timeline({ onComplete: resolve })
+      .to(badge, { opacity: 1, duration: 0.55, ease: 'power2.out' }, 0)
+      .fromTo(badge, { scale: 0.93 }, { scale: 1, duration: 0.9, ease: 'expo.out' }, 0)
+      .to(
+        state,
+        {
+          v: 1,
+          duration: 0.72,
+          ease: 'power2.inOut',
+          onUpdate: () => {
+            thread.style.strokeDashoffset = String(1 - state.v);
+            count.textContent = String(Math.round(state.v * 100)).padStart(3, '0');
+          },
+        },
+        0.06,
+      );
+  });
 }
 
 async function fontsReady(): Promise<void> {
-  const timeout = new Promise<void>((r) => setTimeout(r, 2500));
+  const timeout = new Promise<void>((r) => setTimeout(r, 1800));
   const loaded = Promise.all([
     document.fonts.load('500 28px Gambetta'),
     document.fonts.ready,
@@ -114,34 +144,32 @@ function initConfigurator(stage: WearStage, plates: readonly HTMLCanvasElement[]
   apply(false);
 }
 
-/* ───────── footer name: two words part, a pencil jumps in between (after serious.business) ───────── */
+/* ───────── footer name: two words part and the round logo settles between them ───────── */
 function initFooterName(): void {
   const wrap = document.querySelector<HTMLElement>('.footer__markwrap');
   const a = wrap?.querySelector<HTMLElement>('.fm__word--a');
   const b = wrap?.querySelector<HTMLElement>('.fm__word--b');
   const gap = wrap?.querySelector<HTMLElement>('.fm__gap');
-  const pencil = wrap?.querySelector<SVGElement>('.fm__pencil');
-  if (!wrap || !a || !b || !gap || !pencil || reduced) return;
+  const badge = wrap?.querySelector<HTMLElement>('.fm__badge');
+  if (!wrap || !a || !b || !gap || !badge || reduced) return;
   const rises = [a, b].map((w) => w.querySelector<HTMLElement>('.fm__rise')).filter((el): el is HTMLElement => el !== null);
 
-  // start: both words below the line and pressed together, the pencil waiting under the floor
+  // start: both words below the line and pressed together, the logo not yet there
   const squeeze = gap.getBoundingClientRect().width / 2;
   gsap.set(rises, { yPercent: 115 });
   gsap.set(a, { x: squeeze });
   gsap.set(b, { x: -squeeze });
-  gsap.set(pencil, { yPercent: 150, rotation: 0 });
+  gsap.set(badge, { opacity: 0, scale: 0.6, rotation: -40 });
 
   const tl = gsap.timeline({ paused: true });
   tl.to(rises, { yPercent: 0, duration: 1.1, ease: 'expo.out', stagger: 0.09 })
     .to([a, b], { x: 0, duration: 1, ease: 'expo.inOut' }, '-=0.45')
-    // the pencil leaps up into the opening gap, tilting as it goes, and overshoots a little
-    .to(pencil, { yPercent: -12, rotation: 20, duration: 0.8, ease: 'expo.out' }, '<0.12')
-    .to(pencil, { yPercent: 0, rotation: 16, duration: 0.4, ease: 'power2.inOut' })
-    // it lands on its tip with a small squash, then springs back
-    .to(pencil, { scaleY: 0.86, duration: 0.12, ease: 'power2.in' })
-    .to(pencil, { scaleY: 1, duration: 0.6, ease: 'elastic.out(1, 0.4)' });
+    // the logo turns gently into place as the words open
+    .to(badge, { opacity: 1, scale: 1, rotation: 0, duration: 1.3, ease: 'expo.out' }, '-=0.5');
 
-  ScrollTrigger.create({ trigger: wrap, start: 'top 94%', once: true, onEnter: () => tl.play() });
+  // it plays as soon as the wordmark's top edge enters the screen. A stricter start never fired on tall
+  // windows, where the very bottom of the page cannot scroll the name any higher.
+  ScrollTrigger.create({ trigger: wrap, start: 'top bottom', once: true, onEnter: () => tl.play() });
 }
 
 /* ───────── contact links ───────── */
@@ -153,10 +181,11 @@ function wireWhatsApp(): void {
 
 /* ───────── page ───────── */
 async function boot(): Promise<void> {
-  const [plates] = await Promise.all([
-    fontsReady().then(() => Promise.all(ARTWORKS.map((m) => buildPlate(m)))),
-    hold(reduced ? 0 : 900),
-  ]);
+  // The curtain waits only for the fonts and a short hold. The nine sketch images (about 2.5MB) are
+  // needed far below the fold, so they load in the background and the 3D parts start once they are in.
+  const fonts = fontsReady();
+  const platesReady = fonts.then(() => Promise.all(ARTWORKS.map((m) => buildPlate(m))));
+  await Promise.all([fonts, runLoader()]);
 
 
   wireWhatsApp();
@@ -180,7 +209,12 @@ async function boot(): Promise<void> {
     document.documentElement.classList.toggle('menu-open', open);
     burger.setAttribute('aria-expanded', String(open));
     menu.setAttribute('aria-hidden', String(!open));
-    burgerLabel.textContent = open ? (burgerLabel.dataset.close ?? 'Close') : (burgerLabel.dataset.open ?? 'Menu');
+    // the label crossfades instead of snapping
+    burgerLabel.classList.add('is-swapping');
+    window.setTimeout(() => {
+      burgerLabel.textContent = open ? (burgerLabel.dataset.close ?? 'Close') : (burgerLabel.dataset.open ?? 'Menu');
+      burgerLabel.classList.remove('is-swapping');
+    }, 170);
     if (open) lenis?.stop();
     else lenis?.start();
     document.body.style.overflow = open && !lenis ? 'hidden' : '';
@@ -209,8 +243,11 @@ async function boot(): Promise<void> {
     if (performance.now() - hoverOpenedAt < CLICK_GRACE_MS) return;
     setMenu(!isOpen());
   });
+  // links that point at a section are handled below (the page jumps while the menu still covers it);
+  // anything else, like WhatsApp, just closes the menu
   menu.addEventListener('click', (e) => {
-    if ((e.target as Element).closest('a')) setMenu(false);
+    const link = (e.target as Element).closest('a');
+    if (link && !(link.getAttribute('href') ?? '').startsWith('#')) setMenu(false);
   }, true);
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && document.documentElement.classList.contains('menu-open')) {
@@ -224,6 +261,15 @@ async function boot(): Promise<void> {
       const target = id && id.length > 1 ? document.querySelector(id) : null;
       if (!target) return;
       e.preventDefault();
+      if (a.closest('#menu')) {
+        // from the menu: jump while the menu still covers the page, then let it fade away onto the section.
+        // Nobody sees the page rush past, and the section's reveals play as the menu clears.
+        if (lenis) lenis.scrollTo(target as HTMLElement, { offset: 0, immediate: true, force: true });
+        else (target as HTMLElement).scrollIntoView();
+        ScrollTrigger.update();
+        window.requestAnimationFrame(() => window.requestAnimationFrame(() => setMenu(false)));
+        return;
+      }
       if (lenis) lenis.scrollTo(target as HTMLElement, { offset: 0, duration: 1.6 });
       else (target as HTMLElement).scrollIntoView();
     });
@@ -237,61 +283,67 @@ async function boot(): Promise<void> {
   must<HTMLElement>('#capTotal').textContent = String(ARTWORKS.length).padStart(2, '0');
 
   let corridor: Corridor | null = null;
-  try {
-    corridor = new Corridor({
-      canvas: must<HTMLCanvasElement>('#corridor'),
-      plates,
-      onActive: (i) => {
-        const m = ARTWORKS[i];
-        if (!m) return;
-        gsap.to(caption.querySelectorAll('.caption__title, .caption__line, .caption__num'), {
-          y: 14,
-          opacity: 0,
-          duration: 0.18,
-          overwrite: true,
-          onComplete: () => {
-            capNum.textContent = String(i + 1).padStart(2, '0');
-            capTitle.textContent = m.title;
-            capLine.textContent = m.line;
-            gsap.to(caption.querySelectorAll('.caption__title, .caption__line, .caption__num'), {
-              y: 0,
-              opacity: 1,
-              duration: 0.6,
-              ease: 'expo.out',
-              stagger: 0.06,
-              overwrite: true,
-            });
-          },
-        });
-      },
-    });
-  } catch (err) {
-    console.error('WebGL scene unavailable, showing static fallback', err);
-    const strip = document.createElement('div');
-    strip.className = 'fallback';
-    plates.forEach((p) => {
-      const c = document.createElement('canvas');
-      c.width = 256;
-      c.height = 341;
-      c.getContext('2d')?.drawImage(p, 0, 0, c.width, c.height);
-      strip.append(c);
-    });
-    must<HTMLElement>('.journey__stick').append(strip);
-  }
+  const initScenes = (plates: readonly HTMLCanvasElement[]): void => {
+    try {
+      corridor = new Corridor({
+        canvas: must<HTMLCanvasElement>('#corridor'),
+        plates,
+        onActive: (i) => {
+          const m = ARTWORKS[i];
+          if (!m) return;
+          gsap.to(caption.querySelectorAll('.caption__title, .caption__line, .caption__num'), {
+            y: 14,
+            opacity: 0,
+            duration: 0.18,
+            overwrite: true,
+            onComplete: () => {
+              capNum.textContent = String(i + 1).padStart(2, '0');
+              capTitle.textContent = m.title;
+              capLine.textContent = m.line;
+              gsap.to(caption.querySelectorAll('.caption__title, .caption__line, .caption__num'), {
+                y: 0,
+                opacity: 1,
+                duration: 0.6,
+                ease: 'expo.out',
+                stagger: 0.06,
+                overwrite: true,
+              });
+            },
+          });
+        },
+      });
+    } catch (err) {
+      console.error('WebGL scene unavailable, showing static fallback', err);
+      const strip = document.createElement('div');
+      strip.className = 'fallback';
+      plates.forEach((p) => {
+        const c = document.createElement('canvas');
+        c.width = 256;
+        c.height = 341;
+        c.getContext('2d')?.drawImage(p, 0, 0, c.width, c.height);
+        strip.append(c);
+      });
+      must<HTMLElement>('.journey__stick').append(strip);
+    }
 
-  initConfigurator(new WearStage(must<HTMLCanvasElement>('#shirtCanvas')), plates);
+    initConfigurator(new WearStage(must<HTMLCanvasElement>('#shirtCanvas')), plates);
+    // the visitor may already be scrolling: bring the new scene up to the current scroll position
+    corridor?.setProgress(journey.progress / ARRIVE_AT);
+    corridor?.setRunning(journey.isActive);
+  };
 
   // journey progress drives the corridor, hero and caption
   const floatCta = must<HTMLElement>('#floatCta');
 
-  ScrollTrigger.create({
+  const journey = ScrollTrigger.create({
     trigger: '#journey',
     start: 'top top',
     end: 'bottom bottom',
     onUpdate: (self) => {
       const p = self.progress;
-      corridor?.setProgress(p);
-      caption.style.opacity = String(1 - clamp((p - 0.97) / 0.03));
+      // the camera arrives at the last plate before the scroll runs out, then the section stays
+      // pinned while it rests there: the final stretch of scrolling is a pause, not more drift
+      corridor?.setProgress(p / ARRIVE_AT);
     },
     onToggle: (self) => corridor?.setRunning(self.isActive),
   });
@@ -381,54 +433,83 @@ async function boot(): Promise<void> {
   // the first drawing in the hero is drawn live; everyone else sees it finished
   const heroArt = document.querySelector<HTMLElement>('.art--a');
   const first = ARTWORKS.find((a) => a.id === 'ganesha');
-  const final = heroArt?.querySelector<HTMLImageElement>('.art__final');
+  const final = heroArt?.querySelector<HTMLCanvasElement>('.art__final');
   const canvas = heroArt?.querySelector<HTMLCanvasElement>('.art__draw');
   const pen = heroArt?.querySelector<HTMLElement>('.pen');
   const canDraw = !reduced && first && heroArt && final && canvas && pen;
-  // hide the finished scan before the curtain lifts, so the page opens on blank paper
+  // the finished drawing is the ink alone (no scan, no paper), so it sits straight on the hero ground
+  if (first && final) {
+    printLayer(first, { ink: 'dark', accent: '#e2a82a' })
+      .then((layer) => {
+        final.width = layer.width;
+        final.height = layer.height;
+        final.getContext('2d')?.drawImage(layer, 0, 0);
+      })
+      .catch((err: unknown) => console.error('Could not prepare the hero drawing', err));
+  }
+  // hide the finished drawing before the curtain lifts, so the page opens on blank paper
   if (canDraw) heroArt.classList.add('is-drawing');
   const startDrawing = (): void => {
     if (!canDraw) return;
-    drawLive(first, '/art/ganesha-strokes.json', { final, canvas, pen }, 9).catch((err: unknown) => {
-      console.error('Live drawing unavailable, showing the finished sketch', err);
-      gsap.set(final, { opacity: 1 });
-    });
+    const caption = heroArt.querySelector<HTMLElement>('figcaption');
+    const showCaption = (): void => {
+      if (caption) gsap.fromTo(caption, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 1, ease: 'power2.out', clearProps: 'transform' });
+    };
+    drawLive(first, '/art/ganesha-strokes.json', { final, canvas, pen }, 9)
+      .catch((err: unknown) => {
+        console.error('Live drawing unavailable, showing the finished sketch', err);
+        gsap.set(final, { opacity: 1 });
+      })
+      .finally(showCaption);
   };
 
   // lift the curtain, then play the hero entrance
   const intro = gsap.timeline({ defaults: { ease: 'expo.out' } });
+  performance.mark('curtain-start');
+  // the heavy 3D setup waits until the curtain is fully gone, so it cannot stall the animation
+  let curtainDone: () => void = () => undefined;
+  const curtainGone = new Promise<void>((resolve) => {
+    curtainDone = resolve;
+  });
   intro
-    .to(preloader, { yPercent: -100, duration: reduced ? 0.01 : 1.1, ease: 'expo.inOut' })
+    .to(preloader, { yPercent: -100, duration: reduced ? 0.01 : 0.8, ease: 'expo.inOut' })
     .set(preloader, { display: 'none' })
+    .call(() => {
+      performance.mark('curtain-gone');
+      curtainDone();
+    })
     .from('.hero__title .line > span', { yPercent: 110, duration: 1.3, stagger: 0.12 }, reduced ? 0 : '-=0.5')
     .fromTo(
-      '.hero__eyebrow, .hero__sub, .hero__actions .btn',
+      '.hero__actions .btn',
       { y: 22, opacity: 0 },
       // explicit end state: the buttons have a CSS transform transition that would corrupt a plain .from();
       // clearing the inline transform afterwards also lets their CSS hover lift work
       { y: 0, opacity: 1, duration: 1, stagger: 0.08, clearProps: 'transform,opacity' },
       '-=1',
     )
-    .from('.art--b, .art--c', { clipPath: 'inset(0 0 100% 0)', duration: 1.5, stagger: 0.14, ease: 'expo.inOut' }, '-=1.2')
-    .from('.art--b img, .art--c img', { scale: 1.18, duration: 1.8, stagger: 0.14 }, '<')
+    .from('.hero__hang', { opacity: 0, duration: 1.4, ease: 'power2.out' }, '-=1.2')
     .add(() => startDrawing(), '-=1.1')
     .from('.nav', { y: -60, opacity: 0, duration: 1 }, '-=1.6');
 
-  // the hung drawings drift at slightly different speeds as the page scrolls away
+  // the drawing drifts a little as the page scrolls away
   if (!reduced) {
-    const drift: ReadonlyArray<readonly [string, number]> = [
-      ['.art--a', -7],
-      ['.art--b', 9],
-      ['.art--c', -12],
-    ];
-    drift.forEach(([sel, y]) => {
-      gsap.to(sel, {
-        yPercent: y,
-        ease: 'none',
-        scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true },
-      });
+    gsap.to('.art--a', {
+      yPercent: -6,
+      ease: 'none',
+      scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true },
     });
   }
+
+  // once the sketches are in (and the curtain has had a moment), build the 3D sketchbook and the picker
+  void Promise.all([platesReady, curtainGone])
+    .then(([plates]) => {
+      // a beat after the curtain: let the hero's first frames paint before the heavy work
+      window.setTimeout(() => {
+        initScenes(plates);
+        performance.mark('scenes-ready');
+      }, reduced ? 0 : 250);
+    })
+    .catch((err: unknown) => console.error('Sketches failed to load', err));
 }
 
 boot().catch((err: unknown) => {

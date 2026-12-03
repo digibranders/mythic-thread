@@ -12,7 +12,9 @@
     <meta property="og:title" content="Mythic Thread | Hand-sketched tees and hoodies" />
     <meta property="og:description" content="Good art shouldn’t stay locked behind glass. Real ink, wearable chapters, zero fillers." />
     <meta property="og:type" content="website" />
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23faf8f5'/%3E%3Cpath d='M8 23C12 9 20 9 24 23' fill='none' stroke='%23c84b31' stroke-width='2.4' stroke-linecap='round'/%3E%3Ccircle cx='24' cy='23' r='2.6' fill='%23c84b31'/%3E%3C/svg%3E" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/brand/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="64x64" href="/brand/favicon-64.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/brand/apple-touch-icon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="preconnect" href="https://api.fontshare.com" />
@@ -23,18 +25,19 @@
     <a class="skip" href="#main">Skip to content</a>
 
     <div class="preloader" id="preloader" aria-hidden="true">
-      <div class="preloader__mark">Mythic Thread</div>
+      <div class="preloader__badge">
+        <svg class="preloader__ring" viewBox="0 0 100 100" aria-hidden="true">
+          <circle class="preloader__track" cx="50" cy="50" r="48.6" />
+          <circle class="preloader__thread" cx="50" cy="50" r="48.6" pathLength="1" />
+        </svg>
+        <img src="/brand/logo.png" width="150" height="150" alt="" />
+      </div>
+      <p class="preloader__count" id="loadNum">000</p>
     </div>
 
     <header class="nav" id="nav" data-theme="dark">
       <a class="nav__logo" href="#top" aria-label="Mythic Thread, home">
-        <svg viewBox="0 0 40 40" width="32" height="32" aria-hidden="true">
-          <circle cx="20" cy="20" r="18.6" fill="none" stroke="currentColor" stroke-width="1.2" />
-          <circle cx="20" cy="20" r="13.2" fill="none" stroke="currentColor" stroke-width="1" />
-          <circle cx="20" cy="20" r="15.9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-dasharray="2.2 2.2" />
-          <text x="20" y="24.2" text-anchor="middle" font-family="Gambetta, Georgia, serif" font-size="11.5" font-weight="600" fill="currentColor">MT</text>
-        </svg>
-        <span>Mythic Thread</span>
+        <img src="/brand/logo.png" width="150" height="150" alt="" />
       </a>
       <button class="nav__menu" id="burger" type="button" aria-expanded="false" aria-controls="menu">
         <span class="nav__menu-label" data-open="Menu" data-close="Close">Menu</span>
@@ -81,26 +84,23 @@
     </div>
 
     <main id="main">
-      <!-- 1. Journey: hero + spatial sketchbook -->
       <!-- 1. Hero: an unframed hang of drawings -->
-      <section class="hero" id="top" data-nav="light" aria-labelledby="hero-h">
+      <section class="hero" id="top" data-nav="hero" aria-labelledby="hero-h">
         <div class="hero__inner">
           <div class="hero__copy">
-            <p class="hero__eyebrow">Real ink. Wearable chapters. Zero fillers.</p>
             <h1 class="hero__title" id="hero-h">
               <span class="line"><span>Stories that walk</span></span>
               <span class="line"><span>out the <em>front door.</em></span></span>
             </h1>
-            <p class="hero__sub">Hand-sketched tees and hoodies for men, women and children.</p>
             <div class="hero__actions">
-              <a class="btn btn--ink" href="#wear">See it on cloth <span aria-hidden="true">↓</span></a>
-              <a class="btn btn--glass" data-flood href="https://www.facebook.com/share/1EtgSa2Gnd/" target="_blank" rel="noopener noreferrer">Read on Facebook <span aria-hidden="true">↗</span></a>
+              <a class="btn btn--ink" href="#wear">See it on cloth <span class="arrow arrow--down" aria-hidden="true">↓</span></a>
+              <a class="btn btn--glass" data-flood href="https://www.facebook.com/share/1EtgSa2Gnd/" target="_blank" rel="noopener noreferrer">Read on Facebook <span class="arrow" aria-hidden="true">↗</span></a>
             </div>
           </div>
           <div class="hero__hang">
             <figure class="art art--a">
               <div class="art__frame">
-                <img class="art__final" src="/art/ganesha.jpg" width="515" height="640" alt="Pen and ink sketch of a dancing Ganesha with a yellow dhoti" fetchpriority="high" />
+                <canvas class="art__final" width="773" height="960" role="img" aria-label="Pen and ink sketch of a dancing Ganesha with a yellow dhoti"></canvas>
                 <canvas class="art__draw" aria-hidden="true"></canvas>
                 <div class="pen" aria-hidden="true">
                   <svg class="pen__art" viewBox="0 0 100 100" width="100" height="100">
@@ -110,15 +110,7 @@
                   </svg>
                 </div>
               </div>
-              <figcaption><span>01</span> Dancing Ganesha<br />Ink on paper</figcaption>
-            </figure>
-            <figure class="art art--b">
-              <img src="/art/kitten.jpg" width="480" height="640" alt="Pen sketch of a fluffy kitten looking up" />
-              <figcaption><span>02</span> Kitten, looking up<br />Ink on paper</figcaption>
-            </figure>
-            <figure class="art art--c">
-              <img src="/art/street.jpg" width="488" height="640" alt="Pen sketch of an old town street with a bell tower" />
-              <figcaption><span>03</span> Old town street<br />Pen hatching</figcaption>
+              <figcaption>Dancing Ganesha<br />Ink on paper</figcaption>
             </figure>
           </div>
         </div>
@@ -130,9 +122,9 @@
           <div class="stage">
             <canvas class="journey__canvas" id="corridor" aria-hidden="true"></canvas>
             <div class="caption" id="caption" aria-live="polite">
-              <p class="caption__num"><span id="capNum">01</span><i></i><span id="capTotal">08</span></p>
-              <h2 class="caption__title" id="capTitle">Kitten, looking up</h2>
-              <p class="caption__line" id="capLine">Ink on paper.</p>
+              <p class="caption__num"><span id="capNum">01</span><i></i><span id="capTotal">09</span></p>
+              <h2 class="caption__title" id="capTitle">Dancing Ganesha</h2>
+              <p class="caption__line" id="capLine">Ink, with one passage of turmeric yellow.</p>
             </div>
           </div>
         </div>
@@ -158,11 +150,10 @@
       <section class="wear" id="wear" data-nav="light" aria-labelledby="wear-h">
         <div class="wrap wear__grid">
           <div class="wear__panel">
-            <p class="eyebrow">From ink to thread</p>
-            <h2 id="wear-h" class="wear__title">Choose a sketch.<br />See it on cloth.</h2>
-            <p class="wear__sub">
-              The same drawing on tees and hoodies cut for men, women and children, and on handbags for everyone.
-            </p>
+            <div class="wear__intro">
+              <p class="eyebrow">From ink to thread</p>
+              <h2 id="wear-h" class="wear__title">Choose a sketch.<br />See it on cloth.</h2>
+            </div>
 
             <fieldset class="ctl">
               <legend>Piece</legend>
@@ -179,7 +170,7 @@
 
             <p class="wear__note">A preview on real photographs. Each drawing is printed in black ink. Tees and hoodies come cut for men, women and children, so just ask.</p>
             <a class="btn btn--ghost" data-flood id="askPiece" href="#wear" target="_blank" rel="noopener noreferrer" data-hover>
-              Ask about this piece on WhatsApp <span aria-hidden="true">↗</span>
+              Ask about this piece on WhatsApp <span class="arrow" aria-hidden="true">↗</span>
             </a>
           </div>
 
@@ -233,7 +224,7 @@
     <footer class="footer" data-nav="dark">
       <div class="wrap footer__center">
         <h2 class="footer__quote">Good art shouldn’t stay <em>locked behind glass.</em></h2>
-        <a class="btn btn--ink" href="https://www.facebook.com/share/1EtgSa2Gnd/" target="_blank" rel="noopener noreferrer" data-hover>Read my writings on Facebook <span aria-hidden="true">↗</span></a>
+        <a class="btn btn--ink" href="https://www.facebook.com/share/1EtgSa2Gnd/" target="_blank" rel="noopener noreferrer" data-hover>Read my writings on Facebook <span class="arrow" aria-hidden="true">↗</span></a>
         <nav class="footer__links" aria-label="Footer">
           <a href="#journey" data-hover>Sketchbook</a>
           <a href="#wear" data-hover>Wear it</a>
@@ -245,7 +236,6 @@
         </nav>
         <p class="footer__legal">
           <span>© 2026 Sanchita Bhattacharya</span>
-          <a href="#top" data-hover>Back to top <span aria-hidden="true">↑</span></a>
         </p>
       </div>
       <div class="footer__markwrap" aria-hidden="true">
@@ -257,37 +247,14 @@
             <path d="M38,16 L46,17 L38,21 Z" fill="currentColor" />
             <path d="M29,48 L29,64" stroke="currentColor" stroke-width="4.6" stroke-linecap="butt" />
           </svg></span>C</span></span>
-          <span class="fm__gap"><svg class="fm__pencil" viewBox="0 0 22 150" aria-hidden="true">
-            <defs>
-              <linearGradient id="pcFerrule" x1="0" x2="1" y1="0" y2="0">
-                <stop offset="0" stop-color="#f3dfb0" />
-                <stop offset="0.5" stop-color="#c99d52" />
-                <stop offset="1" stop-color="#8d6a30" />
-              </linearGradient>
-              <linearGradient id="pcEraser" x1="0" x2="1" y1="0" y2="0">
-                <stop offset="0" stop-color="#cf6046" />
-                <stop offset="1" stop-color="#9c3a24" />
-              </linearGradient>
-            </defs>
-            <rect x="3" y="0" width="16" height="14" rx="4.5" fill="url(#pcEraser)" />
-            <rect x="3" y="14" width="16" height="17" fill="url(#pcFerrule)" />
-            <rect x="3" y="19" width="16" height="0.9" fill="#fff" opacity="0.4" />
-            <rect x="3" y="23" width="16" height="0.9" fill="#000" opacity="0.18" />
-            <rect x="3" y="27" width="16" height="0.9" fill="#fff" opacity="0.4" />
-            <rect x="3" y="31" width="5.33" height="88" fill="#f6efdf" />
-            <rect x="8.33" y="31" width="5.34" height="88" fill="#e4d9c2" />
-            <rect x="13.67" y="31" width="5.33" height="88" fill="#c6b99d" />
-            <polygon points="3,119 11,119 11,146" fill="#ead9b6" />
-            <polygon points="11,119 19,119 11,146" fill="#c9b18a" />
-            <polygon points="8.7,138 13.3,138 11,146" fill="#2a2623" />
-          </svg></span>
+          <span class="fm__gap"><img class="fm__badge" src="/brand/logo.png" width="150" height="150" alt="" /></span>
           <span class="fm__word fm__word--b"><span class="fm__rise">THREAD</span></span>
         </p>
       </div>
     </footer>
 
     <a class="float-cta" id="floatCta" data-wa href="#" target="_blank" rel="noopener noreferrer" data-hover>
-      Chat on WhatsApp <span aria-hidden="true">↗</span>
+      Chat on WhatsApp <span class="arrow" aria-hidden="true">↗</span>
     </a>
     <script type="module" src="/src/main.ts"></script>
   </body>
