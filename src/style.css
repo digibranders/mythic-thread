@@ -990,9 +990,9 @@ img {
 /* the wordmark: huge, cut off by the page, fading into the ground */
 .footer__markwrap {
   position: relative;
-  margin-top: 28px;
-  padding-top: 0.2em;
-  font-size: 10.6vw;
+  margin-top: calc(28px - 0.35em);
+  padding-top: 0.55em;
+  font-size: 10.2vw;
   user-select: none;
   -webkit-mask-image: linear-gradient(to bottom, #000 66%, transparent 100%);
   mask-image: linear-gradient(to bottom, #000 66%, transparent 100%);
@@ -1023,7 +1023,7 @@ img {
   position: relative;
   display: block;
   align-self: stretch;
-  width: 0.98em;
+  width: 1em;
   clip-path: inset(-1.4em -1em 0 -1em);
 }
 .fm__pencil {
@@ -1031,12 +1031,13 @@ img {
   left: 50%;
   /* the tip rests on the baseline, which sits 0.133em above the line box bottom */
   bottom: 0.133em;
-  width: 0.2em;
+  width: 0.16em;
   height: auto;
-  margin-left: -0.1em;
+  margin-left: -0.08em;
   transform-origin: 50% 100%;
-  transform: rotate(20deg);
+  transform: rotate(16deg);
   overflow: visible;
+  filter: drop-shadow(0 0.02em 0.05em rgba(0, 0, 0, 0.5));
 }
 /* a small lapwing (titir pakhi) perched on the I */
 .footer__i {
@@ -1309,8 +1310,8 @@ img {
     margin-top: 72px;
   }
   .footer__markwrap {
-    margin-top: 48px;
-    font-size: 10.6vw;
+    margin-top: calc(48px - 0.35em);
+    font-size: 10.2vw;
   }
 }
 @media (hover: hover) {

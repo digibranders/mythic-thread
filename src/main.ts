@@ -135,8 +135,8 @@ function initFooterName(): void {
   tl.to(rises, { yPercent: 0, duration: 1.1, ease: 'expo.out', stagger: 0.09 })
     .to([a, b], { x: 0, duration: 1, ease: 'expo.inOut' }, '-=0.45')
     // the pencil leaps up into the opening gap, tilting as it goes, and overshoots a little
-    .to(pencil, { yPercent: -12, rotation: 24, duration: 0.8, ease: 'expo.out' }, '<0.12')
-    .to(pencil, { yPercent: 0, rotation: 20, duration: 0.4, ease: 'power2.inOut' })
+    .to(pencil, { yPercent: -12, rotation: 20, duration: 0.8, ease: 'expo.out' }, '<0.12')
+    .to(pencil, { yPercent: 0, rotation: 16, duration: 0.4, ease: 'power2.inOut' })
     // it lands on its tip with a small squash, then springs back
     .to(pencil, { scaleY: 0.86, duration: 0.12, ease: 'power2.in' })
     .to(pencil, { scaleY: 1, duration: 0.6, ease: 'elastic.out(1, 0.4)' });
