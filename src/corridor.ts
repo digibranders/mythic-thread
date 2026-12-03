@@ -172,9 +172,9 @@ export class Corridor {
     this.camera.updateProjectionMatrix();
     this.meshes.forEach((g) => {
       const side = g.userData.side as number;
-      const baseX = side * (this.narrow ? 0.95 : 1.85);
+      const baseX = side * (this.narrow ? 0.95 : 1.95);
       g.userData.baseX = baseX;
-      g.scale.setScalar(this.narrow ? 0.7 : 1.08);
+      g.scale.setScalar(this.narrow ? 0.86 : 1.28);
     });
     this.renderOnce();
   };

@@ -47,6 +47,9 @@
   }
 }
 @media (min-width: 1000px) {
+  .journey__canvas {
+    transform: translateY(-3%);
+  }
   :root {
     --pad: clamp(40px, 4vw, 56px);
     --nav-h: 72px;
@@ -558,7 +561,6 @@ img {
   top: 0;
   height: 100vh;
   height: 100svh;
-  padding-top: var(--nav-h);
   background: var(--wall);
   color: var(--ink);
 }
@@ -577,7 +579,7 @@ img {
   height: 100%;
   display: block;
   /* sit higher in the frame: the top of the stage was empty, the bottom crowded */
-  transform: translateY(-6%);
+  transform: translateY(-9%);
 }
 
 .caption {
@@ -626,7 +628,7 @@ img {
 .manifesto {
   background: var(--ochre);
   color: var(--ink);
-  padding: 88px 0 72px;
+  padding: 64px 0 56px;
 }
 .manifesto .eyebrow {
   color: var(--ink);
@@ -680,7 +682,7 @@ img {
 /* ───────── wear (graphite): the print stage sits above its controls ───────── */
 .wear {
   position: relative;
-  padding: 72px 0;
+  padding: 56px 0;
   background: var(--ivory);
   overflow: hidden;
 }
@@ -824,7 +826,7 @@ img {
 .shop {
   background: var(--ivory-2);
   color: var(--ink);
-  padding: 72px 0;
+  padding: 56px 0;
 }
 .shop__title {
   margin-top: 16px;
@@ -877,7 +879,7 @@ img {
 .maker {
   background: var(--ochre);
   color: var(--ink);
-  padding: 72px 0;
+  padding: 56px 0;
 }
 .maker__grid {
   display: grid;
@@ -1176,8 +1178,8 @@ img {
   .hero {
     display: flex;
     align-items: center;
-    min-height: 100svh;
-    padding: calc(var(--nav-h) + 40px) 0 56px;
+    /* sized by its content, not the window: a full-height box left a blank band under the art */
+    padding: calc(var(--nav-h) + 32px) 0 32px;
   }
   .hero__inner {
     width: 100%;
@@ -1221,7 +1223,7 @@ img {
   }
 
   .manifesto {
-    padding: clamp(96px, 18vh, 200px) 0 clamp(80px, 14vh, 160px);
+    padding: clamp(72px, 11vh, 130px) 0 clamp(64px, 9vh, 110px);
   }
   .manifesto__text {
     margin-top: 28px;
@@ -1239,7 +1241,7 @@ img {
   }
 
   .wear {
-    padding: clamp(80px, 14vh, 150px) 0;
+    padding: clamp(56px, 8vh, 96px) 0;
   }
   .wear__grid {
     grid-template-columns: minmax(320px, 5fr) 7fr;
@@ -1261,7 +1263,7 @@ img {
   }
 
   .shop {
-    padding: clamp(80px, 14vh, 160px) 0;
+    padding: clamp(64px, 9vh, 110px) 0;
   }
   .shop__title {
     margin-top: 20px;
@@ -1277,7 +1279,7 @@ img {
   }
 
   .maker {
-    padding: clamp(80px, 15vh, 170px) 0;
+    padding: clamp(64px, 9vh, 110px) 0;
   }
   .maker__grid {
     grid-template-columns: 5fr 6fr;
