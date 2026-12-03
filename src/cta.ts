@@ -3,7 +3,8 @@
  * the label turns to the fill's contrast colour, and the label drifts slightly toward the cursor.
  * Pointer devices only; touch screens and reduced-motion users keep the plain button.
  */
-const SELECTOR = '.btn, .float-cta, .nav__fb';
+/** Only buttons marked data-flood get the effect. */
+const SELECTOR = '[data-flood]';
 
 /** How far the label follows the cursor, as a share of the cursor's offset from the centre. */
 const PULL_X = 0.05;

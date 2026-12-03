@@ -1310,6 +1310,18 @@ img {
   }
 }
 @media (hover: hover) {
+  .btn:not([data-flood]):hover {
+    background: #a63a22;
+    transform: translateY(-2px);
+  }
+  .nav__fb:hover {
+    background: #a63a22;
+    transform: translateY(-1px);
+  }
+  .float-cta.is-on:hover {
+    background: #a63a22;
+    transform: translate(-50%, -2px);
+  }
   .footer__links a:hover,
   .footer__legal a:hover {
     color: var(--ochre);
@@ -1360,24 +1372,11 @@ img {
 }
 
 /* ───────── button hover: colour floods in from the cursor (see src/cta.ts) ───────── */
-.btn,
-.nav__fb,
-.float-cta {
+[data-flood] {
+  position: relative;
   overflow: hidden;
   --fill: var(--ink);
   --fill-text: var(--ivory);
-}
-.btn,
-.nav__fb {
-  position: relative;
-}
-.footer .btn {
-  --fill: var(--ivory);
-  --fill-text: var(--ink);
-}
-.nav__fb {
-  --fill: var(--fg);
-  --fill-text: var(--bg);
 }
 .cta__fill {
   position: absolute;

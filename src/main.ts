@@ -362,7 +362,14 @@ async function boot(): Promise<void> {
     .to(preloader, { yPercent: -100, duration: reduced ? 0.01 : 1.1, ease: 'expo.inOut' })
     .set(preloader, { display: 'none' })
     .from('.hero__title .line > span', { yPercent: 110, duration: 1.3, stagger: 0.12 }, reduced ? 0 : '-=0.5')
-    .from('.hero__eyebrow, .hero__sub, .hero__actions .btn', { y: 22, opacity: 0, duration: 1, stagger: 0.08 }, '-=1')
+    .fromTo(
+      '.hero__eyebrow, .hero__sub, .hero__actions .btn',
+      { y: 22, opacity: 0 },
+      // explicit end state: the buttons have a CSS transform transition that would corrupt a plain .from();
+      // clearing the inline transform afterwards also lets their CSS hover lift work
+      { y: 0, opacity: 1, duration: 1, stagger: 0.08, clearProps: 'transform,opacity' },
+      '-=1',
+    )
     .from('.art--b, .art--c', { clipPath: 'inset(0 0 100% 0)', duration: 1.5, stagger: 0.14, ease: 'expo.inOut' }, '-=1.2')
     .from('.art--b img, .art--c img', { scale: 1.18, duration: 1.8, stagger: 0.14 }, '<')
     .add(() => startDrawing(), '-=1.1')
