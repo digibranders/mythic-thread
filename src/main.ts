@@ -362,20 +362,6 @@ async function boot(): Promise<void> {
     });
   }
 
-  // the running stitch is sewn through the wordmark as the page ends
-  const stitch = document.querySelector<SVGElement>('.footer__stitch');
-  if (stitch && !reduced) {
-    gsap.fromTo(
-      stitch,
-      { clipPath: 'inset(0 100% 0 0)' },
-      {
-        clipPath: 'inset(0 0% 0 0)',
-        ease: 'none',
-        scrollTrigger: { trigger: '.footer', start: 'bottom 135%', end: 'bottom bottom', scrub: true },
-      },
-    );
-  }
-
   // the first drawing in the hero is drawn live; everyone else sees it finished
   const heroArt = document.querySelector<HTMLElement>('.art--a');
   const first = ARTWORKS.find((a) => a.id === 'ganesha');
