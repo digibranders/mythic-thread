@@ -80,7 +80,7 @@ async function drawPieceThumbs(motif: Artwork): Promise<void> {
   const run = ++thumbRun;
   const cards = document.querySelectorAll<HTMLCanvasElement>('canvas[data-thumb]');
   for (const card of cards) {
-    const product: Product = card.dataset.thumb === 'hoodie' ? 'hoodie' : card.dataset.thumb === 'bag' ? 'bag' : 'tee';
+    const product: Product = card.dataset.thumb === 'hoodie' ? 'hoodie' : 'tee';
     await drawMockup(card, product, motif, card.width);
     if (run !== thumbRun) return;
     // let the browser breathe between draws
@@ -100,10 +100,9 @@ function initConfigurator(stage: WearStage, plates: readonly HTMLCanvasElement[]
   const apply = (animate = true): void => {
     const motif = PRINTABLE[motifIdx] ?? (PRINTABLE[0] as (typeof PRINTABLE)[number]);
     sketchName.textContent = motif.title;
-    // the big preview first; the three piece cards follow once it is on screen, so the click feels instant
+    // the big preview first; the piece cards follow once it is on screen, so the click feels instant
     void stage.setState(product, motif, animate).then(() => drawPieceThumbs(motif));
-    const piece = product === 'bag' ? 'handbag' : product;
-    askPiece.href = whatsappUrl(`Hi Mythic Thread, I'm interested in the ${piece} with the "${motif.title}" sketch.`);
+    askPiece.href = whatsappUrl(`Hi Mythic Thread, I'm interested in the ${product} with the "${motif.title}" sketch.`);
   };
 
   const radio = (group: Element, pick: (btn: HTMLElement) => boolean): void => {
@@ -115,7 +114,7 @@ function initConfigurator(stage: WearStage, plates: readonly HTMLCanvasElement[]
   document.querySelectorAll<HTMLButtonElement>('[data-product]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const p = btn.dataset.product;
-      product = p === 'hoodie' || p === 'bag' ? p : 'tee';
+      product = p === 'hoodie' ? 'hoodie' : 'tee';
       radio(btn.parentElement as Element, (b) => b === btn);
       apply();
     });

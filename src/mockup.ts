@@ -5,7 +5,7 @@ import { loadImage, printLayer, type Artwork, type PrintInk } from './art';
  * Product mockups: the shop's sketches printed onto real photographs of blank white pieces.
  * Photos are free to use under the Unsplash License, see public/stock/CREDITS.md.
  */
-export type Product = 'tee' | 'hoodie' | 'bag';
+export type Product = 'tee' | 'hoodie';
 
 /** Black ink, with the turmeric yellow kept as a spot colour. */
 const INK: PrintInk = { ink: 'dark', accent: '#e2a82a' };
@@ -22,8 +22,6 @@ interface Spec {
   readonly crop: Rect;
   /** Where the print goes, in photo pixels: centre and the box it must fit. */
   readonly print: { readonly cx: number; readonly cy: number; readonly maxW: number; readonly maxH: number };
-  /** Cover a photographer's mark with fabric copied from beside it. */
-  readonly patch?: { readonly from: Rect; readonly to: Pt };
   /** Thin things that hang in front of the print (drawstrings): restored from the photo afterwards. */
   readonly inFront?: ReadonlyArray<readonly Pt[]>;
 }
@@ -42,12 +40,6 @@ const SPECS: Readonly<Record<Product, Spec>> = {
       [[761, 380], [758, 440], [772, 520], [770, 575], [772, 592]],
       [[866, 378], [872, 450], [856, 520], [859, 590], [860, 612]],
     ],
-  },
-  bag: {
-    src: '/stock/bag.jpg',
-    crop: [335, 60, 950, 950],
-    print: { cx: 810, cy: 640, maxW: 390, maxH: 450 },
-    patch: { from: [940, 835, 60, 60], to: [1022, 908] },
   },
 };
 
@@ -102,11 +94,6 @@ export async function drawMockup(canvas: HTMLCanvasElement, product: Product, mo
   const ctx = context(canvas);
   ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(photo, cx0, cy0, cw, spec.crop[3], 0, 0, size, size);
-
-  if (spec.patch) {
-    const [fx, fy, fw, fh] = spec.patch.from;
-    ctx.drawImage(photo, fx, fy, fw, fh, (spec.patch.to[0] - cx0) * k, (spec.patch.to[1] - cy0) * k, fw * k, fh * k);
-  }
 
   // the print box, fitted to the art's proportions
   const { cx, cy, maxW, maxH } = spec.print;
