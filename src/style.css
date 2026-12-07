@@ -1305,12 +1305,13 @@ img {
 .float-cta {
   z-index: 85;
   left: 50%;
-  bottom: calc(12px + env(safe-area-inset-bottom));
+  /* well clear of the bottom edge, so Safari's toolbar and the home bar never cover it */
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 22px);
   background: var(--terracotta-deep);
   min-height: 40px;
   color: var(--ivory);
   white-space: nowrap;
-  transition: transform .6s var(--ease), background .3s;
+  transition: transform .6s var(--ease), opacity .4s, visibility .6s, background .3s;
   border-radius: 999px;
   align-items: center;
   gap: 8px;
@@ -1319,11 +1320,17 @@ img {
   font-weight: 500;
   display: inline-flex;
   position: fixed;
-  transform: translate(-50%, 160%);
+  /* hidden fully (not just pushed down), so no edge of it can show at the bottom of the screen */
+  transform: translate(-50%, 24px);
+  opacity: 0;
+  visibility: hidden;
+  backface-visibility: hidden;
   box-shadow: rgba(255, 255, 255, 0.22) 0px 1px inset, rgba(34, 34, 34, 0.45) 0px 12px 26px -10px;
 }
 .float-cta.is-on {
   transform: translate(-50%);
+  opacity: 1;
+  visibility: visible;
 }
 html.scroll-locked, html.scroll-locked body {
   overflow: hidden;
@@ -1497,7 +1504,9 @@ html {
   justify-content: center;
 }
 .buybar.is-on ~ .float-cta {
-  transform: translate(-50%, 160%);
+  transform: translate(-50%, 24px);
+  opacity: 0;
+  visibility: hidden;
 }
 @media (min-width: 700px) {
   .buybar {
