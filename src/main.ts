@@ -568,50 +568,6 @@ async function boot(): Promise<void> {
     })();
   };
 
-  const floatCta = must<HTMLElement>('#floatCta');
-
-  // floating pill: appears after the hero, hides while the Facebook section is in view
-  let pastHero = false;
-  let inRead = false;
-  // on phones the options own the first screen, so the tab steps aside while they are in view
-  let optionsInView = false;
-  // a change is applied only once the scrolling has settled, so small back-and-forth movements at a
-  // section boundary do not make the tab slide in and out
-  let settle = 0;
-  const syncCta = (): void => {
-    const phone = window.matchMedia('(max-width: 699px)').matches;
-    const show = pastHero && !inRead && !(phone && optionsInView);
-    window.clearTimeout(settle);
-    if (show === floatCta.classList.contains('is-on')) return;
-    settle = window.setTimeout(() => floatCta.classList.toggle('is-on', show), 160);
-  };
-  ScrollTrigger.create({
-    trigger: '#wear',
-    start: 'top 60%',
-    end: 'bottom 40%',
-    onToggle: (self) => {
-      optionsInView = self.isActive;
-      syncCta();
-    },
-  });
-  ScrollTrigger.create({
-    trigger: '#manifesto',
-    start: 'top 50%',
-    onToggle: (self) => {
-      pastHero = self.isActive || window.scrollY > window.innerHeight;
-      syncCta();
-    },
-  });
-  ScrollTrigger.create({
-    trigger: '.footer',
-    start: 'top 92%',
-    end: 'bottom top',
-    onToggle: (self) => {
-      inRead = self.isActive;
-      syncCta();
-    },
-  });
-
   // nav hides on the way down, returns on the way up
   const nav = must<HTMLElement>('#nav');
   // the bar takes the colour of whatever it sits over, and marks where you are

@@ -1304,33 +1304,25 @@ img {
 }
 .float-cta {
   z-index: 85;
-  left: 50%;
-  /* well clear of the bottom edge, so Safari's toolbar and the home bar never cover it */
+  /* bottom right, well clear of the bottom edge, so Safari's toolbar and the home bar never cover it */
+  right: calc(env(safe-area-inset-right, 0px) + 16px);
   bottom: calc(env(safe-area-inset-bottom, 0px) + 22px);
   background: var(--terracotta-deep);
-  min-height: 40px;
+  width: 56px;
+  height: 56px;
   color: var(--ivory);
-  white-space: nowrap;
-  transition: transform .6s var(--ease), opacity .4s, visibility .6s, background .3s;
-  border-radius: 999px;
+  transition: bottom .45s var(--ease), background .3s;
+  border-radius: 50%;
   align-items: center;
-  gap: 8px;
-  padding: 0px 18px;
-  font-size: 13px;
-  font-weight: 500;
+  justify-content: center;
+  padding: 0px;
   display: inline-flex;
   position: fixed;
-  /* hidden fully (not just pushed down), so no edge of it can show at the bottom of the screen */
-  transform: translate(-50%, 24px);
-  opacity: 0;
-  visibility: hidden;
   backface-visibility: hidden;
   box-shadow: rgba(255, 255, 255, 0.22) 0px 1px inset, rgba(34, 34, 34, 0.45) 0px 12px 26px -10px;
 }
-.float-cta.is-on {
-  transform: translate(-50%);
-  opacity: 1;
-  visibility: visible;
+.float-cta__icon {
+  flex: none;
 }
 html.scroll-locked, html.scroll-locked body {
   overflow: hidden;
@@ -1504,9 +1496,8 @@ html {
   justify-content: center;
 }
 .buybar.is-on ~ .float-cta {
-  transform: translate(-50%, 24px);
-  opacity: 0;
-  visibility: hidden;
+  /* the buy bar takes the bottom of the screen on phones, so the button rises above it */
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 92px);
 }
 @media (min-width: 700px) {
   .buybar {
@@ -1519,11 +1510,6 @@ html {
     min-height: 46px;
     padding: 0px 24px;
     font-size: 15px;
-  }
-  .float-cta {
-    min-height: 46px;
-    padding: 0px 22px;
-    font-size: 14px;
   }
   .carousel {
     --ratio: 1.25;
@@ -1707,9 +1693,9 @@ html {
     background: rgb(166, 58, 34);
     transform: translateY(-2px);
   }
-  .float-cta.is-on:hover {
+  .float-cta:hover {
     background: rgb(166, 58, 34);
-    transform: translate(-50%, -2px);
+    transform: translateY(-2px);
   }
   .btn:hover .arrow, .float-cta:hover .arrow {
     transform: translate(3px, -3px);
