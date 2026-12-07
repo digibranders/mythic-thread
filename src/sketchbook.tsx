@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react';
 import { createRoot } from 'react-dom/client';
 import Lenis from 'lenis';
 import './style.css';
@@ -11,6 +11,20 @@ import { SiteFooter } from './site-footer';
 const PATTERN = ['big', 'small', 'tall', 'small', 'small', 'tall', 'small', 'small'] as const;
 
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const EASE_OUT = 'cubic-bezier(0.16, 1, 0.3, 1)';
+
+/** How far a drag must travel, as a share of the screen width, before it turns the page to the next drawing. */
+const SWIPE_SHARE = 0.2;
+
+/** An open drag: where it began and how far it has come. */
+interface Swipe {
+  readonly id: number;
+  readonly startX: number;
+  readonly startY: number;
+  dx: number;
+  axis: 'x' | 'y' | null;
+}
 
 // the same smooth scrolling as the home page
 if (!reduced) {
@@ -29,6 +43,10 @@ export function Sketchbook() {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const current = openIndex === null ? undefined : SKETCHBOOK[openIndex];
+  const viewRef = useRef<HTMLElement>(null);
+  const swipe = useRef<Swipe | null>(null);
+  // the drawing that comes in next slides from this side: -1 from the left, 1 from the right, 0 not at all
+  const enterFrom = useRef<0 | 1 | -1>(0);
 
   // the enlarged view: open as a modal, with the page behind it held still
   useEffect(() => {
@@ -43,8 +61,65 @@ export function Sketchbook() {
     return release;
   }, [openIndex]);
 
-  const step = (delta: number): void => {
+  /** Turn the enlarged view to the next (1) or previous (-1) drawing, wrapping at the ends. */
+  const go = (delta: 1 | -1): void => {
+    if (openIndex === null) return;
+    enterFrom.current = delta;
     setOpenIndex((i) => (i === null ? i : (i + delta + SKETCHBOOK.length) % SKETCHBOOK.length));
+  };
+
+  // the new drawing slides in from the side the reader turned towards
+  useLayoutEffect(() => {
+    const view = viewRef.current;
+    const from = enterFrom.current;
+    enterFrom.current = 0;
+    if (!view || from === 0 || reduced) return;
+    view.animate([{ transform: `translateX(${from * 100}vw)` }, { transform: 'translateX(0)' }], {
+      duration: 380,
+      easing: EASE_OUT,
+    });
+  }, [openIndex]);
+
+  // a horizontal drag follows the finger; a long enough one turns the page, a short one springs back.
+  // A mostly vertical movement is left to the page, so it still scrolls.
+  const onSwipeStart = (event: PointerEvent<HTMLElement>): void => {
+    if (swipe.current || openIndex === null) return;
+    swipe.current = { id: event.pointerId, startX: event.clientX, startY: event.clientY, dx: 0, axis: null };
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+  const onSwipeMove = (event: PointerEvent<HTMLElement>): void => {
+    const drag = swipe.current;
+    if (!drag || drag.id !== event.pointerId) return;
+    const dx = event.clientX - drag.startX;
+    const dy = event.clientY - drag.startY;
+    if (drag.axis === null) {
+      if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+      drag.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+    }
+    if (drag.axis !== 'x') return;
+    drag.dx = dx;
+    event.currentTarget.style.transform = `translateX(${dx}px)`;
+  };
+  const onSwipeEnd = (event: PointerEvent<HTMLElement>): void => {
+    const drag = swipe.current;
+    if (!drag || drag.id !== event.pointerId) return;
+    swipe.current = null;
+    if (drag.axis !== 'x') return;
+    const view = event.currentTarget;
+    view.style.transform = '';
+    const threshold = Math.min(window.innerWidth * SWIPE_SHARE, 120);
+    if (Math.abs(drag.dx) > threshold && !reduced) {
+      const delta: 1 | -1 = drag.dx < 0 ? 1 : -1;
+      const out = view.animate(
+        [{ transform: `translateX(${drag.dx}px)` }, { transform: `translateX(${-delta * window.innerWidth}px)` }],
+        { duration: 240, easing: 'ease-in', fill: 'forwards' },
+      );
+      out.onfinish = () => go(delta);
+    } else if (Math.abs(drag.dx) > threshold) {
+      go(drag.dx < 0 ? 1 : -1);
+    } else {
+      view.animate([{ transform: `translateX(${drag.dx}px)` }, { transform: 'translateX(0)' }], { duration: 280, easing: EASE_OUT });
+    }
   };
 
   // each drawing rises into place as it scrolls into view
@@ -92,13 +167,21 @@ export function Sketchbook() {
           if (event.target === event.currentTarget) setOpenIndex(null);
         }}
         onKeyDown={(event) => {
-          if (event.key === 'ArrowRight') step(1);
-          else if (event.key === 'ArrowLeft') step(-1);
+          if (event.key === 'ArrowRight') go(1);
+          else if (event.key === 'ArrowLeft') go(-1);
         }}
       >
         {current && openIndex !== null && (
-          <figure className="sketchbook__view">
-            <img src={current.src} alt={current.title} />
+          <figure
+            key={openIndex}
+            ref={viewRef}
+            className="sketchbook__view"
+            onPointerDown={onSwipeStart}
+            onPointerMove={onSwipeMove}
+            onPointerUp={onSwipeEnd}
+            onPointerCancel={onSwipeEnd}
+          >
+            <img src={current.src} alt={current.title} draggable={false} />
             <figcaption className="sketchbook__caption">
               <span className="sketchbook__count">
                 {String(openIndex + 1).padStart(2, '0')} / {String(SKETCHBOOK.length).padStart(2, '0')}
@@ -110,10 +193,10 @@ export function Sketchbook() {
         <button type="button" className="sketchbook__close" onClick={() => setOpenIndex(null)} aria-label="Close">
           &times;
         </button>
-        <button type="button" className="sketchbook__nav sketchbook__nav--prev" onClick={() => step(-1)} aria-label="Previous sketch">
+        <button type="button" className="sketchbook__nav sketchbook__nav--prev" onClick={() => go(-1)} aria-label="Previous sketch">
           &larr;
         </button>
-        <button type="button" className="sketchbook__nav sketchbook__nav--next" onClick={() => step(1)} aria-label="Next sketch">
+        <button type="button" className="sketchbook__nav sketchbook__nav--next" onClick={() => go(1)} aria-label="Next sketch">
           &rarr;
         </button>
       </dialog>

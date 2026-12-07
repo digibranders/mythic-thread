@@ -575,9 +575,15 @@ async function boot(): Promise<void> {
   let inRead = false;
   // on phones the options own the first screen, so the tab steps aside while they are in view
   let optionsInView = false;
+  // a change is applied only once the scrolling has settled, so small back-and-forth movements at a
+  // section boundary do not make the tab slide in and out
+  let settle = 0;
   const syncCta = (): void => {
     const phone = window.matchMedia('(max-width: 699px)').matches;
-    floatCta.classList.toggle('is-on', pastHero && !inRead && !(phone && optionsInView));
+    const show = pastHero && !inRead && !(phone && optionsInView);
+    window.clearTimeout(settle);
+    if (show === floatCta.classList.contains('is-on')) return;
+    settle = window.setTimeout(() => floatCta.classList.toggle('is-on', show), 160);
   };
   ScrollTrigger.create({
     trigger: '#wear',
