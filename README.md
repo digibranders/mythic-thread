@@ -1,6 +1,6 @@
 # Mythic Thread
 
-Portfolio and shop site for Mythic Thread (Sanchita Bhattacharya, Titir Pakhi): hand-sketched tees and hoodies.
+Portfolio and shop site for Mythic Thread (Sanchita Bhattacharya): hand-sketched tees and hoodies.
 
 Vite, TypeScript, three.js and GSAP.
 

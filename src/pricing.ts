@@ -1,0 +1,68 @@
+/** What can be bought and what it costs. Used by the page and by the server, so both agree. */
+import { PICKER } from './art.js';
+import { COLOURS, PIECES, type Product } from './products.js';
+
+export type Currency = 'INR' | 'USD';
+
+export interface CartLine {
+  readonly product: Product;
+  readonly fit: string;
+  readonly size: string;
+  readonly colour: string;
+  readonly sketch: string;
+  readonly quantity: number;
+}
+
+export const MAX_QUANTITY = 10;
+export const MAX_LINES = 20;
+
+/** Stand-in prices for local and sandbox testing only. They are never used for real payments. */
+export const TEST_PRICES: Readonly<Record<Product, { readonly inr: number; readonly usd: number }>> = {
+  tee: { inr: 999, usd: 20 },
+  hoodie: { inr: 1999, usd: 35 },
+};
+
+export function currencyFor(country: string): Currency {
+  return country === 'IN' ? 'INR' : 'USD';
+}
+
+export function unitPrice(product: Product, currency: Currency, testPrices: boolean): number | null {
+  const key = currency === 'INR' ? 'inr' : 'usd';
+  return PIECES[product].price[key] ?? (testPrices ? TEST_PRICES[product][key] : null);
+}
+
+/** Check an untrusted value is a piece we actually sell. Extra fields, such as a price, are dropped. */
+export function parseLine(value: unknown): CartLine | null {
+  if (typeof value !== 'object' || value === null) return null;
+  const { product, fit, size, colour, sketch, quantity } = value as Record<string, unknown>;
+  if (product !== 'tee' && product !== 'hoodie') return null;
+  const chosenFit = PIECES[product].fits.find((f) => f.id === fit);
+  if (!chosenFit || typeof size !== 'string' || !chosenFit.sizes.includes(size)) return null;
+  if (!COLOURS.some((c) => c.id === colour) || !PICKER.some((a) => a.id === sketch)) return null;
+  if (typeof quantity !== 'number' || !Number.isInteger(quantity) || quantity < 1 || quantity > MAX_QUANTITY) return null;
+  return { product, fit: chosenFit.id, size, colour: colour as string, sketch: sketch as string, quantity };
+}
+
+/** The total, or null if anything in the cart has no price yet. */
+export function cartTotal(lines: readonly CartLine[], currency: Currency, testPrices: boolean): number | null {
+  let total = 0;
+  for (const line of lines) {
+    const price = unitPrice(line.product, currency, testPrices);
+    if (price === null) return null;
+    total += price * line.quantity;
+  }
+  return total;
+}
+
+export function formatMoney(amount: number, currency: Currency): string {
+  return currency === 'INR' ? `₹${amount.toLocaleString('en-IN')}` : `$${amount.toLocaleString('en-US')}`;
+}
+
+/** "Hoodie, size L, charcoal, Kitten sketch", for the cart and the order record. */
+export function describeLine(line: CartLine): string {
+  const piece = PIECES[line.product];
+  const fit = piece.fits.length > 1 ? `${piece.fits.find((f) => f.id === line.fit)?.name ?? line.fit} fit, ` : '';
+  const colour = COLOURS.find((c) => c.id === line.colour)?.name ?? line.colour;
+  const sketch = PICKER.find((a) => a.id === line.sketch)?.title ?? line.sketch;
+  return `${piece.name}, ${fit}size ${line.size}, ${colour.toLowerCase()}, "${sketch}" sketch`;
+}

@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    { "source": "/sketchbook", "destination": "/sketchbook.html" },
+    { "source": "/returns", "destination": "/returns.html" },
+    { "source": "/privacy", "destination": "/privacy.html" },
+    { "source": "/terms", "destination": "/terms.html" }
+  ]
+}

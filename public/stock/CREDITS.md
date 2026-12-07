@@ -6,7 +6,7 @@ Credit is given anyway.
 
 | File | Photo | Photographer |
 | --- | --- | --- |
-| tee.jpg | [A plain white t-shirt hangs on a wooden hanger](https://unsplash.com/photos/a-plain-white-t-shirt-hangs-on-a-wooden-hanger-8ACmRoleM24) | Avtar Singh |
-| hoodie.jpg | [White hoodie and distressed jeans](https://unsplash.com/photos/white-hoodie-and-distressed-jeans-kJXGTOY1wLQ) | Mediamodifier |
+| tee.webp | [A plain white t-shirt hangs on a wooden hanger](https://unsplash.com/photos/a-plain-white-t-shirt-hangs-on-a-wooden-hanger-8ACmRoleM24) | Avtar Singh |
+| hoodie.webp | [White hoodie and distressed jeans](https://unsplash.com/photos/white-hoodie-and-distressed-jeans-kJXGTOY1wLQ) | Mediamodifier |
 
 Photos are downloaded at 1600px wide. The sketches are printed onto them in `src/mockup.ts`.

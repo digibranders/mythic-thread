@@ -1,8 +1,8 @@
 # Mythic Thread: project notes
 
-Portfolio and shop site for Mythic Thread (artist Sanchita Bhattacharya, "Titir Pakhi"). Tees, hoodies and handbags printed with her hand-ink sketches.
+Portfolio and shop site for Mythic Thread (artist Sanchita Bhattacharya). Tees and hoodies printed with her hand-ink sketches.
 
-Stack: Vite, TypeScript (strict), three.js, GSAP + ScrollTrigger, Lenis.
+Stack: Vite, TypeScript (strict), GSAP + ScrollTrigger, Lenis.
 
 ## Working rules
 - Do not commit or push. Keep every change as a local edit and say what changed.
@@ -19,14 +19,28 @@ Stack: Vite, TypeScript (strict), three.js, GSAP + ScrollTrigger, Lenis.
 - Menu button is a quiet frosted pill with a hairline edge. Menu opens on hover on desktop (140ms intent delay, 700ms click grace), closes with a slow symmetric fade.
 - Hover flood effect (`[data-flood]`) only on "Read on Facebook" and the WhatsApp enquiry button.
 
-## Sketchbook (3D corridor, src/corridor.ts)
-- Nine plates in `src/art.ts` (ARTWORKS). Add new ones there and in `public/art/`.
-- `ARRIVE_AT = 0.93` in main.ts: the last plate arrives at 93% of the scroll, then holds briefly. Do not lengthen the hold.
-- Hover uses invisible proxy meshes and only fires when the pointer is idle, to avoid shake.
+## Hero carousel (src/carousel.ts)
+- Centred headline and buttons over an endless, draggable row of the sketches in `src/art.ts` (ARTWORKS), middle one largest, running off both edges. No captions or arrows. Add new sketches there and in `public/art/`.
+- The client asked for no AI Ganesha; it and the live pen drawing were removed. The 3D sketchbook section was removed too, since it repeated the carousel.
+- Sketchbook page (served at /sketchbook from sketchbook.html, linked from the menu): all 32 drawings, built from SKETCHBOOK in src/art.ts. Only the entries marked printable go into the sketch picker (the two Ganesha photos and two multi-drawing collages do not).
 
 ## Wear it (src/mockup.ts)
-- Sketches are composited onto Unsplash photos (multiply blend). Per-artwork `inkFloor` removes paper shadow (black cat uses 0.5).
-- WhatsApp number in src/contact.ts is fictional and must be replaced before launch.
+- Sketches are composited onto Unsplash photos. Per-artwork `inkFloor` removes paper shadow (black cat uses 0.5).
+- Garment colours multiply into the photo through `public/stock/*-mask.webp`; each colour says whether it takes dark or cream ink.
+- WhatsApp number in src/contact.ts is the shop's own number (+91 84780 00180).
 
 ## Preloader
-- Curtain waits only for fonts plus a 350ms hold. Sketch plates load in the background; 3D scenes and the picker initialise after the curtain is gone. Curtain gone about 1.3s locally.
+- Logo badge with an ochre ring, waits for fonts and the ring only. The picker initialises after the curtain is gone.
+
+## Products (src/products.ts)
+- Prices (INR, USD), colours and size charts live here. Prices are not set, colours are to be confirmed. Charts (Regular, Oversized, Crop top, Kids, Hoodie) are copied from the maker's images.
+- The return, exchange and refund policy is its own page, returns.html (second Vite entry).
+- Tote bags, blouses and jackets come later. Payments are not built.
+
+## Cart and payments (Cashfree)
+- Cart icon top right replaced the lapwing in the nav. Client code: src/cart.ts, src/cart-ui.ts, order.html + src/order.ts.
+- src/pricing.ts is shared with the server: amounts are always worked out server side. TEST_PRICES apply only in mock and sandbox modes.
+- server/checkout.ts holds the logic; api/*.ts are the Vercel functions; server/dev-api.ts serves the same routes on localhost (orders in .data/, git-ignored).
+- Keys go in .env.local (see env.example) or Vercel settings, never in code or chat. Without keys localhost simulates payment.
+- Live payment stays off until ORDERS_ENABLED=true, to be set only once paid orders are recorded or emailed somewhere.
+- Tests: `npm test`.

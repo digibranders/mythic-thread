@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Your order | Mythic Thread</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="/brand/favicon-32.png" />
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link href="https://api.fontshare.com/v2/css?f[]=gambetta@300,400,500&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <div id="site-nav"></div>
+    <main class="policy policy--nav">
+      <h1 id="orderTitle">Checking your payment</h1>
+      <p class="policy__lead" id="orderText" role="status">One moment.</p>
+      <p class="order__number" id="orderNumber"></p>
+      <div class="order__actions" id="orderActions"></div>
+    </main>
+    <div id="site-footer"></div>
+    <script type="module" src="/src/order-chrome.tsx"></script>
+    <script type="module" src="/src/order.ts"></script>
+  </body>
+</html>

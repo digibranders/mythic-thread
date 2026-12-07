@@ -25,15 +25,6 @@ export interface Artwork {
 
 export const ARTWORKS: readonly Artwork[] = [
   {
-    id: 'ganesha',
-    title: 'Dancing Ganesha',
-    line: 'Ink, with one passage of turmeric yellow.',
-    src: '/art/ganesha.jpg',
-    ground: 'light',
-    printable: true,
-    inkFloor: 0.38,
-  },
-  {
     id: 'kitten',
     title: 'Kitten, looking up',
     line: 'Ink on paper.',
@@ -206,6 +197,19 @@ async function buildPrint(art: Artwork, ink: PrintInk): Promise<HTMLCanvasElemen
     a = Math.min(1, Math.max(0, (a - floor) / (0.93 - floor)));
     a = Math.pow(a, 0.8);
 
+    // a passage with real colour (orange, red, yellow, blue) keeps that colour on the cloth, so the print
+    // matches the drawing; the grey and black line work stays in the ink
+    const chroma = Math.max(r, g, b) - Math.min(r, g, b);
+    const colourful = !dark && ink.accent !== null && chroma > 55 && l > 35;
+    if (colourful) {
+      px[i + 3] = Math.round(Math.max(a, Math.min(1, (chroma - 55) / 60)) * 255);
+      // the drawing's own colour, lifted a little so it reads on white cloth
+      px[i] = Math.min(255, r * 0.92);
+      px[i + 1] = Math.min(255, g * 0.92);
+      px[i + 2] = Math.min(255, b * 0.92);
+      continue;
+    }
+
     // a turmeric-yellow passage keeps its colour as a spot accent
     const yellow = ink.accent !== null && r > 150 && g > 110 && b < 120 && r - b > 90 && g - b > 60;
     if (yellow && !dark) {
@@ -222,4 +226,308 @@ async function buildPrint(art: Artwork, ink: PrintInk): Promise<HTMLCanvasElemen
   }
   ctx.putImageData(data, 0, 0);
   return canvas;
+}
+
+/** Every drawing on the Sketchbook page. The picker prints only the ones marked printable. */
+export const SKETCHBOOK: readonly Artwork[] = [
+  {
+    id: 'sb-a-lane-in-italy',
+    title: 'A lane in Italy',
+    line: 'From the sketchbook.',
+    src: '/sketchbook/a-lane-in-italy.webp',
+    ground: 'light',
+    printable: true,
+  },
+  {
+    id: 'sb-adiyogi',
+    title: 'Adiyogi',
+    line: 'From the sketchbook.',
+    src: '/sketchbook/adiyogi.webp',
+    ground: 'light',
+    printable: true,
+  },
+  {
+    id: 'sb-anjani-putra',
+    title: 'Anjani Putra',
+    line: 'From the sketchbook.',
+    src: '/sketchbook/anjani-putra.webp',
+    ground: 'light',
+    printable: false,
+  },
+  {
+    id: 'sb-bike',
+    title: 'Bike',
+    line: 'From the sketchbook.',
+    src: '/sketchbook/bike.webp',
+    ground: 'light',
+    printable: true,
+  },
+  {
+    id: 'sb-bruce-lee',
+    title: 'Bruce lee',
+    line: 'From the sketchbook.',
+    src: '/sketchbook/bruce-lee.webp',
+    ground: 'light',
+    printable: true,
+  },
+  {
+    id: 'sb-bull-head',
+    title: 'Bull head',
+    line: 'From the sketchbook.',
+    src: '/sketchbook/bull-head.webp',
+    ground: 'light',
+    printable: true,
+  },
+  {
+    id: 'sb-cat-golden-eye',
+    title: 'Cat golden eye',
+    line: 'From the sketchbook.',
+    src: '/sketchbook/cat-golden-eye.webp',
+    ground: 'light',
+    printable: true,
+  },
+  {
+    id: 'sb-cat-greenbell',
+    title: 'Cat Greenbell',
+    line: 'From the sketchbook.',
+    src: '/sketchbook/cat-greenbell.webp',
+    ground: 'light',
+    printable: true,
+  },
+  {
+    id: 'sb-cat-stretching',
+    title: 'Cat stretching',
+    line: 'From the sketchbook.',
+    src: '/sketchbook/cat-stretching.webp',
+    ground: 'light',
+    printable: true,
+  },
+  {
+    id: 'sb-crow',
+    title: 'Crow',
+    line: 'From the sketchbook.',
+    src: '/sketchbook/crow.webp',
+    ground: 'light',
+    printable: true,
+  },
+  {
+    id: 'sb-desert-man',
+    title: 'Desert man',
+    line: 'From the sketchbook.',
+    src: '/sketchbook/desert-man.webp',
+    ground: 'light',
+    printable: true,
+  },
+  {
+    id: 'sb-eagle',
+    title: 'Eagle',
+    line: 'From the sketchbook.',
+    src: '/sketchbook/eagle.webp',
+    ground: 'light',
+    printable: true,
+  },
+  {
+    id: 'sb-face-off',
+    title: 'Face off',
+    line: 'From the sketchbook.',
+    src: '/sketchbook/face-off.webp',
+    ground: 'light',
+    printable: true,
+  },
+  {
+    id: 'sb-hanuman-ji-meditating',
+    title: 'Hanuman ji meditating',
+    line: 'From the sketchbook.',
+    src: '/sketchbook/hanuman-ji-meditating.webp',
+    ground: 'light',
+    printable: true,
+  },
+  {
+    id: 'sb-hanuman-ji',
+    title: 'Hanuman ji',
+    line: 'From the sketchbook.',
+    src: '/sketchbook/hanuman-ji.webp',
+    ground: 'light',
+    printable: true,
+  },
+  {
+    id: 'sb-hari-om',
+    title: 'Hari Om',
+    line: 'From the sketchbook.',
+    src: '/sketchbook/hari-om.webp',
+    ground: 'light',
+    printable: true,
+  },
+  {
+    id: 'sb-indian-city',
+    title: 'Indian city',
+    line: 'From the sketchbook.',
+    src: '/sketchbook/indian-city.webp',
+    ground: 'light',
+    printable: true,
+  },
+  {
+    id: 'sb-jesus-path-to-salvation',
+    title: 'Jesus path to salvation',
+    line: 'From the sketchbook.',
+    src: '/sketchbook/jesus-path-to-salvation.webp',
+    ground: 'light',
+    printable: true,
+  },
+  {
+    id: 'sb-jesus',
+    title: 'Jesus',
+    line: 'From the sketchbook.',
+    src: '/sketchbook/jesus.webp',
+    ground: 'light',
+    printable: true,
+  },
+  {
+    id: 'sb-kanha-immersed-in-flute',
+    title: 'Kanha immersed in flute',
+    line: 'From the sketchbook.',
+    src: '/sketchbook/kanha-immersed-in-flute.webp',
+    ground: 'light',
+    printable: true,
+  },
+  {
+    id: 'sb-lotus-feet',
+    title: 'Lotus feet',
+    line: 'From the sketchbook.',
+    src: '/sketchbook/lotus-feet.webp',
+    ground: 'light',
+    printable: true,
+  },
+  {
+    id: 'sb-old-calcutta',
+    title: 'Old Calcutta',
+    line: 'From the sketchbook.',
+    src: '/sketchbook/old-calcutta.webp',
+    ground: 'light',
+    printable: true,
+  },
+  {
+    id: 'sb-old-lanes-of-calcutta',
+    title: 'Old lanes of Calcutta',
+    line: 'From the sketchbook.',
+    src: '/sketchbook/old-lanes-of-calcutta.webp',
+    ground: 'light',
+    printable: true,
+  },
+  {
+    id: 'sb-owl',
+    title: 'Owl',
+    line: 'From the sketchbook.',
+    src: '/sketchbook/owl.webp',
+    ground: 'light',
+    printable: true,
+  },
+  {
+    id: 'sb-rama',
+    title: 'Rama',
+    line: 'From the sketchbook.',
+    src: '/sketchbook/rama.webp',
+    ground: 'light',
+    printable: false,
+  },
+  {
+    id: 'sb-rome',
+    title: 'Rome',
+    line: 'From the sketchbook.',
+    src: '/sketchbook/rome.webp',
+    ground: 'light',
+    printable: true,
+  },
+  {
+    id: 'sb-sparrow',
+    title: 'Sparrow',
+    line: 'From the sketchbook.',
+    src: '/sketchbook/sparrow.webp',
+    ground: 'light',
+    printable: true,
+  },
+  {
+    id: 'sb-terry-the-dog',
+    title: 'Terry the dog',
+    line: 'From the sketchbook.',
+    src: '/sketchbook/terry-the-dog.webp',
+    ground: 'light',
+    printable: true,
+  },
+  {
+    id: 'sb-village-house-with-blue-pot',
+    title: 'Village house with blue pot',
+    line: 'From the sketchbook.',
+    src: '/sketchbook/village-house-with-blue-pot.webp',
+    ground: 'light',
+    printable: true,
+  },
+  {
+    id: 'sb-village-house',
+    title: 'Village house',
+    line: 'From the sketchbook.',
+    src: '/sketchbook/village-house.webp',
+    ground: 'light',
+    printable: true,
+  },
+  {
+    id: 'sb-dancing-ganesha',
+    title: 'Dancing Ganesha',
+    line: 'From the sketchbook.',
+    src: '/sketchbook/dancing-ganesha.webp',
+    ground: 'light',
+    printable: false,
+  },
+  {
+    id: 'sb-ganesha-in-red',
+    title: 'Ganesha in Red',
+    line: 'From the sketchbook.',
+    src: '/sketchbook/ganesha-in-red.webp',
+    ground: 'light',
+    printable: false,
+  },
+];
+
+/** Everything the picker can print: the shop's own sketches, then the sketchbook's. */
+export const PICKER: readonly Artwork[] = [...PRINTABLE, ...SKETCHBOOK.filter((a) => a.printable)];
+
+/** The ten strongest of the sketchbook's printable drawings: finished ink, strong contrast, a mix of people and animals. */
+const HERO_IDS: readonly string[] = [
+  'sb-desert-man',
+  'sb-face-off',
+  'sb-owl',
+  'sb-eagle',
+  'sb-cat-golden-eye',
+  'sb-bull-head',
+  'sb-jesus-path-to-salvation',
+  'sb-kanha-immersed-in-flute',
+  'sb-crow',
+  'sb-terry-the-dog',
+];
+/** The two drawings of men that look alike, which must never sit side by side in the carousel. */
+const HERO_MEN_IDS: readonly string[] = ['sb-desert-man', 'sb-face-off'];
+const HERO_POOL: readonly Artwork[] = SKETCHBOOK.filter((a) => HERO_IDS.includes(a.id));
+
+/**
+ * The hero carousel's ten in a random order, different on each visit. The two similar drawings of men are
+ * kept apart, and the ends count as neighbours because the carousel wraps.
+ */
+export function heroSketches(random: () => number = Math.random): readonly Artwork[] {
+  const list = [...HERO_POOL];
+  for (let i = list.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(random() * (i + 1));
+    [list[i], list[j]] = [list[j] as Artwork, list[i] as Artwork];
+  }
+  const isMan = (art: Artwork): boolean => HERO_MEN_IDS.includes(art.id);
+  const apart = (a: number, b: number): boolean => {
+    const gap = Math.abs(a - b);
+    return gap >= 2 && gap <= list.length - 2;
+  };
+  const first = list.findIndex(isMan);
+  const second = list.findIndex((art, i) => i !== first && isMan(art));
+  if (!apart(first, second)) {
+    const target = list.findIndex((art, i) => !isMan(art) && apart(first, i));
+    [list[second], list[target]] = [list[target] as Artwork, list[second] as Artwork];
+  }
+  return list;
 }

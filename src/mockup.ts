@@ -1,14 +1,19 @@
-import gsap from 'gsap';
 import { loadImage, printLayer, type Artwork, type PrintInk } from './art';
+import { COLOURS, type Colour, type Product } from './products';
 
 /**
  * Product mockups: the shop's sketches printed onto real photographs of blank white pieces.
  * Photos are free to use under the Unsplash License, see public/stock/CREDITS.md.
  */
-export type Product = 'tee' | 'hoodie';
+export type { Product };
 
-/** Black ink, with the turmeric yellow kept as a spot colour. */
-const INK: PrintInk = { ink: 'dark', accent: '#e2a82a' };
+/** Black ink on light cloth, cream ink on dark cloth; the turmeric yellow stays as a spot colour. */
+const INKS_FOR: Readonly<Record<Colour['ink'], PrintInk>> = {
+  dark: { ink: 'dark', accent: '#e2a82a' },
+  cream: { ink: 'cream', accent: '#e2a82a' },
+};
+
+const PLAIN: Colour = COLOURS[0] as Colour;
 
 /** Output size of a mockup, in pixels, square. */
 const OUTPUT = 1000;
@@ -18,6 +23,8 @@ type Pt = readonly [number, number];
 
 interface Spec {
   readonly src: string;
+  /** Transparent image whose opaque area is the garment, used to dye it. */
+  readonly mask: string;
   /** Square crop of the photo, in photo pixels. */
   readonly crop: Rect;
   /** Where the print goes, in photo pixels: centre and the box it must fit. */
@@ -28,12 +35,14 @@ interface Spec {
 
 const SPECS: Readonly<Record<Product, Spec>> = {
   tee: {
-    src: '/stock/tee.jpg',
+    src: '/stock/tee.webp',
+    mask: '/stock/tee-mask.webp',
     crop: [267, 0, 1067, 1067],
     print: { cx: 800, cy: 520, maxW: 340, maxH: 420 },
   },
   hoodie: {
-    src: '/stock/hoodie.jpg',
+    src: '/stock/hoodie.webp',
+    mask: '/stock/hoodie-mask.webp',
     crop: [310, 130, 1000, 1000],
     print: { cx: 812, cy: 585, maxW: 250, maxH: 290 },
     inFront: [
@@ -84,9 +93,20 @@ function context(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
 }
 
 /** Draw `motif` onto the photo of `product`. The canvas is resized to `size` pixels square. */
-export async function drawMockup(canvas: HTMLCanvasElement, product: Product, motif: Artwork, size = OUTPUT): Promise<void> {
+export async function drawMockup(
+  canvas: HTMLCanvasElement,
+  product: Product,
+  motif: Artwork,
+  size = OUTPUT,
+  colour: Colour = PLAIN,
+): Promise<void> {
   const spec = SPECS[product];
-  const [photo, art] = await Promise.all([loadImage(spec.src), printLayer(motif, INK)]);
+  const dyed = colour.hex !== PLAIN.hex;
+  const [photo, art, mask] = await Promise.all([
+    loadImage(spec.src),
+    printLayer(motif, INKS_FOR[colour.ink]),
+    dyed ? loadImage(spec.mask) : Promise.resolve(null),
+  ]);
   const [cx0, cy0, cw] = spec.crop;
   const k = size / cw;
   canvas.width = size;
@@ -94,6 +114,26 @@ export async function drawMockup(canvas: HTMLCanvasElement, product: Product, mo
   const ctx = context(canvas);
   ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(photo, cx0, cy0, cw, spec.crop[3], 0, 0, size, size);
+
+  // dye the garment: the colour is multiplied into the photograph inside the mask, so folds and seams stay
+  if (mask) {
+    const dye = document.createElement('canvas');
+    dye.width = size;
+    dye.height = size;
+    const dctx = context(dye);
+    dctx.drawImage(mask, cx0, cy0, cw, spec.crop[3], 0, 0, size, size);
+    dctx.globalCompositeOperation = 'source-in';
+    dctx.fillStyle = colour.hex;
+    dctx.fillRect(0, 0, size, size);
+    ctx.globalCompositeOperation = 'multiply';
+    ctx.drawImage(dye, 0, 0);
+    ctx.globalCompositeOperation = 'source-over';
+  }
+  // the garment before printing, used to bring anything in front of the print back
+  const cloth = document.createElement('canvas');
+  cloth.width = size;
+  cloth.height = size;
+  context(cloth).drawImage(canvas, 0, 0);
 
   // the print box, fitted to the art's proportions
   const { cx, cy, maxW, maxH } = spec.print;
@@ -109,7 +149,7 @@ export async function drawMockup(canvas: HTMLCanvasElement, product: Product, mo
   const th = Math.max(1, Math.round(h * k));
 
   // the ink, partly taking on the colour and folds of the cloth beneath it
-  const inkKey = `${motif.id}:${product}:${size}`;
+  const inkKey = `${motif.id}:${product}:${size}:${colour.ink}`;
   let ink = inkCache.get(inkKey);
   if (!ink) {
     ink = document.createElement('canvas');
@@ -123,7 +163,8 @@ export async function drawMockup(canvas: HTMLCanvasElement, product: Product, mo
     context(work).drawImage(art, 0, 0, work.width, work.height);
     ictx.drawImage(distress(work, 17), 0, 0, tw, th);
     ictx.globalCompositeOperation = 'source-atop';
-    ictx.globalAlpha = 0.34;
+    // dark ink picks up the white photograph's shading; cream ink needs much less of it
+    ictx.globalAlpha = colour.ink === 'dark' ? 0.34 : 0.14;
     ictx.drawImage(photo, px, py, w, h, 0, 0, tw, th);
     if (inkCache.size >= INK_CACHE_LIMIT) {
       const oldest = inkCache.keys().next().value;
@@ -133,8 +174,8 @@ export async function drawMockup(canvas: HTMLCanvasElement, product: Product, mo
   }
 
   ctx.save();
-  ctx.globalCompositeOperation = 'multiply';
-  ctx.globalAlpha = 0.96;
+  ctx.globalCompositeOperation = colour.ink === 'dark' ? 'multiply' : 'source-over';
+  ctx.globalAlpha = colour.ink === 'dark' ? 0.96 : 0.92;
   ctx.drawImage(ink, (px - cx0) * k, (py - cy0) * k);
   ctx.restore();
 
@@ -156,7 +197,7 @@ export async function drawMockup(canvas: HTMLCanvasElement, product: Product, mo
     });
     mctx.stroke();
     mctx.globalCompositeOperation = 'source-in';
-    mctx.drawImage(photo, cx0, cy0, cw, spec.crop[3], 0, 0, size, size);
+    mctx.drawImage(cloth, 0, 0);
     ctx.drawImage(mask, 0, 0);
   });
 }
@@ -167,16 +208,21 @@ export class WearStage {
 
   constructor(private readonly canvas: HTMLCanvasElement) {}
 
-  async setState(product: Product, motif: Artwork, animate = true): Promise<void> {
+  async setState(product: Product, motif: Artwork, colour: Colour, animate = true): Promise<void> {
     const id = ++this.requestId;
     const scratch = document.createElement('canvas');
-    await drawMockup(scratch, product, motif);
+    await drawMockup(scratch, product, motif, OUTPUT, colour);
     if (id !== this.requestId) return;
     this.canvas.width = scratch.width;
     this.canvas.height = scratch.height;
     context(this.canvas).drawImage(scratch, 0, 0);
     if (animate) {
-      gsap.fromTo(this.canvas, { opacity: 0.35, scale: 1.025 }, { opacity: 1, scale: 1, duration: 0.7, ease: 'expo.out', overwrite: true });
+      // a fresh fade replaces one still running, so the preview never flickers between two
+      this.canvas.getAnimations().forEach((running) => running.cancel());
+      this.canvas.animate([{ opacity: 0.35, transform: 'scale(1.025)' }, { opacity: 1, transform: 'scale(1)' }], {
+        duration: 700,
+        easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+      });
     }
   }
 }

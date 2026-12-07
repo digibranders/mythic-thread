@@ -2,13 +2,19 @@ import './style.css';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
-import { ARTWORKS, PRINTABLE, printLayer, type Artwork } from './art';
+import { ARTWORKS, PICKER, PRINTABLE, heroSketches, loadImage, printLayer, type Artwork } from './art';
 import { buildPlate } from './plate';
-import type { Corridor } from './corridor';
-import { drawLive } from './draw';
+import { initCarousel } from './carousel';
+import { COLOURS, PIECES, formatPriceFor, type Colour, type Fit } from './products';
+import { visitorCurrency } from './region';
 import { initCtaHover } from './cta';
 import { whatsappUrl } from './contact';
+import { initCart, loadShop, type CartUi, type Shop } from './cart-ui';
+import { MAX_QUANTITY, formatMoney, unitPrice } from './pricing';
+import { initSizeGuide } from './size-guide';
+import { useSmoothScroller } from './scroll-lock';
 import { drawMockup, WearStage, type Product } from './mockup';
+import { initFooterName } from './footer-name';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -18,8 +24,6 @@ function must<T extends Element>(selector: string, root: ParentNode = document):
   return el;
 }
 
-/** Share of the sketchbook's scroll the camera needs to reach the last plate; the rest is a hold. */
-const ARRIVE_AT = 0.93;
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* Always begin at the top: the page is a journey with a start. */
@@ -76,12 +80,12 @@ async function fontsReady(): Promise<void> {
 
 /* ───────── piece cards: each shows the chosen sketch on that piece ───────── */
 let thumbRun = 0;
-async function drawPieceThumbs(motif: Artwork): Promise<void> {
+async function drawPieceThumbs(motif: Artwork, colour: Colour): Promise<void> {
   const run = ++thumbRun;
   const cards = document.querySelectorAll<HTMLCanvasElement>('canvas[data-thumb]');
   for (const card of cards) {
     const product: Product = card.dataset.thumb === 'hoodie' ? 'hoodie' : 'tee';
-    await drawMockup(card, product, motif, card.width);
+    await drawMockup(card, product, motif, card.width, colour);
     if (run !== thumbRun) return;
     // let the browser breathe between draws
     await new Promise<void>((r) => setTimeout(r, 0));
@@ -89,21 +93,78 @@ async function drawPieceThumbs(motif: Artwork): Promise<void> {
 }
 
 /* ───────── wear-it configurator ───────── */
-function initConfigurator(stage: WearStage, plates: readonly HTMLCanvasElement[]): void {
+function initConfigurator(stage: WearStage, plates: readonly HTMLCanvasElement[], shop: Shop, cart: CartUi): void {
   const thumbBox = must<HTMLElement>('#thumbs');
+  const swatchBox = must<HTMLElement>('#swatches');
+  const sizeBox = must<HTMLElement>('#sizes');
+  const fitBox = must<HTMLElement>('#fits');
+  const fitField = must<HTMLElement>('#fitField');
+  const sizeName = must<HTMLElement>('#sizeName');
+  const addLabel = must<HTMLElement>('#addLabel');
+  const addPrice = must<HTMLElement>('#addPrice');
   const sketchName = must<HTMLElement>('#sketchName');
+  const colourName = must<HTMLElement>('#colourName');
+  const pieceName = must<HTMLElement>('#pieceName');
+  const piecePrice = must<HTMLElement>('#piecePrice');
   const askPiece = must<HTMLAnchorElement>('#askPiece');
+  const addToCart = must<HTMLButtonElement>('#addToCart');
 
   let product: Product = 'tee';
   let motifIdx = 0;
+  let colour: Colour = COLOURS[0] as Colour;
+  let fit: Fit = PIECES.tee.fits[0] as Fit;
+  let size = fit.usual;
+  let quantity = 1;
 
-  const apply = (animate = true): void => {
-    const motif = PRINTABLE[motifIdx] ?? (PRINTABLE[0] as (typeof PRINTABLE)[number]);
-    sketchName.textContent = motif.title;
-    // the big preview first; the piece cards follow once it is on screen, so the click feels instant
-    void stage.setState(product, motif, animate).then(() => drawPieceThumbs(motif));
-    askPiece.href = whatsappUrl(`Hi Mythic Thread, I'm interested in the ${product} with the "${motif.title}" sketch.`);
+  // on phones the buy button scrolls away with the options, so a slim bar keeps it in reach
+  const buyBar = must<HTMLElement>('#buyBar');
+  const buyBarAdd = must<HTMLButtonElement>('#buyBarAdd');
+  const buyBarThumb = must<HTMLCanvasElement>('#buyBarThumb');
+  const buyBarName = must<HTMLElement>('#buyBarName');
+  const buyBarMeta = must<HTMLElement>('#buyBarMeta');
+  let buyBarThumbKey = '';
+  /** The bar shows the piece as it is being chosen, so its thumbnail follows the product, sketch and colour. */
+  const drawBuyBarThumb = (): void => {
+    const motif = motifNow();
+    const key = `${product}|${colour.id}|${motif.id}`;
+    if (key === buyBarThumbKey) return;
+    buyBarThumbKey = key;
+    drawMockup(buyBarThumb, product, motif, buyBarThumb.width, colour).catch((err: unknown) =>
+      console.error('Could not draw the buy bar preview', err),
+    );
   };
+  const wearSection = must<HTMLElement>('#wear');
+  let buttonInView = true;
+  let wearInView = false;
+  // the bar waits until the size row has scrolled past, so the options stay whole in the first frame
+  const sizeRow = must<HTMLElement>('.ctl--size');
+  let sizePassed = false;
+  const syncBuyBar = (): void => {
+    const show = !buttonInView && wearInView && !addToCart.hidden && sizePassed;
+    buyBar.classList.toggle('is-on', show);
+    buyBar.inert = !show;
+  };
+  new IntersectionObserver(([entry]) => {
+    buttonInView = entry?.isIntersecting ?? true;
+    syncBuyBar();
+  }).observe(addToCart);
+  new IntersectionObserver(([entry]) => {
+    wearInView = entry?.isIntersecting ?? false;
+    syncBuyBar();
+  }).observe(wearSection);
+  new IntersectionObserver(([entry]) => {
+    sizePassed = !!entry && !entry.isIntersecting && entry.boundingClientRect.top < 0;
+    syncBuyBar();
+  }).observe(sizeRow);
+  buyBarAdd.addEventListener('click', () => addToCart.click());
+
+  const guide = initSizeGuide((nextFit, nextSize) => {
+    fit = nextFit;
+    size = nextSize;
+    markChosen();
+    describe();
+  });
+  must<HTMLButtonElement>('#sizeGuideOpen').addEventListener('click', () => guide.open(product, fit, size));
 
   const radio = (group: Element, pick: (btn: HTMLElement) => boolean): void => {
     group.querySelectorAll<HTMLElement>('[role="radio"]').forEach((btn) => {
@@ -111,67 +172,260 @@ function initConfigurator(stage: WearStage, plates: readonly HTMLCanvasElement[]
     });
   };
 
-  document.querySelectorAll<HTMLButtonElement>('[data-product]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const p = btn.dataset.product;
-      product = p === 'hoodie' ? 'hoodie' : 'tee';
-      radio(btn.parentElement as Element, (b) => b === btn);
-      apply();
+  const motifNow = (): Artwork => PICKER[motifIdx] ?? (PICKER[0] as Artwork);
+
+  /** Text that follows the choice: names, price, size chart and the WhatsApp message. */
+  const describe = (): void => {
+    const piece = PIECES[product];
+    const motif = motifNow();
+    sketchName.textContent = motif.title;
+    colourName.textContent = colour.name;
+    pieceName.textContent = piece.name;
+    const inRupees = unitPrice(product, 'INR', shop.testPrices);
+    // the price is shown in the visitor's currency: rupees for India, dollars elsewhere
+    const currency = visitorCurrency();
+    const shown = unitPrice(product, currency, shop.testPrices);
+    const isTest = (currency === 'INR' ? piece.price.inr : piece.price.usd) === null && shown !== null;
+    piecePrice.textContent = isTest && shown !== null ? formatMoney(shown, currency) : formatPriceFor(piece.price, currency);
+    piecePrice.dataset['test'] = String(isTest);
+    // buying is offered only where payment works and the piece has a price
+    addToCart.hidden = shop.mode === 'off' || inRupees === null;
+    addPrice.textContent = inRupees === null ? '' : formatMoney(inRupees * quantity, 'INR');
+    sizeName.textContent = size;
+    buyBarName.textContent = `${piece.name}, ${colour.name}`;
+    buyBarMeta.textContent = `${size} · ${addPrice.textContent}`;
+    drawBuyBarThumb();
+    syncBuyBar();
+    askPiece.href = whatsappUrl(
+      `Hi Mythic Thread, I'm interested in the ${colour.name.toLowerCase()} ${piece.name.toLowerCase()}${piece.fits.length > 1 ? ` (${fit.name.toLowerCase()} fit)` : ''}, size ${size}${quantity > 1 ? `, quantity ${quantity}` : ''}, with the "${motif.title}" sketch.`,
+    );
+  };
+
+  /** Redraw the photographs: the big preview first, then the piece cards, so a click feels instant. */
+  const apply = (animate = true): void => {
+    describe();
+    const motif = motifNow();
+    void stage.setState(product, motif, colour, animate).then(() => drawPieceThumbs(motif, colour));
+  };
+
+  const pickProduct = (next: Product): void => {
+    product = next;
+    showFits();
+    document.querySelectorAll<HTMLElement>('[data-product]').forEach((b) => {
+      b.setAttribute('aria-checked', String(b.dataset.product === next));
     });
+    apply();
+  };
+
+  document.querySelectorAll<HTMLButtonElement>('[data-product]').forEach((btn) => {
+    btn.addEventListener('click', () => pickProduct(btn.dataset.product === 'hoodie' ? 'hoodie' : 'tee'));
+  });
+  // choosing a piece in the menu selects it here too
+  document.querySelectorAll<HTMLAnchorElement>('[data-piece]').forEach((link) => {
+    link.addEventListener('click', () => pickProduct(link.dataset.piece === 'hoodie' ? 'hoodie' : 'tee'));
   });
 
-  PRINTABLE.forEach((m, i) => {
+  const radioButton = (box: HTMLElement, className: string, label: string, checked: boolean, onPick: () => void): HTMLButtonElement => {
     const b = document.createElement('button');
     b.type = 'button';
-    b.className = 'thumb';
+    b.className = className;
     b.setAttribute('role', 'radio');
-    b.setAttribute('aria-checked', String(i === motifIdx));
-    b.setAttribute('aria-label', m.title);
+    b.setAttribute('aria-checked', String(checked));
+    b.setAttribute('aria-label', label);
     b.dataset.hover = '';
+    b.addEventListener('click', () => {
+      radio(box, (x) => x === b);
+      onPick();
+    });
+    box.append(b);
+    return b;
+  };
+
+  const showSizes = (): void => {
+    sizeBox.replaceChildren();
+    fit.sizes.forEach((label) => {
+      const b = radioButton(sizeBox, 'tile', `Size ${label}`, label === size, () => {
+        size = label;
+        describe();
+      });
+      b.textContent = label;
+    });
+  };
+
+  /** Reflect a choice made in the size guide back onto the fit and size controls. */
+  function markChosen(): void {
+    radio(fitBox, (b) => b.textContent === fit.name);
+    showSizes();
+  }
+
+  /** The fits of the chosen piece. A piece with a single fit shows no fit choice. */
+  function showFits(): void {
+    const fits = PIECES[product].fits;
+    // a piece change starts from its first fit; a shared link keeps the fit it was sent with
+    if (!fits.includes(fit)) {
+      fit = fits[0] as Fit;
+      size = fit.usual;
+    }
+    fitField.hidden = fits.length < 2;
+    fitBox.replaceChildren();
+    fits.forEach((option) => {
+      const b = radioButton(fitBox, 'segment', `${option.name} fit`, option === fit, () => {
+        fit = option;
+        size = option.usual;
+        showSizes();
+        describe();
+      });
+      b.textContent = option.name;
+    });
+    showSizes();
+  }
+
+  COLOURS.forEach((c) => {
+    const b = radioButton(swatchBox, 'swatch', c.name, c === colour, () => {
+      colour = c;
+      apply();
+    });
+    b.style.setProperty('--swatch', c.hex);
+  });
+
+  PICKER.forEach((m, i) => {
+    const b = radioButton(thumbBox, 'thumb', m.title, i === motifIdx, () => {
+      motifIdx = i;
+      apply();
+      // on phones the row scrolls sideways: bring the chosen sketch to the start of the row
+      if (thumbBox.scrollWidth <= thumbBox.clientWidth) return;
+      const offset = b.getBoundingClientRect().left - thumbBox.getBoundingClientRect().left + thumbBox.scrollLeft;
+      thumbBox.scrollTo({ left: offset, behavior: reduced ? 'auto' : 'smooth' });
+    });
     const c = document.createElement('canvas');
     c.width = 108;
     c.height = 144;
-    const ctx = c.getContext('2d');
-    const src = plates[ARTWORKS.indexOf(m)];
-    if (ctx && src) ctx.drawImage(src, 0, 0, c.width, c.height);
+    // the shop's own sketches reuse their plates; the sketchbook's are drawn straight from their images
+    const drawCover = (source: CanvasImageSource, sw: number, sh: number): void => {
+      const ctx = c.getContext('2d');
+      if (!ctx) return;
+      const k = Math.max(c.width / sw, c.height / sh);
+      const dw = sw * k;
+      const dh = sh * k;
+      ctx.drawImage(source, (c.width - dw) / 2, (c.height - dh) / 2, dw, dh);
+    };
+    const plate = plates[ARTWORKS.indexOf(m)];
+    if (plate) drawCover(plate, plate.width, plate.height);
+    else void loadImage(m.src).then((img) => drawCover(img, img.naturalWidth, img.naturalHeight)).catch((err: unknown) => console.error('Could not draw a thumbnail', err));
     b.append(c);
-    b.addEventListener('click', () => {
-      motifIdx = i;
-      radio(thumbBox, (x) => x === b);
-      apply();
-    });
-    thumbBox.append(b);
   });
 
+  // the vertical "See more" tab moves the sketch row on by two sketches
+  const thumbRow = must<HTMLElement>('#thumbs');
+  must<HTMLButtonElement>('.thumbs__more').addEventListener('click', () => {
+    const gap = parseFloat(getComputedStyle(thumbRow).columnGap) || 0;
+    const first = thumbRow.querySelector<HTMLElement>('.thumb');
+    const step = first ? first.offsetWidth + gap : 0;
+    thumbRow.scrollBy({ left: step * 2, behavior: reduced ? 'auto' : 'smooth' });
+  });
+
+  // quantity: the stepper sets how many of this choice go into the cart in one click
+  const qtyCount = must<HTMLElement>('#qtyCount');
+  const qtyDown = must<HTMLButtonElement>('#qtyDown');
+  const qtyUp = must<HTMLButtonElement>('#qtyUp');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  /** The number rolls in from the direction of the change, and the price on the button fades with it. */
+  const rollQuantity = (direction: 1 | -1): void => {
+    if (reduceMotion.matches) return;
+    qtyCount.animate(
+      [
+        { transform: `translateY(${direction * 10}px)`, opacity: 0 },
+        { transform: 'translateY(0)', opacity: 1 },
+      ],
+      { duration: 280, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)' },
+    );
+    addPrice.animate([{ opacity: 0.35 }, { opacity: 1 }], { duration: 280, easing: 'ease-out' });
+  };
+  const setQuantity = (next: number): void => {
+    const clamped = Math.max(1, Math.min(MAX_QUANTITY, next));
+    const changed = clamped !== quantity;
+    const direction: 1 | -1 = clamped > quantity ? 1 : -1;
+    quantity = clamped;
+    qtyCount.textContent = String(quantity);
+    qtyDown.disabled = quantity <= 1;
+    qtyUp.disabled = quantity >= MAX_QUANTITY;
+    describe();
+    if (changed) rollQuantity(direction);
+  };
+  qtyDown.addEventListener('click', () => setQuantity(quantity - 1));
+  qtyUp.addEventListener('click', () => setQuantity(quantity + 1));
+  setQuantity(1);
+
+  addToCart.addEventListener('click', () => {
+    cart.add({ product, fit: fit.id, size, colour: colour.id, sketch: motifNow().id, quantity });
+    addLabel.textContent = 'Added to cart';
+    window.setTimeout(() => {
+      addLabel.textContent = 'Add to cart';
+    }, 1600);
+    setQuantity(1);
+  });
+
+  /**
+   * A shared link (`/?piece=…&sketch=…&colour=…&fit=…&size=…#wear`) opens with the choices it was sent with.
+   * Anything missing or unknown keeps its default.
+   */
+  const applyLinkedChoices = (): void => {
+    const link = new URLSearchParams(window.location.search);
+    const piece = link.get('piece');
+    if (piece === 'tee' || piece === 'hoodie') product = piece;
+    const sketch = PICKER.findIndex((m) => m.id === link.get('sketch'));
+    if (sketch >= 0) motifIdx = sketch;
+    const chosenColour = COLOURS.find((c) => c.id === link.get('colour'));
+    if (chosenColour) colour = chosenColour;
+    const fits = PIECES[product].fits;
+    fit = fits.find((f) => f.id === link.get('fit')) ?? (fits[0] as Fit);
+    size = fit.sizes.find((label) => label === link.get('size')) ?? fit.usual;
+
+    document.querySelectorAll<HTMLElement>('[data-product]').forEach((b) => {
+      b.setAttribute('aria-checked', String(b.dataset.product === product));
+    });
+    radio(swatchBox, (b) => b === swatchBox.children[COLOURS.indexOf(colour)]);
+    radio(thumbBox, (b) => b === thumbBox.children[motifIdx]);
+  };
+
+  // share: the system sheet where there is one, otherwise the product link is copied
+  const shareLabel = must<HTMLElement>('#shareLabel');
+  const shareProduct = must<HTMLButtonElement>('#shareProduct');
+  const flashShare = (text: string): void => {
+    shareLabel.textContent = text;
+    window.setTimeout(() => {
+      shareLabel.textContent = 'Share';
+    }, 1600);
+  };
+  const shareCurrent = async (): Promise<void> => {
+    const choices = new URLSearchParams({ piece: product, sketch: motifNow().id, colour: colour.id, fit: fit.id, size });
+    const url = `${window.location.origin}/?${choices.toString()}#wear`;
+    const data: ShareData = {
+      title: 'Mythic Thread',
+      text: `${PIECES[product].name} with the "${motifNow().title}" sketch, from Mythic Thread`,
+      url,
+    };
+    try {
+      if (typeof navigator.share === 'function') {
+        await navigator.share(data);
+        return;
+      }
+      await navigator.clipboard.writeText(url);
+      flashShare('Link copied');
+    } catch (err) {
+      // closing the share sheet is not a failure
+      if (err instanceof DOMException && err.name === 'AbortError') return;
+      console.error('Could not share the piece', err);
+      flashShare('Could not share');
+    }
+  };
+  shareProduct.addEventListener('click', () => {
+    void shareCurrent();
+  });
+
+  applyLinkedChoices();
+  showFits();
   apply(false);
-}
-
-/* ───────── footer name: two words part and the round logo settles between them ───────── */
-function initFooterName(): void {
-  const wrap = document.querySelector<HTMLElement>('.footer__markwrap');
-  const a = wrap?.querySelector<HTMLElement>('.fm__word--a');
-  const b = wrap?.querySelector<HTMLElement>('.fm__word--b');
-  const gap = wrap?.querySelector<HTMLElement>('.fm__gap');
-  const badge = wrap?.querySelector<HTMLElement>('.fm__badge');
-  if (!wrap || !a || !b || !gap || !badge || reduced) return;
-  const rises = [a, b].map((w) => w.querySelector<HTMLElement>('.fm__rise')).filter((el): el is HTMLElement => el !== null);
-
-  // start: both words below the line and pressed together, the logo not yet there
-  const squeeze = gap.getBoundingClientRect().width / 2;
-  gsap.set(rises, { yPercent: 115 });
-  gsap.set(a, { x: squeeze });
-  gsap.set(b, { x: -squeeze });
-  gsap.set(badge, { opacity: 0, scale: 0.6, rotation: -40 });
-
-  const tl = gsap.timeline({ paused: true });
-  tl.to(rises, { yPercent: 0, duration: 1.1, ease: 'expo.out', stagger: 0.09 })
-    .to([a, b], { x: 0, duration: 1, ease: 'expo.inOut' }, '-=0.45')
-    // the logo turns gently into place as the words open
-    .to(badge, { opacity: 1, scale: 1, rotation: 0, duration: 1.3, ease: 'expo.out' }, '-=0.5');
-
-  // it plays as soon as the wordmark's top edge enters the screen. A stricter start never fired on tall
-  // windows, where the very bottom of the page cannot scroll the name any higher.
-  ScrollTrigger.create({ trigger: wrap, start: 'top bottom', once: true, onEnter: () => tl.play() });
 }
 
 /* ───────── contact links ───────── */
@@ -186,6 +440,7 @@ async function boot(): Promise<void> {
   // The curtain waits only for the fonts and a short hold. The nine sketch images (about 2.5MB) are
   // needed far below the fold, so they load in the background and the 3D parts start once they are in.
   const fonts = fontsReady();
+  const shopReady = loadShop();
   const platesReady = fonts.then(() => Promise.all(ARTWORKS.map((m) => buildPlate(m))));
   await Promise.all([fonts, runLoader()]);
 
@@ -202,12 +457,28 @@ async function boot(): Promise<void> {
     gsap.ticker.add((t) => lenis?.raf(t * 1000));
     gsap.ticker.lagSmoothing(0);
   }
+  useSmoothScroller(lenis);
 
   // full-screen menu. Registered before the anchor handler so it closes first.
   const burger = must<HTMLButtonElement>('#burger');
   const menu = must<HTMLElement>('#menu');
   const burgerLabel = must<HTMLElement>('.nav__menu-label');
+  document.querySelectorAll<HTMLElement>('[data-price]').forEach((el) => {
+    el.textContent = formatPriceFor(PIECES[el.dataset.price === 'hoodie' ? 'hoodie' : 'tee'].price, visitorCurrency());
+  });
+  let menuDrawn = false;
+  const drawMenuPieces = (): void => {
+    const motif = PRINTABLE[0];
+    if (menuDrawn || !motif) return;
+    menuDrawn = true;
+    document.querySelectorAll<HTMLCanvasElement>('canvas[data-menu]').forEach((c) => {
+      drawMockup(c, c.dataset.menu === 'hoodie' ? 'hoodie' : 'tee', motif, c.width).catch((err: unknown) =>
+        console.error('Could not draw the menu preview', err),
+      );
+    });
+  };
   const setMenu = (open: boolean): void => {
+    if (open) drawMenuPieces();
     document.documentElement.classList.toggle('menu-open', open);
     burger.setAttribute('aria-expanded', String(open));
     menu.setAttribute('aria-hidden', String(!open));
@@ -277,60 +548,12 @@ async function boot(): Promise<void> {
     });
   });
 
-  // 3D scenes (graceful if WebGL is unavailable)
-  const caption = must<HTMLElement>('#caption');
-  const capNum = must<HTMLElement>('#capNum');
-  const capTitle = must<HTMLElement>('#capTitle');
-  const capLine = must<HTMLElement>('#capLine');
-  must<HTMLElement>('#capTotal').textContent = String(ARTWORKS.length).padStart(2, '0');
-
-  let corridor: Corridor | null = null;
-  const initScenes = async (plates: readonly HTMLCanvasElement[]): Promise<void> => {
-    try {
-      // three.js is the biggest part of the bundle: it loads only now, after the page is up and the curtain has gone
-      const { Corridor: CorridorScene } = await import('./corridor');
-      corridor = new CorridorScene({
-        canvas: must<HTMLCanvasElement>('#corridor'),
-        plates,
-        onActive: (i) => {
-          const m = ARTWORKS[i];
-          if (!m) return;
-          gsap.to(caption.querySelectorAll('.caption__title, .caption__line, .caption__num'), {
-            y: 14,
-            opacity: 0,
-            duration: 0.18,
-            overwrite: true,
-            onComplete: () => {
-              capNum.textContent = String(i + 1).padStart(2, '0');
-              capTitle.textContent = m.title;
-              capLine.textContent = m.line;
-              gsap.to(caption.querySelectorAll('.caption__title, .caption__line, .caption__num'), {
-                y: 0,
-                opacity: 1,
-                duration: 0.6,
-                ease: 'expo.out',
-                stagger: 0.06,
-                overwrite: true,
-              });
-            },
-          });
-        },
-      });
-    } catch (err) {
-      console.error('WebGL scene unavailable, showing static fallback', err);
-      const strip = document.createElement('div');
-      strip.className = 'fallback';
-      plates.forEach((p) => {
-        const c = document.createElement('canvas');
-        c.width = 256;
-        c.height = 341;
-        c.getContext('2d')?.drawImage(p, 0, 0, c.width, c.height);
-        strip.append(c);
-      });
-      must<HTMLElement>('.journey__stick').append(strip);
-    }
-
-    initConfigurator(new WearStage(must<HTMLCanvasElement>('#shirtCanvas')), plates);
+  // the picker, once the sketches are in
+  const initPicker = (plates: readonly HTMLCanvasElement[]): void => {
+    void shopReady.then((shop) => {
+      const cart = initCart(shop);
+      initConfigurator(new WearStage(must<HTMLCanvasElement>('#shirtCanvas')), plates, shop, cart);
+    });
     // lift the ink from every sketch while the browser is idle, so the first click on each one is quick
     void (async (): Promise<void> => {
       for (const art of PRINTABLE) {
@@ -343,36 +566,31 @@ async function boot(): Promise<void> {
         await printLayer(art, { ink: 'dark', accent: '#e2a82a' }).catch(() => undefined);
       }
     })();
-    // the visitor may already be scrolling: bring the new scene up to the current scroll position
-    corridor?.setProgress(journey.progress / ARRIVE_AT);
-    corridor?.setRunning(journey.isActive);
   };
 
-  // journey progress drives the corridor, hero and caption
   const floatCta = must<HTMLElement>('#floatCta');
-
-  const journey = ScrollTrigger.create({
-    trigger: '#journey',
-    start: 'top top',
-    end: 'bottom bottom',
-    onUpdate: (self) => {
-      const p = self.progress;
-      // the camera arrives at the last plate before the scroll runs out, then the section stays
-      // pinned while it rests there: the final stretch of scrolling is a pause, not more drift
-      corridor?.setProgress(p / ARRIVE_AT);
-    },
-    onToggle: (self) => corridor?.setRunning(self.isActive),
-  });
 
   // floating pill: appears after the hero, hides while the Facebook section is in view
   let pastHero = false;
   let inRead = false;
+  // on phones the options own the first screen, so the tab steps aside while they are in view
+  let optionsInView = false;
   const syncCta = (): void => {
-    floatCta.classList.toggle('is-on', pastHero && !inRead);
+    const phone = window.matchMedia('(max-width: 699px)').matches;
+    floatCta.classList.toggle('is-on', pastHero && !inRead && !(phone && optionsInView));
   };
   ScrollTrigger.create({
-    trigger: '#journey',
-    start: 'top+=60% top',
+    trigger: '#wear',
+    start: 'top 60%',
+    end: 'bottom 40%',
+    onToggle: (self) => {
+      optionsInView = self.isActive;
+      syncCta();
+    },
+  });
+  ScrollTrigger.create({
+    trigger: '#manifesto',
+    start: 'top 50%',
     onToggle: (self) => {
       pastHero = self.isActive || window.scrollY > window.innerHeight;
       syncCta();
@@ -392,29 +610,73 @@ async function boot(): Promise<void> {
   const nav = must<HTMLElement>('#nav');
   // the bar takes the colour of whatever it sits over, and marks where you are
   const spyLinks = document.querySelectorAll<HTMLAnchorElement>('.menu__list a[data-spy]');
-  document.querySelectorAll<HTMLElement>('[data-nav]').forEach((section) => {
+  const themed = Array.from(document.querySelectorAll<HTMLElement>('[data-nav]'));
+  themed.forEach((section, index) => {
+    const isFooter = section.dataset.nav === 'dark';
     const enter = (): void => {
       nav.dataset.theme = section.dataset.nav ?? 'dark';
       spyLinks.forEach((l) => l.setAttribute('aria-current', String(l.dataset.spy === section.id)));
     };
     ScrollTrigger.create({
       trigger: section,
-      start: 'top 64px',
+      // the footer is the last thing on the page, so it can never reach the top of the screen: it switches as it comes in
+      start: isFooter ? 'top 85%' : 'top 64px',
       end: 'bottom 64px',
       onEnter: enter,
       onEnterBack: enter,
+      // scrolling back up out of the footer hands the bar to the section above it
+      onLeaveBack: isFooter
+        ? () => {
+            nav.dataset.theme = themed[index - 1]?.dataset.nav ?? 'hero';
+          }
+        : undefined,
     });
   });
 
-  // manifesto: words light up with the scroll
+  // the bar reads the section under its own line, so its colours are right however the page is scrolled
+  let themeFrame = 0;
+  const syncTheme = (): void => {
+    themeFrame = 0;
+    const line = 28;
+    const under = themed.find((section) => {
+      const r = section.getBoundingClientRect();
+      return r.top <= line && r.bottom > line;
+    });
+    if (under?.dataset.nav) nav.dataset.theme = under.dataset.nav;
+  };
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (!themeFrame) themeFrame = window.requestAnimationFrame(syncTheme);
+    },
+    { passive: true },
+  );
+  syncTheme();
+
+  // manifesto: words light up with the scroll (the italic phrases keep their italics)
   const manifesto = must<HTMLElement>('.manifesto__text');
-  const words = (manifesto.textContent ?? '').trim().split(/\s+/);
-  manifesto.setAttribute('aria-label', words.join(' '));
-  manifesto.innerHTML = words.map((w) => `<span class="w" aria-hidden="true">${w}</span>`).join(' ');
+  manifesto.setAttribute('aria-label', (manifesto.textContent ?? '').trim().replace(/\s+/g, ' '));
+  const wrapWords = (text: string): string =>
+    text
+      .trim()
+      .split(/\s+/)
+      .filter((w) => w.length > 0)
+      .map((w) => `<span class="w" aria-hidden="true">${w}</span>`)
+      .join(' ');
+  manifesto.innerHTML = Array.from(manifesto.childNodes)
+    .map((node) => {
+      const text = node.textContent ?? '';
+      if (node instanceof HTMLElement && node.tagName === 'EM') return ` <em>${wrapWords(text)}</em>`;
+      // keep the space that sat next to an italic phrase, drop the rest
+      const lead = /^\s/.test(text) ? ' ' : '';
+      const trail = /\s$/.test(text) ? ' ' : '';
+      return lead + wrapWords(text) + trail;
+    })
+    .join('')
+    .replace(/\s+/g, ' ')
+    .trim();
   gsap.to(manifesto.querySelectorAll('.w'), {
     opacity: 1,
-    ease: 'none',
-    stagger: 0.12,
     scrollTrigger: { trigger: manifesto, start: 'top 82%', end: 'bottom 52%', scrub: true },
   });
 
@@ -470,38 +732,7 @@ async function boot(): Promise<void> {
     });
   }
 
-  // the first drawing in the hero is drawn live; everyone else sees it finished
-  const heroArt = document.querySelector<HTMLElement>('.art--a');
-  const first = ARTWORKS.find((a) => a.id === 'ganesha');
-  const final = heroArt?.querySelector<HTMLCanvasElement>('.art__final');
-  const canvas = heroArt?.querySelector<HTMLCanvasElement>('.art__draw');
-  const pen = heroArt?.querySelector<HTMLElement>('.pen');
-  const canDraw = !reduced && first && heroArt && final && canvas && pen;
-  // the finished drawing is the ink alone (no scan, no paper), so it sits straight on the hero ground
-  if (first && final) {
-    printLayer(first, { ink: 'dark', accent: '#e2a82a' })
-      .then((layer) => {
-        final.width = layer.width;
-        final.height = layer.height;
-        final.getContext('2d')?.drawImage(layer, 0, 0);
-      })
-      .catch((err: unknown) => console.error('Could not prepare the hero drawing', err));
-  }
-  // hide the finished drawing before the curtain lifts, so the page opens on blank paper
-  if (canDraw) heroArt.classList.add('is-drawing');
-  const startDrawing = (): void => {
-    if (!canDraw) return;
-    const caption = heroArt.querySelector<HTMLElement>('figcaption');
-    const showCaption = (): void => {
-      if (caption) gsap.fromTo(caption, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 1, ease: 'power2.out', clearProps: 'transform' });
-    };
-    drawLive(first, '/art/ganesha-strokes.json', { final, canvas, pen }, 9)
-      .catch((err: unknown) => {
-        console.error('Live drawing unavailable, showing the finished sketch', err);
-        gsap.set(final, { opacity: 1 });
-      })
-      .finally(showCaption);
-  };
+  initCarousel(must<HTMLElement>('#carousel'), must<HTMLElement>('#track'), heroSketches(), reduced);
 
   // lift the curtain, then play the hero entrance
   const intro = gsap.timeline({ defaults: { ease: 'expo.out' } });
@@ -527,25 +758,16 @@ async function boot(): Promise<void> {
       { y: 0, opacity: 1, duration: 1, stagger: 0.08, clearProps: 'transform,opacity' },
       '-=1',
     )
-    .from('.hero__hang', { opacity: 0, duration: 1.4, ease: 'power2.out' }, '-=1.2')
-    .add(() => startDrawing(), '-=1.1')
+    .from('.carousel', { opacity: 0, y: 30, duration: 1.2, ease: 'power3.out' }, '-=1.2')
     .from('.nav', { y: -60, opacity: 0, duration: 1 }, '-=1.6');
 
-  // the drawing drifts a little as the page scrolls away
-  if (!reduced) {
-    gsap.to('.art--a', {
-      yPercent: -6,
-      ease: 'none',
-      scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true },
-    });
-  }
-
-  // once the sketches are in (and the curtain has had a moment), build the 3D sketchbook and the picker
+  // once the sketches are in (and the curtain has had a moment), build the picker
   void Promise.all([platesReady, curtainGone])
     .then(([plates]) => {
       // a beat after the curtain: let the hero's first frames paint before the heavy work
       window.setTimeout(() => {
-        void initScenes(plates).then(() => performance.mark('scenes-ready'));
+        initPicker(plates);
+        performance.mark('scenes-ready');
       }, reduced ? 0 : 250);
     })
     .catch((err: unknown) => console.error('Sketches failed to load', err));

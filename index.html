@@ -6,7 +6,7 @@
     <title>Mythic Thread | Hand-sketched tees and hoodies</title>
     <meta
       name="description"
-      content="Real ink. Wearable chapters. Zero fillers. Hand-sketched tees and hoodies for men, women and children, by Sanchita Bhattacharya (Titir Pakhi)."
+      content="Real ink. Wearable chapters. Zero fillers. Hand-sketched tees and hoodies for men, women and children, by Sanchita Bhattacharya."
     />
     <meta name="theme-color" content="#faf8f5" />
     <meta property="og:title" content="Mythic Thread | Hand-sketched tees and hoodies" />
@@ -47,48 +47,57 @@
       <button class="nav__menu" id="burger" type="button" aria-expanded="false" aria-controls="menu">
         <span class="nav__menu-label" data-open="Menu" data-close="Close">Menu</span>
       </button>
-      <a class="nav__bird" href="#maker" aria-label="The maker, Sanchita Bhattacharya">
-        <svg viewBox="0 0 64 64" aria-hidden="true">
-          <path d="M23,10 C20,5 16,3 12,3 M25,12 C23,6 21,3 18,1" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
-          <path d="M27,14 C31,10 38,12 38,19 C38,23 36,26 38,30 C42,36 54,34 62,30 C58,42 46,52 30,50 C16,48 10,38 14,28 C17,21 22,19 27,14 Z" fill="currentColor" />
-          <circle cx="31" cy="17" r="1.7" fill="var(--bg)" />
-          <path d="M38,16 L46,17 L38,21 Z" fill="currentColor" />
-          <path d="M26,50 L25,61 M32,51 L33,61" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
-        </svg>
-      </a>
+      <button type="button" class="nav__cart" id="cartOpen" aria-label="Cart" aria-controls="cart">
+        <svg class="nav__cart-icon" viewBox="0 0 24 24" aria-hidden="true"><path class="nav__cart-bag" d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" /><path class="nav__cart-handle" d="M16 10a4 4 0 0 1-8 0" /></svg>
+        <span class="nav__count" id="cartCount" hidden></span>
+      </button>
     </header>
 
     <div class="menu" id="menu" aria-hidden="true">
       <nav class="menu__nav" aria-label="Menu">
         <ol class="menu__list">
           <li style="--i: 0"><a href="#top" data-spy="top">Home</a></li>
-          <li style="--i: 1"><a href="#journey" data-spy="journey">Sketchbook</a></li>
-          <li style="--i: 2"><a href="#wear" data-spy="wear">Wear it</a></li>
-          <li style="--i: 3"><a href="#shop" data-spy="shop">On cloth</a></li>
-          <li style="--i: 4"><a href="#maker" data-spy="maker">The maker</a></li>
+          <li style="--i: 1"><a href="#wear" data-spy="wear">Wear it</a></li>
+          <li style="--i: 2"><a href="#shop" data-spy="shop">On cloth</a></li>
+          <li style="--i: 3"><a href="#maker" data-spy="maker">The maker</a></li>
+          <li style="--i: 4"><a href="/sketchbook">Sketchbook</a></li>
         </ol>
       </nav>
+      <div class="menu__shop">
+        <h3 class="menu__shop-head">Shop</h3>
+        <div class="menu__pieces">
+          <a class="menu__piece" href="#wear" data-piece="tee">
+            <canvas data-menu="tee" width="360" height="360" aria-hidden="true"></canvas>
+            <span class="menu__piece-name">T-shirts</span>
+            <span class="menu__piece-sub">Men, women and children</span>
+            <span class="menu__piece-price" data-price="tee"></span>
+          </a>
+          <a class="menu__piece" href="#wear" data-piece="hoodie">
+            <canvas data-menu="hoodie" width="360" height="360" aria-hidden="true"></canvas>
+            <span class="menu__piece-name">Hoodies</span>
+            <span class="menu__piece-sub">Men, women and children</span>
+            <span class="menu__piece-price" data-price="hoodie"></span>
+          </a>
+        </div>
+        <p class="menu__later">Coming later: tote bags, blouses and jackets</p>
+      </div>
       <div class="menu__info">
         <div>
           <h3>Say hello</h3>
           <a data-wa href="#" target="_blank" rel="noopener noreferrer">WhatsApp ↗</a>
+          <a href="/returns">Returns and refunds</a>
         </div>
         <div>
           <h3>Follow us</h3>
-          <a href="https://www.instagram.com/mythicthreadshop" target="_blank" rel="noopener noreferrer">Instagram ↗</a>
-          <a href="https://www.facebook.com/share/1EtgSa2Gnd/" target="_blank" rel="noopener noreferrer">Facebook ↗</a>
+          <a class="follow-link" href="https://www.instagram.com/mythicthreadshop" target="_blank" rel="noopener noreferrer"><svg class="follow-link__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C8.74 0 8.333.015 7.053.072 5.775.132 4.905.333 4.14.63c-.789.306-1.459.717-2.126 1.384S.935 3.35.63 4.14C.333 4.905.131 5.775.072 7.053.012 8.333 0 8.74 0 12s.015 3.667.072 4.947c.06 1.277.261 2.148.558 2.913.306.788.717 1.459 1.384 2.126.667.666 1.336 1.079 2.126 1.384.766.296 1.636.499 2.913.558C8.333 23.988 8.74 24 12 24s3.667-.015 4.947-.072c1.277-.06 2.148-.262 2.913-.558.788-.306 1.459-.718 2.126-1.384.666-.667 1.079-1.335 1.384-2.126.296-.765.499-1.636.558-2.913.06-1.28.072-1.687.072-4.947s-.015-3.667-.072-4.947c-.06-1.277-.262-2.149-.558-2.913-.306-.789-.718-1.459-1.384-2.126C21.319 1.347 20.651.935 19.86.63c-.765-.297-1.636-.499-2.913-.558C15.667.012 15.26 0 12 0zm0 2.16c3.203 0 3.585.016 4.85.071 1.17.055 1.805.249 2.227.415.562.217.96.477 1.382.896.419.42.679.819.896 1.381.164.422.36 1.057.413 2.227.057 1.266.07 1.646.07 4.85s-.015 3.585-.074 4.85c-.061 1.17-.256 1.805-.421 2.227-.224.562-.479.96-.899 1.382-.419.419-.824.679-1.38.896-.42.164-1.065.36-2.235.413-1.274.057-1.649.07-4.859.07-3.211 0-3.586-.015-4.859-.074-1.171-.061-1.816-.256-2.236-.421-.569-.224-.96-.479-1.379-.899-.421-.419-.69-.824-.9-1.38-.165-.42-.359-1.065-.42-2.235-.045-1.26-.061-1.649-.061-4.844 0-3.196.016-3.586.061-4.861.061-1.17.255-1.814.42-2.234.21-.57.479-.96.9-1.381.419-.419.81-.689 1.379-.898.42-.166 1.051-.361 2.221-.421 1.275-.045 1.65-.06 4.859-.06l.045.03zm0 3.678c-3.405 0-6.162 2.76-6.162 6.162 0 3.405 2.76 6.162 6.162 6.162 3.405 0 6.162-2.76 6.162-6.162 0-3.405-2.76-6.162-6.162-6.162zM12 16c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4-1.79 4-4 4zm7.846-10.405c0 .795-.646 1.44-1.44 1.44-.795 0-1.44-.646-1.44-1.44 0-.794.646-1.439 1.44-1.439.793-.001 1.44.645 1.44 1.439z" /></svg>Instagram</a>
+          <a class="follow-link" href="https://www.facebook.com/share/1EtgSa2Gnd/" target="_blank" rel="noopener noreferrer"><svg class="follow-link__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" /></svg>Facebook</a>
         </div>
-        <div>
-          <h3>Pieces</h3>
-          <a href="#wear">Tees</a>
-          <a href="#wear">Hoodies</a>
-        </div>
-        <p class="menu__copy">© 2026 Sanchita Bhattacharya</p>
+        <p class="menu__copy">© 2026 Mythic Thread</p>
       </div>
     </div>
 
     <main id="main">
-      <!-- 1. Hero: an unframed hang of drawings -->
+      <!-- 1. Hero: centred headline over an edge-to-edge carousel of the sketches -->
       <section class="hero" id="top" data-nav="hero" aria-labelledby="hero-h">
         <div class="hero__inner">
           <div class="hero__copy">
@@ -98,55 +107,27 @@
             </h1>
             <div class="hero__actions">
               <a class="btn btn--ink" href="#wear">See it on cloth <span class="arrow arrow--down" aria-hidden="true">↓</span></a>
-              <a class="btn btn--glass" data-flood href="https://www.facebook.com/share/1EtgSa2Gnd/" target="_blank" rel="noopener noreferrer">Read on Facebook <span class="arrow" aria-hidden="true">↗</span></a>
+              <a class="btn btn--ghost hero__sketchbook" href="/sketchbook">The sketchbook <span class="arrow" aria-hidden="true">→</span></a>
             </div>
           </div>
-          <div class="hero__hang">
-            <figure class="art art--a">
-              <div class="art__frame">
-                <canvas class="art__final" width="773" height="960" role="img" aria-label="Pen and ink sketch of a dancing Ganesha with a yellow dhoti"></canvas>
-                <canvas class="art__draw" aria-hidden="true"></canvas>
-                <div class="pen" aria-hidden="true">
-                  <svg class="pen__art" viewBox="0 0 100 100" width="100" height="100">
-                    <path d="M4 96 L18.7 85.2 L14.1 80.8 Z" fill="#222" />
-                    <path d="M18.7 85.2 L89.3 13.2 L82.7 6.8 L14.1 80.8 Z" fill="#f4efe6" stroke="#222" stroke-width="1.1" stroke-linejoin="round" />
-                    <path d="M57.5 45.6 L64.4 38.2 L58.8 32.8 L51.9 40.2 Z" fill="#c84b31" />
-                  </svg>
-                </div>
-              </div>
-              <figcaption>Dancing Ganesha<br />Ink on paper</figcaption>
-            </figure>
+          <div class="carousel" id="carousel" aria-roledescription="carousel" aria-label="Sketches">
+            <ul class="carousel__track" id="track" tabindex="0" aria-label="Sketches: drag, swipe or use the arrow keys"></ul>
           </div>
         </div>
       </section>
 
-      <!-- 2. Sketchbook: the spatial gallery -->
-      <section class="journey" id="journey" data-nav="light" aria-label="Sketchbook">
-        <div class="journey__stick">
-          <div class="stage">
-            <canvas class="journey__canvas" id="corridor" aria-hidden="true"></canvas>
-            <div class="caption" id="caption" aria-live="polite">
-              <p class="caption__num"><span id="capNum">01</span><i></i><span id="capTotal">09</span></p>
-              <h2 class="caption__title" id="capTitle">Dancing Ganesha</h2>
-              <p class="caption__line" id="capLine">Ink, with one passage of turmeric yellow.</p>
-            </div>
-          </div>
-        </div>
-      </section>
 
       <!-- 2. Manifesto -->
       <section class="manifesto" id="manifesto" data-nav="accent" aria-labelledby="manifesto-h">
         <div class="wrap">
-          <p class="eyebrow eyebrow--ink">Why it exists</p>
           <h2 class="manifesto__text" id="manifesto-h">
             Good art shouldn’t stay locked behind glass, and good stories shouldn’t end on the last page.
           </h2>
           <ol class="steps">
-            <li><span>01</span><p>Every piece starts with a sketch.</p></li>
-            <li><span>02</span><p>It carries a bit of story.</p></li>
-            <li><span>03</span><p>It’s made to feel right at home on you.</p></li>
+            <li><p>Every piece starts with a sketch.</p></li>
+            <li><p>It carries a bit of story.</p></li>
+            <li><p>It’s made to feel right at home on you.</p></li>
           </ol>
-          <p class="manifesto__note">No hollow trends, just timeless art stitched for the modern street.</p>
         </div>
       </section>
 
@@ -159,22 +140,70 @@
               <h2 id="wear-h" class="wear__title">Choose a sketch.<br />See it on cloth.</h2>
             </div>
 
-            <fieldset class="ctl">
-              <legend>Piece</legend>
+            <div class="buy">
+              <div class="buy__head">
+                <div>
+                  <h3 class="buy__name" id="pieceName">T-shirt</h3>
+                  <p class="buy__sketch" id="sketchName">Kitten, looking up</p>
+                </div>
+                <p class="buy__price" id="piecePrice"></p>
+              </div>
+
               <div class="picks" role="radiogroup" aria-label="Piece">
-                <button type="button" class="pick" role="radio" aria-checked="true" data-product="tee" data-hover><canvas data-thumb="tee" width="240" height="240" aria-hidden="true"></canvas><span>Tee</span></button>
+                <button type="button" class="pick" role="radio" aria-checked="true" data-product="tee" data-hover><canvas data-thumb="tee" width="240" height="240" aria-hidden="true"></canvas><span>T-shirt</span></button>
                 <button type="button" class="pick" role="radio" aria-checked="false" data-product="hoodie" data-hover><canvas data-thumb="hoodie" width="240" height="240" aria-hidden="true"></canvas><span>Hoodie</span></button>
               </div>
-            </fieldset>
-            <fieldset class="ctl">
-              <legend>Sketch: <span id="sketchName">Kitten, looking up</span></legend>
-              <div class="thumbs" id="thumbs" role="radiogroup" aria-label="Sketch"></div>
-            </fieldset>
 
-            <p class="wear__note">A preview on real photographs. Each drawing is printed in black ink. Tees and hoodies come cut for men, women and children, so just ask.</p>
-            <a class="btn btn--ghost" data-flood id="askPiece" href="#wear" target="_blank" rel="noopener noreferrer" data-hover>
-              Ask about this piece on WhatsApp <span class="arrow" aria-hidden="true">↗</span>
-            </a>
+              <div class="ctl ctl--colour">
+                <p class="ctl__label">Colour <span id="colourName">White</span></p>
+                <div class="swatches" id="swatches" role="radiogroup" aria-label="Colour"></div>
+              </div>
+              <div class="ctl ctl--fit" id="fitField">
+                <p class="ctl__label">Fit</p>
+                <div class="segmented" id="fits" role="radiogroup" aria-label="Fit"></div>
+              </div>
+              <div class="ctl ctl--size">
+                <div class="ctl__row">
+                  <p class="ctl__label">Size <span id="sizeName">M</span></p>
+                  <button type="button" class="textlink" id="sizeGuideOpen">Size guide</button>
+                </div>
+                <div class="tiles" id="sizes" role="radiogroup" aria-label="Size"></div>
+              </div>
+              <div class="ctl ctl--sketch">
+                <p class="ctl__label">Sketch</p>
+                <div class="thumbs-row">
+                  <div class="thumbs" id="thumbs" role="radiogroup" aria-label="Sketch"></div>
+                  <button type="button" class="thumbs__more" aria-controls="thumbs">See more</button>
+                </div>
+                <a class="thumbs__link" href="/sketchbook">See more sketches to try on</a>
+              </div>
+
+              <div class="buy__actions">
+                <div class="buy__qty">
+                  <p class="ctl__label">Quantity</p>
+                  <div class="qty" role="group" aria-label="Quantity">
+                    <button type="button" class="qty__step" id="qtyDown" aria-label="One fewer">&minus;</button>
+                    <span class="qty__count" id="qtyCount" aria-live="polite">1</span>
+                    <button type="button" class="qty__step" id="qtyUp" aria-label="One more">+</button>
+                  </div>
+                </div>
+                <button type="button" class="cta cta--priced" id="addToCart" hidden><span id="addLabel">Add to cart</span><span class="cta__price-wrap"><span id="addPrice"></span></span></button>
+                <div class="buy__secondary">
+                  <a class="btn btn--ghost" data-flood id="askPiece" href="#wear" target="_blank" rel="noopener noreferrer">Ask on WhatsApp <span class="arrow" aria-hidden="true">↗</span></a>
+                  <button type="button" class="btn btn--ghost" data-flood id="shareProduct"><span id="shareLabel">Share</span></button>
+                </div>
+              </div>
+              <div class="buy__details">
+                <details>
+                  <summary>Size and fit</summary>
+                  <p>Measurements are of the garment, not of the body. Open the size guide to compare them with a top you own.</p>
+                </details>
+                <details>
+                  <summary>Delivery and returns</summary>
+                  <p>Returns and size exchanges within 7 days. <a href="/returns">Read the full policy</a>.</p>
+                </details>
+              </div>
+            </div>
           </div>
 
           <div class="wear__stage" id="stage">
@@ -187,7 +216,7 @@
       <section class="shop" id="shop" data-nav="light" aria-labelledby="shop-h">
         <div class="wrap">
           <p class="eyebrow eyebrow--ink">On cloth</p>
-          <h2 class="shop__title" id="shop-h">Tees and totes, printed from the drawings.</h2>
+          <h2 class="shop__title" id="shop-h">Tees, printed from the drawings.</h2>
           <div class="shop__grid">
             <figure class="shop__fig">
               <div class="ph"><img src="/art/chairtee.webp" decoding="async" width="825" height="1100" alt="White tee draped over a wooden chair, printed with a pen sketch of a monkey holding a toy" loading="lazy" /></div>
@@ -196,10 +225,6 @@
             <figure class="shop__fig">
               <div class="ph"><img src="/art/hangertee.webp" decoding="async" width="640" height="862" alt="White tee on a hanger in a studio, printed with a sketch of a kitten looking up" loading="lazy" /></div>
               <figcaption><i>02</i> Tee, kitten looking up</figcaption>
-            </figure>
-            <figure class="shop__fig">
-              <div class="ph"><img src="/art/totes.webp" decoding="async" width="640" height="948" alt="Four canvas tote bags printed with ink sketches of a landscape, a bison, a harbour and a bare tree" loading="lazy" /></div>
-              <figcaption><i>03</i> Totes, four sketches</figcaption>
             </figure>
           </div>
         </div>
@@ -211,7 +236,7 @@
           <div class="maker__art"><img src="/art/street.webp" decoding="async" width="860" height="1100" alt="Pen sketch of an old town street with a bell tower, drawn in dense hatching" loading="lazy" /></div>
           <div class="maker__copy">
             <p class="eyebrow eyebrow--ink">The maker</p>
-            <h2 id="maker-h" class="maker__title">Sanchita Bhattacharya, <em>Titir Pakhi.</em></h2>
+            <h2 id="maker-h" class="maker__title">Sanchita Bhattacharya.</h2>
             <p>
               I started Mythic Thread to bridge sketchbooks, literature and daily streetwear. My t-shirts and hoodies are made for men, women and children alike. They are crafted to be effortlessly wearable for anyone, while holding subtle layers of meaning for those who look a little closer.
             </p>
@@ -229,16 +254,35 @@
         <h2 class="footer__quote">Good art shouldn’t stay <em>locked behind glass.</em></h2>
         <a class="btn btn--ink" href="https://www.facebook.com/share/1EtgSa2Gnd/" target="_blank" rel="noopener noreferrer" data-hover>Read my writings on Facebook <span class="arrow" aria-hidden="true">↗</span></a>
         <nav class="footer__links" aria-label="Footer">
-          <a href="#journey" data-hover>Sketchbook</a>
-          <a href="#wear" data-hover>Wear it</a>
-          <a href="#shop" data-hover>On cloth</a>
-          <a href="#maker" data-hover>The maker</a>
-          <a data-wa href="#" target="_blank" rel="noopener noreferrer" data-hover>WhatsApp</a>
-          <a href="https://www.facebook.com/share/1EtgSa2Gnd/" target="_blank" rel="noopener noreferrer" data-hover>Facebook</a>
-          <a href="https://www.instagram.com/mythicthreadshop" target="_blank" rel="noopener noreferrer" data-hover>Instagram</a>
+          <ul class="footer__pages">
+            <li><a href="/sketchbook" data-hover>Sketchbook</a></li>
+            <li><a href="/returns" data-hover>Returns and refunds</a></li>
+            <li><a href="/privacy" data-hover>Privacy policy</a></li>
+            <li><a href="/terms" data-hover>Terms and conditions</a></li>
+          </ul>
+          <ul class="footer__social" aria-label="Social channels">
+            <li>
+              <a href="https://www.instagram.com/mythicthreadshop" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+                <svg class="footer__icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.4" cy="6.6" r="0.9" fill="currentColor" stroke="none" /></svg>
+              </a>
+            </li>
+            <li>
+              <a href="https://www.facebook.com/share/1EtgSa2Gnd/" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
+                <svg class="footer__icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 3h-2.5A4.5 4.5 0 0 0 8 7.5V10H5.5v3.5H8V21h3.5v-7.5h2.7l.5-3.5h-3.2V7.7c0-.4.3-.7.7-.7H15z" /></svg>
+              </a>
+            </li>
+            <li>
+              <a data-wa href="#" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">
+                <svg class="footer__icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.5 20.5l1.2-4.1A8.5 8.5 0 1 1 8 19.3z" /><path d="M9 8.8c0 3.3 2.9 6.2 6.2 6.2l.8-1.3-1.8-.9-.9.9c-1-.5-2-1.5-2.5-2.5l.9-.9-.9-1.8z" fill="currentColor" stroke="none" /></svg>
+              </a>
+            </li>
+          </ul>
         </nav>
         <p class="footer__legal">
-          <span>© 2026 Sanchita Bhattacharya</span>
+          <span>© 2026 Mythic Thread</span>
+          <span>
+            Managed by <a href="https://brandbasket.in/" target="_blank" rel="noopener noreferrer">BrandBasket</a>
+          </span>
         </p>
       </div>
       <div class="footer__markwrap" aria-hidden="true">
@@ -255,6 +299,150 @@
         </p>
       </div>
     </footer>
+
+    <!-- cart drawer and checkout -->
+    <div class="cart" id="cart" aria-hidden="true">
+      <div class="cart__shade" data-cart-close></div>
+      <aside class="cart__panel" role="dialog" aria-modal="true" aria-labelledby="cart-h" data-lenis-prevent>
+        <header class="sheet__head">
+          <h2 id="cart-h">Cart</h2>
+          <button type="button" class="sheet__close" id="cartClose" data-cart-close aria-label="Close cart">&times;</button>
+        </header>
+        <div class="cart__view" id="cartItems">
+          <div class="cart__scroll">
+            <div class="cart__empty" id="cartEmpty">
+              <p>Your cart is empty.</p>
+              <button type="button" class="cta cta--short" data-flood id="cartShop">Choose a piece</button>
+            </div>
+            <ul class="cart__list" id="cartList"></ul>
+          </div>
+          <div class="cart__foot" id="cartSummary">
+            <dl class="cart__sums">
+              <div><dt>Shipping</dt><dd>Confirmed before dispatch</dd></div>
+              <div class="cart__subtotal"><dt>Subtotal</dt><dd id="cartTotal"></dd></div>
+            </dl>
+            <button type="button" class="cta" data-flood id="toCheckout"><span>Checkout</span><span id="checkoutTotal"></span></button>
+            <p class="cart__note" id="cartNote"></p>
+          </div>
+        </div>
+        <form id="checkoutForm" class="cart__view" hidden novalidate>
+          <div class="cart__scroll">
+            <button type="button" class="textlink" id="backToCart">Back to cart</button>
+            <p class="checkout__summary" id="orderSummary"></p>
+            <div class="checkout__saved" id="savedBox" hidden>
+              <p class="checkout__saved-text">We kept the details from your last order on this device.</p>
+              <div class="checkout__saved-actions">
+                <button type="button" class="btn btn--ghost" id="useSaved">Continue with these</button>
+                <button type="button" class="btn btn--ghost" id="useNew">Enter new details</button>
+              </div>
+              <button type="button" class="textlink" id="forgetSaved">Forget my details</button>
+            </div>
+            <div class="checkout">
+              <label class="checkout__wide">Country<select name="country" id="country" autocomplete="country"><option value="IN">India</option><option value="US">United States</option><option value="GB">United Kingdom</option><option value="CA">Canada</option><option value="AU">Australia</option><option value="AE">United Arab Emirates</option><option value="SG">Singapore</option><option value="DE">Germany</option><option value="FR">France</option><option value="NL">Netherlands</option><option value="BD">Bangladesh</option><option value="NZ">New Zealand</option></select></label>
+              <label class="checkout__wide">Full name<input name="name" type="text" autocomplete="name" required /></label>
+              <label class="checkout__wide">Email<input name="email" type="email" autocomplete="email" required /></label>
+              <label class="checkout__wide">Mobile phone<input name="phone" type="tel" autocomplete="tel" required /></label>
+              <label class="checkout__wide">Street address<input name="address" type="text" autocomplete="street-address" required /></label>
+              <label>City<input name="city" type="text" autocomplete="address-level2" required /></label>
+              <label>Postcode<input name="postcode" type="text" autocomplete="postal-code" required /></label>
+              <label class="checkout__wide">State or region<input name="state" type="text" autocomplete="address-level1" required /></label>
+              <label class="checkout__remember checkout__wide"><input type="checkbox" id="rememberDetails" name="remember" /><span>Save my details for next time</span></label>
+            </div>
+          </div>
+          <div class="cart__foot">
+            <p class="checkout__error" id="formError" role="alert"></p>
+            <button type="submit" class="cta" data-flood id="payButton"><span>Pay</span><span id="payTotal"></span></button>
+            <p class="cart__note"><a href="/returns">Returns and size exchanges within 7 days</a></p>
+          </div>
+        </form>
+      </aside>
+    </div>
+
+    <dialog class="guide" id="sizeGuide" aria-labelledby="guide-h" data-lenis-prevent>
+      <div class="guide__box">
+        <header class="sheet__head">
+          <h2 id="guide-h">Size guide</h2>
+          <button type="button" class="sheet__close" data-guide-close aria-label="Close size guide">&times;</button>
+        </header>
+        <div class="guide__tabs" role="tablist">
+          <button type="button" role="tab" aria-selected="true" data-tab="chart">Size chart</button>
+          <button type="button" role="tab" aria-selected="false" data-tab="measure">How to measure</button>
+        </div>
+        <div class="guide__body" data-panel="chart">
+          <div class="guide__bar">
+            <div class="segmented" id="guideFits" role="radiogroup" aria-label="Fit"></div>
+            <div class="segmented" id="guideUnits" role="radiogroup" aria-label="Units"></div>
+          </div>
+          <div class="guide__rail">
+            <ul class="guide__cards" id="guideCards" aria-label="Sizes"></ul>
+            <div class="guide__nav">
+              <button type="button" class="guide__arrow" id="guidePrev" aria-label="Show smaller sizes">&larr;</button>
+              <button type="button" class="guide__arrow" id="guideNext" aria-label="Show larger sizes">&rarr;</button>
+            </div>
+          </div>
+          <p class="guide__note">Garment measurements, not body measurements. Press a size to choose it.</p>
+        </div>
+        <div class="guide__body measure" data-panel="measure" hidden>
+          <p class="measure__lead">Lay a top you already like flat, measure it, and check the numbers against the chart.</p>
+          <p class="measure__for" id="measureFor"></p>
+          <div class="measure__stage">
+            <svg class="measure__fig" data-figure="tee" viewBox="0 0 240 220" role="img" aria-label="A T-shirt with four measurements marked: chest, length, shoulder and sleeve">
+              <defs>
+                <marker id="tip-tee" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                  <path d="M1 1 L7 4 L1 7" fill="none" stroke="#bd4329" stroke-width="1.3" stroke-linecap="round" />
+                </marker>
+              </defs>
+              <path d="M84 26 L46 40 L18 86 L46 102 L62 82 L62 200 L178 200 L178 82 L194 102 L222 86 L194 40 L156 26 C150 46 90 46 84 26 Z" fill="#fff" fill-opacity="0.55" stroke="#222" stroke-width="1.4" stroke-linejoin="round" />
+              <g fill="none" stroke="#bd4329" stroke-width="1" stroke-dasharray="2 3" marker-start="url(#tip-tee)" marker-end="url(#tip-tee)">
+                <path data-measure="shoulder" d="M58 52 H182" />
+                <path data-measure="chest" d="M64 108 H176" />
+                <path data-measure="length" d="M92 38 V198" />
+                <path data-measure="sleeve" d="M206 30 L234 76" />
+              </g>
+              <g class="measure__badge" transform="translate(120 52)" data-measure="shoulder"><circle r="8" /><text y="3.5">3</text></g>
+              <g class="measure__badge" transform="translate(120 108)" data-measure="chest"><circle r="8" /><text y="3.5">1</text></g>
+              <g class="measure__badge" transform="translate(92 150)" data-measure="length"><circle r="8" /><text y="3.5">2</text></g>
+              <g class="measure__badge" transform="translate(220 53)" data-measure="sleeve"><circle r="8" /><text y="3.5">4</text></g>
+            </svg>
+            <svg class="measure__fig" data-figure="hoodie" viewBox="0 0 240 240" role="img" aria-label="A hoodie with four measurements marked: chest, length, shoulder and sleeve" hidden>
+              <defs>
+                <marker id="tip-hoodie" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                  <path d="M1 1 L7 4 L1 7" fill="none" stroke="#bd4329" stroke-width="1.3" stroke-linecap="round" />
+                </marker>
+              </defs>
+              <path d="M96 46 C84 14 156 14 144 46 L188 64 C196 66 200 72 202 80 L222 176 L202 184 L184 102 L184 226 L56 226 L56 102 L38 184 L18 176 L38 80 C40 72 44 66 52 64 Z" fill="#fff" fill-opacity="0.55" stroke="#222" stroke-width="1.4" stroke-linejoin="round" />
+              <path d="M104 46 C110 62 130 62 136 46" fill="none" stroke="#222" stroke-width="1" stroke-linecap="round" />
+              <path d="M88 176 H152 L156 206 H84 Z" fill="none" stroke="#222" stroke-width="1" stroke-linejoin="round" />
+              <g fill="none" stroke="#bd4329" stroke-width="1" stroke-dasharray="2 3" marker-start="url(#tip-hoodie)" marker-end="url(#tip-hoodie)">
+                <path data-measure="shoulder" d="M52 56 H188" />
+                <path data-measure="chest" d="M56 126 H184" />
+                <path data-measure="length" d="M74 64 V226" />
+                <path data-measure="sleeve" d="M192 58 L232 178" />
+              </g>
+              <g class="measure__badge" transform="translate(120 56)" data-measure="shoulder"><circle r="8" /><text y="3.5">3</text></g>
+              <g class="measure__badge" transform="translate(120 126)" data-measure="chest"><circle r="8" /><text y="3.5">1</text></g>
+              <g class="measure__badge" transform="translate(74 150)" data-measure="length"><circle r="8" /><text y="3.5">2</text></g>
+              <g class="measure__badge" transform="translate(212 118)" data-measure="sleeve"><circle r="8" /><text y="3.5">4</text></g>
+            </svg>
+          </div>
+          <ol class="measure__legend">
+            <li data-measure="chest"><span class="measure__num">1</span><div><p class="measure__name">Chest</p><p class="measure__tip">Straight across, just under the armholes, then double it.</p></div><span class="measure__value" data-value="chest"></span></li>
+            <li data-measure="length"><span class="measure__num">2</span><div><p class="measure__name">Length</p><p class="measure__tip">From the highest point of the shoulder down to the hem.</p></div><span class="measure__value" data-value="length"></span></li>
+            <li data-measure="shoulder"><span class="measure__num">3</span><div><p class="measure__name">Shoulder</p><p class="measure__tip">From one shoulder seam to the other.</p></div><span class="measure__value" data-value="shoulder"></span></li>
+            <li data-measure="sleeve"><span class="measure__num">4</span><div><p class="measure__name">Sleeve length</p><p class="measure__tip">From the shoulder seam to the end of the sleeve.</p></div><span class="measure__value" data-value="sleeve"></span></li>
+          </ol>
+        </div>
+      </div>
+    </dialog>
+
+    <div class="buybar" id="buyBar" inert>
+      <canvas class="buybar__thumb" id="buyBarThumb" width="96" height="96" aria-hidden="true"></canvas>
+      <div class="buybar__info">
+        <p class="buybar__name" id="buyBarName"></p>
+        <p class="buybar__meta" id="buyBarMeta"></p>
+      </div>
+      <button type="button" class="cta buybar__cta" id="buyBarAdd"><span>Add to cart</span></button>
+    </div>
 
     <a class="float-cta" id="floatCta" data-wa href="#" target="_blank" rel="noopener noreferrer" data-hover>
       Chat on WhatsApp <span class="arrow" aria-hidden="true">↗</span>
