@@ -82,7 +82,7 @@ body {
   font-family: var(--sans);
   -webkit-font-smoothing: antialiased;
   margin: 0px;
-  font-size: 16px;
+  font-size: 18px;
   line-height: 1.55;
   overflow-x: clip;
 }
@@ -413,7 +413,7 @@ img {
 }
 .menu__list a[aria-current="true"] {
   color: var(--ochre);
-  font-style: italic;
+  font-style: normal;
 }
 .menu__info {
   color: rgba(250, 248, 245, 0.7);
@@ -458,6 +458,10 @@ img {
 }
 .hero__inner {
   flex: 1 1 0%;
+  /* the same 24px gap between the headline block and the sketches as inside it */
+  gap: 24px;
+  display: flex;
+  flex-direction: column;
 }
 .hero__copy {
   padding-inline: var(--pad);
@@ -473,7 +477,7 @@ img {
 }
 .hero__title em {
   color: var(--terracotta-deep);
-  font-style: italic;
+  font-style: normal;
   font-weight: 300;
 }
 .hero__title .line {
@@ -864,7 +868,7 @@ img {
   line-height: 1.04;
 }
 .manifesto__text em {
-  font-style: italic;
+  font-style: normal;
   font-weight: 300;
 }
 .manifesto__text .w {
@@ -914,7 +918,7 @@ img {
   color: rgba(34, 34, 34, 0.78);
   margin-top: 56px;
   font-size: 1.15rem;
-  font-style: italic;
+  font-style: normal;
   font-weight: 300;
   line-height: 1.4;
 }
@@ -1128,7 +1132,7 @@ img {
   line-height: 1.04;
 }
 .maker__title em {
-  font-style: italic;
+  font-style: normal;
   font-weight: 300;
 }
 .maker .eyebrow {
@@ -1159,7 +1163,7 @@ img {
 }
 .footer__quote em {
   color: var(--ochre);
-  font-style: italic;
+  font-style: normal;
 }
 /* two columns: the pages as a vertical list, the social channels as icons beside them */
 .footer__links {
@@ -1500,7 +1504,7 @@ html {
     display: none;
   }
   body {
-    font-size: 17px;
+    font-size: 18px;
   }
   .btn {
     min-height: 46px;
@@ -1833,7 +1837,7 @@ html {
   }
   .menu__list a:hover {
     color: var(--ivory);
-    font-style: italic;
+    font-style: normal;
   }
   .menu__info a:hover {
     color: var(--ochre);
