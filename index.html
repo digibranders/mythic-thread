@@ -59,7 +59,6 @@
           <li style="--i: 0"><a href="#top" data-spy="top">Home</a></li>
           <li style="--i: 1"><a href="#wear" data-spy="wear">Wear it</a></li>
           <li style="--i: 2"><a href="#shop" data-spy="shop">On cloth</a></li>
-          <li style="--i: 3"><a href="#maker" data-spy="maker">The maker</a></li>
           <li style="--i: 4"><a href="/sketchbook">Sketchbook</a></li>
         </ol>
       </nav>
@@ -113,6 +112,10 @@
           <div class="carousel" id="carousel" aria-roledescription="carousel" aria-label="Sketches">
             <ul class="carousel__track" id="track" tabindex="0" aria-label="Sketches: drag, swipe or use the arrow keys"></ul>
           </div>
+          <button type="button" class="music-toggle" id="musicToggle" aria-label="Play music" aria-pressed="false">
+            <svg class="music-toggle__icon" data-icon="play" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 5.5v13l10.5-6.5z" /></svg>
+            <svg class="music-toggle__icon" data-icon="pause" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" hidden><path fill="currentColor" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" /></svg>
+          </button>
         </div>
       </section>
 
@@ -144,6 +147,7 @@
               <div class="buy__head">
                 <div>
                   <h3 class="buy__name" id="pieceName">T-shirt</h3>
+                  <span class="buy__unisex" id="pieceUnisex" hidden>Unisex</span>
                   <p class="buy__sketch" id="sketchName">Kitten, looking up</p>
                 </div>
                 <p class="buy__price" id="piecePrice"></p>
@@ -170,6 +174,8 @@
                 <div class="tiles" id="sizes" role="radiogroup" aria-label="Size"></div>
               </div>
               <div class="ctl ctl--sketch">
+                <p class="ctl__label">Category</p>
+                <div class="segmented ctl__cats" id="sketchCats" role="radiogroup" aria-label="Category"></div>
                 <p class="ctl__label">Sketch</p>
                 <div class="thumbs-row">
                   <div class="thumbs" id="thumbs" role="radiogroup" aria-label="Sketch"></div>
@@ -200,7 +206,7 @@
                 </details>
                 <details>
                   <summary>Delivery and returns</summary>
-                  <p>Returns and size exchanges within 7 days. <a href="/returns">Read the full policy</a>.</p>
+                  <p>Free delivery in India. Returns and size exchanges within 7 days. <a href="/returns">Read the full policy</a>.</p>
                 </details>
               </div>
             </div>
@@ -233,7 +239,6 @@
         <div class="wrap maker__grid">
           <div class="maker__art"><img src="/art/street.webp" decoding="async" width="860" height="1100" alt="Pen sketch of an old town street with a bell tower, drawn in dense hatching" loading="lazy" /></div>
           <div class="maker__copy">
-            <p class="eyebrow eyebrow--ink">The maker</p>
             <h2 id="maker-h" class="maker__title">Sanchita Bhattacharya.</h2>
             <p>
               I started Mythic Thread to bridge sketchbooks, literature and daily streetwear. My t-shirts and hoodies are made for men, women and children alike. They are crafted to be effortlessly wearable for anyone, while holding subtle layers of meaning for those who look a little closer.

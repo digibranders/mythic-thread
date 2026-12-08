@@ -1,11 +1,21 @@
-import { verifyWebhook } from '../server/checkout.js';
+import { handlePaymentWebhook } from '../server/payment-webhook.js';
+import { zohoMailer } from '../server/notify.js';
 
+/**
+ * Cashfree's payment messages. A payment that went through sends the shop an email; anything else is
+ * acknowledged and ignored. If the email cannot be sent, the error is returned so Cashfree sends the message again.
+ */
 export async function POST(request: Request): Promise<Response> {
   const raw = await request.text();
-  const secret = process.env['CASHFREE_SECRET_KEY'] ?? '';
-  const timestamp = request.headers.get('x-webhook-timestamp') ?? '';
-  const signature = request.headers.get('x-webhook-signature') ?? '';
-  if (!secret || !verifyWebhook(raw, timestamp, signature, secret)) return new Response('Bad signature', { status: 401 });
-  console.log('Verified Cashfree webhook received');
-  return new Response('ok');
+  const user = process.env['ZOHO_SMTP_USER'];
+  const password = process.env['ZOHO_SMTP_PASSWORD'];
+  const result = await handlePaymentWebhook(
+    raw,
+    request.headers.get('x-webhook-timestamp') ?? '',
+    request.headers.get('x-webhook-signature') ?? '',
+    process.env['CASHFREE_SECRET_KEY'] ?? '',
+    process.env['OWNER_EMAIL'],
+    user && password ? zohoMailer(user, password) : undefined,
+  );
+  return new Response(result.body, { status: result.status });
 }

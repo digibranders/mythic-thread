@@ -2,7 +2,7 @@ import './style.css';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
-import { ARTWORKS, PICKER, PRINTABLE, heroSketches, loadImage, printLayer, type Artwork } from './art';
+import { ARTWORKS, PICKER, PRINTABLE, SKETCH_CATEGORIES, categoryOf, heroSketches, loadImage, printLayer, type Artwork } from './art';
 import { buildPlate } from './plate';
 import { initCarousel } from './carousel';
 import { COLOURS, PIECES, formatPriceFor, type Colour, type Fit } from './products';
@@ -15,6 +15,7 @@ import { initSizeGuide } from './size-guide';
 import { useSmoothScroller } from './scroll-lock';
 import { drawMockup, WearStage, type Product } from './mockup';
 import { initFooterName } from './footer-name';
+import { initMusic } from './music';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -105,6 +106,7 @@ function initConfigurator(stage: WearStage, plates: readonly HTMLCanvasElement[]
   const sketchName = must<HTMLElement>('#sketchName');
   const colourName = must<HTMLElement>('#colourName');
   const pieceName = must<HTMLElement>('#pieceName');
+  const pieceUnisex = must<HTMLElement>('#pieceUnisex');
   const piecePrice = must<HTMLElement>('#piecePrice');
   const askPiece = must<HTMLAnchorElement>('#askPiece');
   const addToCart = must<HTMLButtonElement>('#addToCart');
@@ -181,6 +183,7 @@ function initConfigurator(stage: WearStage, plates: readonly HTMLCanvasElement[]
     sketchName.textContent = motif.title;
     colourName.textContent = colour.name;
     pieceName.textContent = piece.name;
+    pieceUnisex.hidden = fit.unisex !== true;
     const inRupees = unitPrice(product, 'INR', shop.testPrices);
     // the price is shown in the visitor's currency: rupees for India, dollars elsewhere
     const currency = visitorCurrency();
@@ -197,7 +200,7 @@ function initConfigurator(stage: WearStage, plates: readonly HTMLCanvasElement[]
     drawBuyBarThumb();
     syncBuyBar();
     askPiece.href = whatsappUrl(
-      `Hi Mythic Thread, I'm interested in the ${colour.name.toLowerCase()} ${piece.name.toLowerCase()}${piece.fits.length > 1 ? ` (${fit.name.toLowerCase()} fit)` : ''}, size ${size}${quantity > 1 ? `, quantity ${quantity}` : ''}, with the "${motif.title}" sketch.`,
+      `Hi Mythic Thread, I'm interested in the ${colour.name.toLowerCase()} ${piece.name.toLowerCase()}${piece.fits.length > 1 ? ` (${fit.name.toLowerCase()})` : ''}, size ${size}${quantity > 1 ? `, quantity ${quantity}` : ''}, with the "${motif.title}" sketch.`,
     );
   };
 
@@ -269,7 +272,7 @@ function initConfigurator(stage: WearStage, plates: readonly HTMLCanvasElement[]
     fitField.hidden = fits.length < 2;
     fitBox.replaceChildren();
     fits.forEach((option) => {
-      const b = radioButton(fitBox, 'segment', `${option.name} fit`, option === fit, () => {
+      const b = radioButton(fitBox, 'segment', option.name, option === fit, () => {
         fit = option;
         size = option.usual;
         showSizes();
@@ -297,22 +300,86 @@ function initConfigurator(stage: WearStage, plates: readonly HTMLCanvasElement[]
       const offset = b.getBoundingClientRect().left - thumbBox.getBoundingClientRect().left + thumbBox.scrollLeft;
       thumbBox.scrollTo({ left: offset, behavior: reduced ? 'auto' : 'smooth' });
     });
+    b.dataset['category'] = categoryOf(m);
     const c = document.createElement('canvas');
     c.width = 108;
     c.height = 144;
-    // the shop's own sketches reuse their plates; the sketchbook's are drawn straight from their images
-    const drawCover = (source: CanvasImageSource, sw: number, sh: number): void => {
+    // the shop's own sketches reuse their plates; the sketchbook's are drawn straight from their images.
+    // The whole drawing is fitted inside the thumbnail, so no part of a sketch is cut off.
+    const drawWhole = (source: CanvasImageSource, sw: number, sh: number): void => {
       const ctx = c.getContext('2d');
       if (!ctx) return;
-      const k = Math.max(c.width / sw, c.height / sh);
+      const k = Math.min(c.width / sw, c.height / sh);
       const dw = sw * k;
       const dh = sh * k;
       ctx.drawImage(source, (c.width - dw) / 2, (c.height - dh) / 2, dw, dh);
     };
     const plate = plates[ARTWORKS.indexOf(m)];
-    if (plate) drawCover(plate, plate.width, plate.height);
-    else void loadImage(m.src).then((img) => drawCover(img, img.naturalWidth, img.naturalHeight)).catch((err: unknown) => console.error('Could not draw a thumbnail', err));
+    if (plate) drawWhole(plate, plate.width, plate.height);
+    else void loadImage(m.src).then((img) => drawWhole(img, img.naturalWidth, img.naturalHeight)).catch((err: unknown) => console.error('Could not draw a thumbnail', err));
     b.append(c);
+  });
+
+  // the category row shows only the sketches in the chosen group, so the shopper can find what they want
+  const catBox = must<HTMLElement>('#sketchCats');
+  // the sideways "See more" tab is only needed when the sketches run past the edge of the screen
+  const moreTab = must<HTMLButtonElement>('.thumbs__more');
+  let shownCount = PICKER.length;
+  const updateMoreTab = (count: number): void => {
+    shownCount = count;
+    const style = getComputedStyle(thumbBox);
+    const shown = thumbBox.querySelector<HTMLElement>('.thumb:not([hidden])');
+    const step = (shown?.offsetWidth ?? 0) + (parseFloat(style.columnGap) || 0);
+    const room = thumbBox.clientWidth - (parseFloat(style.paddingLeft) || 0);
+    const fits = step === 0 || count * step <= room;
+    moreTab.style.display = fits ? 'none' : '';
+    thumbBox.classList.toggle('thumbs--full', fits);
+  };
+  window.addEventListener('resize', () => updateMoreTab(shownCount));
+
+  // sketches that leave fade and shrink away, and the ones that arrive fade and grow in, one after another
+  const showCategory = (category: string): void => {
+    let delay = 0;
+    let count = 0;
+    thumbBox.querySelectorAll<HTMLElement>('.thumb').forEach((thumb) => {
+      const wanted = category === 'All' || thumb.dataset['category'] === category;
+      if (wanted) count += 1;
+      thumb.getAnimations().forEach((running) => running.cancel());
+      if (reduced) {
+        thumb.hidden = !wanted;
+        return;
+      }
+      if (wanted && thumb.hidden) {
+        const rest = getComputedStyle(thumb).opacity;
+        thumb.hidden = false;
+        thumb.animate(
+          [
+            { opacity: 0, transform: 'scale(0.9)' },
+            { opacity: rest, transform: 'scale(1)' },
+          ],
+          { duration: 360, delay, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'backwards' },
+        );
+        delay += 28;
+      } else if (!wanted && !thumb.hidden) {
+        const leaving = thumb.animate(
+          [
+            { opacity: getComputedStyle(thumb).opacity, transform: 'scale(1)' },
+            { opacity: 0, transform: 'scale(0.9)' },
+          ],
+          { duration: 200, easing: 'ease-in', fill: 'forwards' },
+        );
+        leaving.onfinish = () => {
+          thumb.hidden = true;
+          leaving.cancel();
+        };
+      }
+    });
+    thumbBox.scrollTo({ left: 0, behavior: reduced ? 'auto' : 'smooth' });
+    updateMoreTab(count);
+  };
+  ['All', ...SKETCH_CATEGORIES].forEach((category, index) => {
+    const chip = radioButton(catBox, 'segment', category, index === 0, () => showCategory(category));
+    chip.textContent = category;
   });
 
   // the vertical "See more" tab moves the sketch row on by two sketches
@@ -448,6 +515,7 @@ async function boot(): Promise<void> {
   wireWhatsApp();
   initCtaHover();
   initFooterName();
+  initMusic(must<HTMLButtonElement>('#musicToggle'), must<HTMLElement>('#top'));
 
   // smooth scroll
   let lenis: Lenis | null = null;

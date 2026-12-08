@@ -1,0 +1,73 @@
+import { createHmac } from 'node:crypto';
+import { describe, expect, it, vi } from 'vitest';
+import { handlePaymentWebhook } from '../server/payment-webhook.js';
+import { notifyOwner, ownerMessage, type Mailer, type OwnerNotice } from '../server/notify.js';
+
+const notice: OwnerNotice = {
+  orderId: 'MT-abc123',
+  amount: 1798,
+  currency: 'INR',
+  customerName: 'Asha Rao',
+  customerEmail: 'asha@example.com',
+  customerPhone: '9876543210',
+  deliveryAddress: '12 Lake Road, Kolkata, West Bengal 700001, IN',
+  summary: '2 x T-shirt, Regular fit, size M, white, "Kitten, looking up" sketch',
+};
+const secret = 'test-secret';
+
+function signed(body: string, timestamp: string, key: string): string {
+  return createHmac('sha256', key).update(`${timestamp}${body}`).digest('base64');
+}
+
+function paymentMessage(type: string): string {
+  return JSON.stringify({
+    type,
+    data: {
+      order: { order_id: 'MT-abc123', order_amount: 1798, order_currency: 'INR', order_note: '2 x T-shirt; Regular fit', order_tags: { delivery_address: notice.deliveryAddress } },
+      customer_details: { customer_name: 'Asha Rao', customer_email: 'asha@example.com', customer_phone: '9876543210' },
+    },
+  });
+}
+
+describe('owner notification', () => {
+  it('lists the order, the amount paid, the items and the delivery address', () => {
+    const message = ownerMessage(notice, 'shop@example.com');
+    expect(message.to).toBe('shop@example.com');
+    expect(message.subject).toBe('Paid order MT-abc123');
+    expect(message.text).toContain('Amount paid: ₹1,798');
+    expect(message.text).toContain('12 Lake Road, Kolkata');
+    expect(message.text).toContain('Regular fit');
+  });
+
+  it('sends nothing when no owner address or mailbox is set up', async () => {
+    const mailer: Mailer = { send: vi.fn<Mailer['send']>(async () => undefined) };
+    expect(await notifyOwner(notice, undefined, mailer)).toBe('off');
+    expect(await notifyOwner(notice, 'shop@example.com', undefined)).toBe('off');
+    expect(mailer.send).not.toHaveBeenCalled();
+  });
+
+  it('emails the owner once when a payment goes through', async () => {
+    const send = vi.fn<Mailer['send']>(async () => undefined);
+    const body = paymentMessage('PAYMENT_SUCCESS_WEBHOOK');
+    const result = await handlePaymentWebhook(body, '1700000000', signed(body, '1700000000', secret), secret, 'shop@example.com', { send });
+    expect(result).toEqual({ status: 200, body: 'ok' });
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(send.mock.calls[0]?.[0]).toMatchObject({ to: 'shop@example.com', subject: 'Paid order MT-abc123' });
+  });
+
+  it('refuses a message whose signature does not match', async () => {
+    const send = vi.fn<Mailer['send']>(async () => undefined);
+    const body = paymentMessage('PAYMENT_SUCCESS_WEBHOOK');
+    const result = await handlePaymentWebhook(body, '1700000000', signed(body, '1700000000', 'wrong-key'), secret, 'shop@example.com', { send });
+    expect(result.status).toBe(401);
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it('ignores other kinds of message without emailing anyone', async () => {
+    const send = vi.fn<Mailer['send']>(async () => undefined);
+    const body = paymentMessage('PAYMENT_FAILED_WEBHOOK');
+    const result = await handlePaymentWebhook(body, '1700000000', signed(body, '1700000000', secret), secret, 'shop@example.com', { send });
+    expect(result).toEqual({ status: 200, body: 'ignored' });
+    expect(send).not.toHaveBeenCalled();
+  });
+});

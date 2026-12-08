@@ -23,6 +23,8 @@ export interface Fit {
   readonly sizes: readonly string[];
   /** The size chosen to begin with. */
   readonly usual: string;
+  /** Unisex fits are sold to men and women alike, so the product shows the unisex tag. */
+  readonly unisex?: boolean;
   /** One row per measurement, one value per size, in the order of `sizes`. */
   readonly rows: ReadonlyArray<readonly [string, readonly number[]]>;
 }
@@ -53,7 +55,8 @@ export const PIECES: Readonly<Record<Product, Piece>> = {
     fits: [
       {
         id: 'regular',
-        name: 'Regular',
+        name: 'Regular fit',
+        unisex: true,
         sizes: ADULT,
         usual: 'M',
         rows: [
@@ -64,7 +67,8 @@ export const PIECES: Readonly<Record<Product, Piece>> = {
       },
       {
         id: 'oversized',
-        name: 'Oversized',
+        name: 'Oversize fit',
+        unisex: true,
         sizes: ADULT,
         usual: 'M',
         rows: [
@@ -89,6 +93,7 @@ export const PIECES: Readonly<Record<Product, Piece>> = {
       {
         id: 'kids',
         name: 'Kids',
+        unisex: true,
         sizes: ['0-12m', '12-23m', '24-35m', '36-48m', '5-6y', '7-8y', '9-10y', '11-12y', '13-14y'],
         usual: '5-6y',
         rows: [
@@ -109,6 +114,7 @@ export const PIECES: Readonly<Record<Product, Piece>> = {
       {
         id: 'hoodie',
         name: 'Hoodie',
+        unisex: true,
         sizes: ['S', 'M', 'L', 'XL', '2XL', '3XL'],
         usual: 'M',
         rows: [
@@ -136,7 +142,8 @@ export const COLOURS: readonly Colour[] = [
   { id: 'ivory', name: 'Ivory', hex: '#f1e6cf', ink: 'dark' },
   { id: 'mustard', name: 'Mustard', hex: '#d4a359', ink: 'dark' },
   { id: 'terracotta', name: 'Terracotta', hex: '#c84b31', ink: 'dark' },
-  { id: 'charcoal', name: 'Charcoal', hex: '#36363b', ink: 'cream' },
+  // a soft lavender; the hex is an approximation until the colour chart is confirmed
+  { id: 'lavender', name: 'Lavender', hex: '#b9a8d8', ink: 'dark' },
 ];
 
 /** The price in one currency: rupees for India, dollars elsewhere. Until a price is set the site says so. */

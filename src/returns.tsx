@@ -9,7 +9,7 @@ const START_RETURN_MESSAGE = 'Hi Mythic Thread, I would like to start a return o
 export function Returns() {
   return (
     <PolicyLayout
-      title="Return, Exchange &amp; Refund Policy"
+      title="Refund Policy"
       lead={
         <>
           At Mythic Thread, every piece is crafted and printed with care. If your order isn’t quite right, please review our return and exchange guidelines below.

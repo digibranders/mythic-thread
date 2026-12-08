@@ -164,7 +164,7 @@ export function initSizeGuide(onPick: (fit: Fit, size: string) => void): SizeGui
       el.toggleAttribute('hidden', valueOf(el.dataset['measure'] ?? '') === undefined);
     });
     const measureFor = dialog.querySelector<HTMLElement>('#measureFor');
-    if (measureFor) measureFor.textContent = `${PIECES[product].name}, ${fit.name} fit, size ${size}`;
+    if (measureFor) measureFor.textContent = `${PIECES[product].name}, ${fit.name}, size ${size}`;
     dialog.querySelectorAll<SVGElement>('[data-figure]').forEach((fig) => {
       fig.toggleAttribute('hidden', fig.dataset['figure'] !== product);
     });

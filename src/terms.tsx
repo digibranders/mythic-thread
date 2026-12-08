@@ -72,7 +72,7 @@ export function Terms() {
       <section>
         <h2>6. Delivery</h2>
         <ul>
-          <li>We deliver to the address you enter at checkout. Please check it carefully before you pay.</li>
+          <li>Delivery within India is free. We deliver to the address you enter at checkout, so please check it carefully before you pay.</li>
           <li>We will tell you the expected delivery time when we confirm your order.</li>
           <li>Parcels returned to us because of an incorrect or incomplete address are dealt with under section 8 of the returns policy.</li>
         </ul>
@@ -82,7 +82,7 @@ export function Terms() {
         <h2>7. Returns, exchanges and refunds</h2>
         <p>
           Size exchanges, replacements and refunds are governed by our{' '}
-          <a href="/returns">Return, Exchange and Refund Policy</a>, which forms part of these terms.
+          <a href="/returns">Refund Policy</a>, which forms part of these terms.
         </p>
       </section>
 
@@ -118,6 +118,7 @@ export function Terms() {
           means you accept the updated terms.
         </p>
       </section>
+
     </PolicyLayout>
   );
 }

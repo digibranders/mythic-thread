@@ -54,6 +54,10 @@ export function cartTotal(lines: readonly CartLine[], currency: Currency, testPr
   return total;
 }
 
+export function isCurrency(value: unknown): value is Currency {
+  return value === 'INR' || value === 'USD';
+}
+
 export function formatMoney(amount: number, currency: Currency): string {
   return currency === 'INR' ? `₹${amount.toLocaleString('en-IN')}` : `$${amount.toLocaleString('en-US')}`;
 }
@@ -61,7 +65,7 @@ export function formatMoney(amount: number, currency: Currency): string {
 /** "Hoodie, size L, charcoal, Kitten sketch", for the cart and the order record. */
 export function describeLine(line: CartLine): string {
   const piece = PIECES[line.product];
-  const fit = piece.fits.length > 1 ? `${piece.fits.find((f) => f.id === line.fit)?.name ?? line.fit} fit, ` : '';
+  const fit = piece.fits.length > 1 ? `${piece.fits.find((f) => f.id === line.fit)?.name ?? line.fit}, ` : '';
   const colour = COLOURS.find((c) => c.id === line.colour)?.name ?? line.colour;
   const sketch = PICKER.find((a) => a.id === line.sketch)?.title ?? line.sketch;
   return `${piece.name}, ${fit}size ${line.size}, ${colour.toLowerCase()}, "${sketch}" sketch`;

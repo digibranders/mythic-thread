@@ -531,3 +531,55 @@ export function heroSketches(random: () => number = Math.random): readonly Artwo
   }
   return list;
 }
+
+/** The groups the sketch picker is sorted into, so a shopper can find what they are looking for. */
+export const SKETCH_CATEGORIES = ['Animals', 'Birds', 'Religious', 'Houses', 'Lanes', 'Villages', 'People', 'Other'] as const;
+export type SketchCategory = (typeof SKETCH_CATEGORIES)[number];
+
+const CATEGORY_BY_ID: Readonly<Record<string, SketchCategory>> = {
+  kitten: 'Animals',
+  stretch: 'Animals',
+  street: 'Lanes',
+  tree: 'Other',
+  blackcat: 'Animals',
+  fish: 'Animals',
+  monkeys: 'Animals',
+  squint: 'Animals',
+  'sb-a-lane-in-italy': 'Lanes',
+  'sb-adiyogi': 'Religious',
+  'sb-anjani-putra': 'Religious',
+  'sb-bike': 'Other',
+  'sb-bruce-lee': 'People',
+  'sb-bull-head': 'Animals',
+  'sb-cat-golden-eye': 'Animals',
+  'sb-cat-greenbell': 'Animals',
+  'sb-cat-stretching': 'Animals',
+  'sb-crow': 'Birds',
+  'sb-desert-man': 'People',
+  'sb-eagle': 'Birds',
+  'sb-face-off': 'People',
+  'sb-hanuman-ji-meditating': 'Religious',
+  'sb-hanuman-ji': 'Religious',
+  'sb-hari-om': 'Religious',
+  'sb-indian-city': 'Lanes',
+  'sb-jesus-path-to-salvation': 'Religious',
+  'sb-jesus': 'Religious',
+  'sb-kanha-immersed-in-flute': 'Religious',
+  'sb-lotus-feet': 'Religious',
+  'sb-old-calcutta': 'Houses',
+  'sb-old-lanes-of-calcutta': 'Lanes',
+  'sb-owl': 'Birds',
+  'sb-rama': 'Religious',
+  'sb-rome': 'Houses',
+  'sb-sparrow': 'Birds',
+  'sb-terry-the-dog': 'Animals',
+  'sb-village-house-with-blue-pot': 'Villages',
+  'sb-village-house': 'Villages',
+  'sb-dancing-ganesha': 'Religious',
+  'sb-ganesha-in-red': 'Religious',
+};
+
+/** The category a sketch is filed under. Anything not listed is filed under Other. */
+export function categoryOf(art: Artwork): SketchCategory {
+  return CATEGORY_BY_ID[art.id] ?? 'Other';
+}

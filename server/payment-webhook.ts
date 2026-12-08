@@ -1,0 +1,53 @@
+/**
+ * Cashfree's "payment succeeded" message. The signature is checked first, so only genuine messages count.
+ * Cashfree retries a message it did not get a 200 for, so every other outcome is answered with a 200.
+ */
+import { verifyWebhook } from './checkout.js';
+import { notifyOwner, type Mailer, type OwnerNotice } from './notify.js';
+import { isCurrency } from '../src/pricing.js';
+
+export interface WebhookResult {
+  readonly status: number;
+  readonly body: string;
+}
+
+const text = (value: unknown): string => (typeof value === 'string' ? value : '');
+
+export async function handlePaymentWebhook(
+  raw: string,
+  timestamp: string,
+  signature: string,
+  secret: string,
+  owner: string | undefined,
+  mailer: Mailer | undefined,
+): Promise<WebhookResult> {
+  if (!secret || !verifyWebhook(raw, timestamp, signature, secret)) return { status: 401, body: 'Bad signature' };
+  let event: Record<string, unknown>;
+  try {
+    event = JSON.parse(raw) as Record<string, unknown>;
+  } catch {
+    return { status: 400, body: 'Not JSON' };
+  }
+  if (event['type'] !== 'PAYMENT_SUCCESS_WEBHOOK') return { status: 200, body: 'ignored' };
+
+  const data = (event['data'] ?? {}) as Record<string, unknown>;
+  const order = (data['order'] ?? {}) as Record<string, unknown>;
+  const details = (data['customer_details'] ?? {}) as Record<string, unknown>;
+  const tags = (order['order_tags'] ?? {}) as Record<string, unknown>;
+  const currency = order['order_currency'];
+  const amount = Number(order['order_amount']);
+  if (!text(order['order_id']) || !Number.isFinite(amount) || !isCurrency(currency)) return { status: 200, body: 'ignored' };
+
+  const notice: OwnerNotice = {
+    orderId: text(order['order_id']),
+    amount,
+    currency,
+    customerName: text(details['customer_name']),
+    customerEmail: text(details['customer_email']),
+    customerPhone: text(details['customer_phone']),
+    deliveryAddress: text(tags['delivery_address']),
+    summary: text(order['order_note']).split('; ').join('\n'),
+  };
+  await notifyOwner(notice, owner, mailer);
+  return { status: 200, body: 'ok' };
+}

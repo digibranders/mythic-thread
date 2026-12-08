@@ -2979,15 +2979,14 @@ html, body, .wear, .shop, .manifesto, .maker {
   line-height: 1.1;
 }
 .sketchbook__grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-auto-rows: 150px;
-  grid-auto-flow: dense;
-  gap: 10px;
+  /* each drawing keeps its own shape, in columns that fill from the top: nothing is cut off or left floating in a box */
+  columns: 2;
+  column-gap: 10px;
 }
 .sketchbook__item {
   position: relative;
-  margin: 0;
+  margin: 0 0 10px;
+  break-inside: avoid;
   overflow: hidden;
   border-radius: 12px;
   background: var(--ivory-2);
@@ -2995,28 +2994,18 @@ html, body, .wear, .shop, .manifesto, .maker {
 .sketchbook__item img {
   display: block;
   width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.sketchbook__item--tall {
-  grid-row: span 2;
-}
-.sketchbook__item--big {
-  grid-column: span 2;
-  grid-row: span 3;
+  height: auto;
 }
 @media (min-width: 700px) {
   .sketchbook {
     padding: 32px 32px 96px;
   }
   .sketchbook__grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    grid-auto-rows: 190px;
-    gap: 14px;
+    columns: 4;
+    column-gap: 14px;
   }
-  .sketchbook__item--big {
-    grid-column: span 2;
-    grid-row: span 2;
+  .sketchbook__item {
+    margin-bottom: 14px;
   }
 }
 /* hover on a pointer: the drawing eases in a little and the tile lifts with a soft shadow */
@@ -3074,6 +3063,10 @@ html, body, .wear, .shop, .manifesto, .maker {
     mask-image: none;
     padding-right: 48px;
   }
+  /* when every sketch in the group fits on screen, the row takes the full width */
+  .thumbs.thumbs--full {
+    padding-right: 0px;
+  }
   .thumbs__more {
     position: absolute;
     top: 0;
@@ -3113,7 +3106,7 @@ html, body, .wear, .shop, .manifesto, .maker {
 .sketchbook__open {
   display: block;
   width: 100%;
-  height: 100%;
+  height: auto;
   margin: 0;
   padding: 0;
   border: 0;
@@ -3211,4 +3204,35 @@ html, body, .wear, .shop, .manifesto, .maker {
 /* the sketchbook page sits below the fixed navbar */
 .sketchbook {
   padding-top: calc(var(--nav-h) + 24px);
+}
+
+/* the sketch scroll's music button: quiet, and off until the visitor asks for it */
+.music-toggle {
+  /* a small pause and resume mark in the bottom-left corner: no outline, no fill */
+  position: fixed;
+  left: calc(env(safe-area-inset-left, 0px) + 16px);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 22px);
+  z-index: 85;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  /* a faint paper-coloured edge keeps the mark readable over the drawings; it is not an outline */
+  filter: drop-shadow(0 0 3px rgba(252, 249, 244, 0.95));
+  cursor: pointer;
+}
+.music-toggle[hidden] {
+  display: none;
+}
+.music-toggle__icon {
+  width: 20px;
+  height: 20px;
+}
+.music-toggle__icon[hidden] {
+  display: none;
 }

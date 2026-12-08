@@ -12,7 +12,6 @@ const LINKS = [
   { href: '/', label: 'Home' },
   { href: '/#wear', label: 'Wear it' },
   { href: '/#shop', label: 'On cloth' },
-  { href: '/#maker', label: 'The maker' },
   { href: '/sketchbook', label: 'Sketchbook' },
 ] as const;
 
