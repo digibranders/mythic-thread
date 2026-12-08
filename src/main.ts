@@ -337,45 +337,66 @@ function initConfigurator(stage: WearStage, plates: readonly HTMLCanvasElement[]
   };
   window.addEventListener('resize', () => updateMoreTab(shownCount));
 
-  // sketches that leave fade and shrink away, and the ones that arrive fade and grow in, one after another
+  // Two steps, so the row never changes size while a sketch is still on screen. First the sketches that
+  // leave fade out where they are. Then, while they are invisible, the layout changes once and the new
+  // sketches fade in one after another. A quick second tap starts again from where the row is.
+  let switchTimer = 0;
   const showCategory = (category: string): void => {
-    let delay = 0;
-    let count = 0;
-    thumbBox.querySelectorAll<HTMLElement>('.thumb').forEach((thumb) => {
-      const wanted = category === 'All' || thumb.dataset['category'] === category;
-      if (wanted) count += 1;
+    window.clearTimeout(switchTimer);
+    const thumbs = Array.from(thumbBox.querySelectorAll<HTMLElement>('.thumb'));
+    const isWanted = (thumb: HTMLElement): boolean => category === 'All' || thumb.dataset['category'] === category;
+    const count = thumbs.filter(isWanted).length;
+    if (reduced) {
+      thumbs.forEach((thumb) => {
+        thumb.getAnimations().forEach((running) => running.cancel());
+        thumb.hidden = !isWanted(thumb);
+      });
+      updateMoreTab(count);
+      thumbBox.scrollLeft = 0;
+      return;
+    }
+    // a sketch that was leaving but is wanted again fades back to its place
+    thumbs.forEach((thumb) => {
+      if (!isWanted(thumb) || thumb.hidden) return;
+      const now = getComputedStyle(thumb).opacity;
       thumb.getAnimations().forEach((running) => running.cancel());
-      if (reduced) {
-        thumb.hidden = !wanted;
-        return;
-      }
-      if (wanted && thumb.hidden) {
-        const rest = getComputedStyle(thumb).opacity;
+      const rest = getComputedStyle(thumb).opacity;
+      thumb.animate([{ opacity: now }, { opacity: rest }], { duration: 180, easing: 'ease-out' });
+    });
+    const leaving = thumbs.filter((thumb) => !isWanted(thumb) && !thumb.hidden);
+    leaving.forEach((thumb) => {
+      const now = getComputedStyle(thumb).opacity;
+      thumb.getAnimations().forEach((running) => running.cancel());
+      thumb.animate(
+        [
+          { opacity: now, transform: 'scale(1)' },
+          { opacity: 0, transform: 'scale(0.92)' },
+        ],
+        { duration: 180, easing: 'ease-in', fill: 'forwards' },
+      );
+    });
+    switchTimer = window.setTimeout(() => {
+      leaving.forEach((thumb) => {
+        thumb.getAnimations().forEach((running) => running.cancel());
+        thumb.hidden = true;
+      });
+      const arriving = thumbs.filter((thumb) => isWanted(thumb) && thumb.hidden);
+      let delay = 0;
+      arriving.forEach((thumb) => {
         thumb.hidden = false;
+        const rest = getComputedStyle(thumb).opacity;
         thumb.animate(
           [
-            { opacity: 0, transform: 'scale(0.9)' },
+            { opacity: 0, transform: 'scale(0.92)' },
             { opacity: rest, transform: 'scale(1)' },
           ],
-          { duration: 360, delay, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'backwards' },
+          { duration: 320, delay, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'backwards' },
         );
-        delay += 28;
-      } else if (!wanted && !thumb.hidden) {
-        const leaving = thumb.animate(
-          [
-            { opacity: getComputedStyle(thumb).opacity, transform: 'scale(1)' },
-            { opacity: 0, transform: 'scale(0.9)' },
-          ],
-          { duration: 200, easing: 'ease-in', fill: 'forwards' },
-        );
-        leaving.onfinish = () => {
-          thumb.hidden = true;
-          leaving.cancel();
-        };
-      }
-    });
-    thumbBox.scrollTo({ left: 0, behavior: reduced ? 'auto' : 'smooth' });
-    updateMoreTab(count);
+        delay += 22;
+      });
+      updateMoreTab(count);
+      thumbBox.scrollLeft = 0;
+    }, 180);
   };
   ['All', ...SKETCH_CATEGORIES].forEach((category, index) => {
     const chip = radioButton(catBox, 'segment', category, index === 0, () => showCategory(category));
