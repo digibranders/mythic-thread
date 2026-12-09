@@ -2797,7 +2797,7 @@ const HERO_IDS: readonly string[] = [
   'sb-radha-rani',
   'sb-buddha-a',
   'sb-cat-bluestar',
-  'sb-author',
+  'sb-portrait-study-12',
   'sb-bee-mood',
   'sb-portrait-study-14',
   'sb-portrait-study-16',
