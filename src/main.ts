@@ -5,7 +5,7 @@ import Lenis from 'lenis';
 import { ARTWORKS, PICKER, PRINTABLE, SKETCH_CATEGORIES, categoryOf, heroSketches, loadImage, printLayer, type Artwork } from './art';
 import { buildPlate } from './plate';
 import { initCarousel } from './carousel';
-import { COLOURS, PIECES, formatPriceFor, type Colour, type Fit } from './products';
+import { COLOURS, PIECES, fitPrice, formatPriceFor, formatStartingPrice, type Colour, type Fit } from './products';
 import { visitorCurrency } from './region';
 import { initCtaHover } from './cta';
 import { whatsappUrl } from './contact';
@@ -108,6 +108,8 @@ function initConfigurator(stage: WearStage, plates: readonly HTMLCanvasElement[]
   const pieceName = must<HTMLElement>('#pieceName');
   const pieceUnisex = must<HTMLElement>('#pieceUnisex');
   const piecePrice = must<HTMLElement>('#piecePrice');
+  const priceNote = must<HTMLElement>('#priceNote');
+  const sizeNote = must<HTMLElement>('#sizeNote');
   const askPiece = must<HTMLAnchorElement>('#askPiece');
   const addToCart = must<HTMLButtonElement>('#addToCart');
 
@@ -184,13 +186,24 @@ function initConfigurator(stage: WearStage, plates: readonly HTMLCanvasElement[]
     colourName.textContent = colour.name;
     pieceName.textContent = piece.name;
     pieceUnisex.hidden = fit.unisex !== true;
-    const inRupees = unitPrice(product, 'INR', shop.testPrices);
+    const inRupees = unitPrice(product, fit.id, size, 'INR', shop.testPrices);
     // the price is shown in the visitor's currency: rupees for India, dollars elsewhere
     const currency = visitorCurrency();
-    const shown = unitPrice(product, currency, shop.testPrices);
-    const isTest = (currency === 'INR' ? piece.price.inr : piece.price.usd) === null && shown !== null;
-    piecePrice.textContent = isTest && shown !== null ? formatMoney(shown, currency) : formatPriceFor(piece.price, currency);
+    const shown = unitPrice(product, fit.id, size, currency, shop.testPrices);
+    const announced = fitPrice(product, fit.id, size);
+    const isTest = (currency === 'INR' ? announced.inr : announced.usd) === null && shown !== null;
+    piecePrice.textContent = isTest && shown !== null ? formatMoney(shown, currency) : formatPriceFor(announced, currency);
     piecePrice.dataset['test'] = String(isTest);
+    // rupee prices carry the tax and delivery line; dollar prices are an estimate, as payment is in rupees
+    const priced = (currency === 'INR' ? announced.inr : announced.usd) !== null;
+    priceNote.hidden = !priced;
+    priceNote.textContent = currency === 'INR' ? 'Taxes included. Free delivery in India.' : 'About. Charged in rupees at checkout.';
+    // where the price depends on the age band, the band prices sit under the sizes
+    const bands = fit.priceBands ?? [];
+    sizeNote.hidden = bands.length === 0;
+    sizeNote.textContent = bands
+      .map((band) => `${band.label}: ${formatPriceFor(fitPrice(product, fit.id, band.size), currency)}`)
+      .join(' · ');
     // buying is offered only where payment works and the piece has a price
     addToCart.hidden = shop.mode === 'off' || inRupees === null;
     addPrice.textContent = inRupees === null ? '' : formatMoney(inRupees * quantity, 'INR');
@@ -325,6 +338,25 @@ function initConfigurator(stage: WearStage, plates: readonly HTMLCanvasElement[]
   // the sideways "See more" tab is only needed when the sketches run past the edge of the screen
   const moreTab = must<HTMLButtonElement>('.thumbs__more');
   let shownCount = PICKER.length;
+  // on desktop the sketches wrap into rows, so the first few rows show and a chevron opens the rest
+  const expandBtn = must<HTMLButtonElement>('#thumbsExpand');
+  const expandLabel = must<HTMLElement>('.thumbs__expand-label');
+  const desktopView = window.matchMedia('(min-width: 700px)');
+  const COLLAPSED_ROWS = 3;
+  let expanded = false;
+  const syncExpander = (count: number): void => {
+    const columns = getComputedStyle(thumbBox).gridTemplateColumns.split(' ').filter(Boolean).length;
+    const rows = Math.ceil(count / Math.max(columns, 1));
+    const collapsible = desktopView.matches && rows > COLLAPSED_ROWS;
+    thumbBox.classList.toggle('thumbs--collapsed', collapsible && !expanded);
+    expandBtn.hidden = !collapsible;
+    expandBtn.setAttribute('aria-expanded', String(collapsible && expanded));
+    expandLabel.textContent = expanded ? 'See less' : 'See more';
+  };
+  expandBtn.addEventListener('click', () => {
+    expanded = !expanded;
+    syncExpander(shownCount);
+  });
   const updateMoreTab = (count: number): void => {
     shownCount = count;
     const style = getComputedStyle(thumbBox);
@@ -334,8 +366,10 @@ function initConfigurator(stage: WearStage, plates: readonly HTMLCanvasElement[]
     const fits = step === 0 || count * step <= room;
     moreTab.style.display = fits ? 'none' : '';
     thumbBox.classList.toggle('thumbs--full', fits);
+    syncExpander(count);
   };
   window.addEventListener('resize', () => updateMoreTab(shownCount));
+  updateMoreTab(PICKER.length);
 
   // Two steps, so the row never changes size while a sketch is still on screen. First the sketches that
   // leave fade out where they are. Then, while they are invisible, the layout changes once and the new
@@ -553,7 +587,7 @@ async function boot(): Promise<void> {
   const menu = must<HTMLElement>('#menu');
   const burgerLabel = must<HTMLElement>('.nav__menu-label');
   document.querySelectorAll<HTMLElement>('[data-price]').forEach((el) => {
-    el.textContent = formatPriceFor(PIECES[el.dataset.price === 'hoodie' ? 'hoodie' : 'tee'].price, visitorCurrency());
+    el.textContent = formatStartingPrice(el.dataset.price === 'hoodie' ? 'hoodie' : 'tee', visitorCurrency());
   });
   let menuDrawn = false;
   const drawMenuPieces = (): void => {

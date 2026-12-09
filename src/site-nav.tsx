@@ -3,7 +3,7 @@ import { readCart } from './cart';
 import { PRINTABLE } from './art';
 import { whatsappUrl } from './contact';
 import { drawMockup, type Product as Piece } from './mockup';
-import { PIECES, formatPriceFor } from './products';
+import { formatStartingPrice } from './products';
 import { visitorCurrency } from './region';
 import { lockPageScroll } from './scroll-lock';
 
@@ -138,7 +138,7 @@ export function SiteNav() {
                 />
                 <span className="menu__piece-name">{name}</span>
                 <span className="menu__piece-sub">{sub}</span>
-                <span className="menu__piece-price">{formatPriceFor(PIECES[piece].price, visitorCurrency())}</span>
+                <span className="menu__piece-price">{formatStartingPrice(piece, visitorCurrency())}</span>
               </a>
             ))}
           </div>

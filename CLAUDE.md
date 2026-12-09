@@ -20,9 +20,9 @@ Stack: Vite, TypeScript (strict), GSAP + ScrollTrigger, Lenis.
 - Hover flood effect (`[data-flood]`) only on "Read on Facebook" and the WhatsApp enquiry button.
 
 ## Hero carousel (src/carousel.ts)
-- Centred headline and buttons over an endless, draggable row of the sketches in `src/art.ts` (ARTWORKS), middle one largest, running off both edges. No captions or arrows. Add new sketches there and in `public/art/`.
+- Centred headline and buttons over an endless, draggable row of fifteen sketches (HERO_IDS in `src/art.ts`), shuffled on each visit, middle one largest, running off both edges. No captions or arrows. Add new hero sketches to HERO_IDS; add new drawings to SKETCHBOOK in `src/art.ts` and the image to `public/sketchbook/`.
 - The client asked for no AI Ganesha; it and the live pen drawing were removed. The 3D sketchbook section was removed too, since it repeated the carousel.
-- Sketchbook page (served at /sketchbook from sketchbook.html, linked from the menu): all 32 drawings, built from SKETCHBOOK in src/art.ts. Only the entries marked printable go into the sketch picker (the two Ganesha photos and two multi-drawing collages do not).
+- Sketchbook page (served at /sketchbook from sketchbook.html, linked from the menu): every drawing in SKETCHBOOK in src/art.ts, filed into categories (CATEGORY_BY_ID). Only the entries marked printable go into the sketch picker (the two Ganesha photos do not). Real people, tee mockups and multi-panel collages are not added.
 
 ## Wear it (src/mockup.ts)
 - Sketches are composited onto Unsplash photos. Per-artwork `inkFloor` removes paper shadow (black cat uses 0.5).

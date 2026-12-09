@@ -150,7 +150,10 @@
                   <span class="buy__unisex" id="pieceUnisex" hidden>Unisex</span>
                   <p class="buy__sketch" id="sketchName">Kitten, looking up</p>
                 </div>
-                <p class="buy__price" id="piecePrice"></p>
+                <div class="buy__pricing">
+                  <p class="buy__price" id="piecePrice"></p>
+                  <p class="buy__price-note" id="priceNote" hidden>Taxes included. Free delivery in India.</p>
+                </div>
               </div>
 
               <div class="picks" role="radiogroup" aria-label="Piece">
@@ -172,6 +175,7 @@
                   <button type="button" class="textlink" id="sizeGuideOpen">Size guide</button>
                 </div>
                 <div class="tiles" id="sizes" role="radiogroup" aria-label="Size"></div>
+                <p class="buy__size-note" id="sizeNote" hidden></p>
               </div>
               <div class="ctl ctl--sketch">
                 <p class="ctl__label">Category</p>
@@ -181,6 +185,10 @@
                   <div class="thumbs" id="thumbs" role="radiogroup" aria-label="Sketch"></div>
                   <button type="button" class="thumbs__more" aria-controls="thumbs">See more</button>
                 </div>
+                <button type="button" class="textlink thumbs__expand" id="thumbsExpand" aria-controls="thumbs" aria-expanded="false" hidden>
+                  <span class="thumbs__expand-label">See more</span>
+                  <svg class="thumbs__chevron" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
                 <a class="thumbs__link" href="/sketchbook">See more sketches to try on</a>
               </div>
 

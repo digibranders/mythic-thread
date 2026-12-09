@@ -143,7 +143,7 @@ export function initCart(shop: Shop): CartUi {
 
     const piece = PIECES[line.product];
     const fit = piece.fits.length > 1 ? piece.fits.find((f) => f.id === line.fit)?.name : undefined;
-    const unit = unitPrice(line.product, currency(), shop.testPrices);
+    const unit = unitPrice(line.product, line.fit, line.size, currency(), shop.testPrices);
 
     const head = element('div', 'cart__row');
     head.append(element('p', 'cart__name', piece.name), element('p', 'cart__price', money(unit === null ? null : unit * line.quantity)));

@@ -32,8 +32,13 @@ function deps(fetcher: typeof fetch = vi.fn()): Deps & { saved: OrderRecord[] } 
 
 describe('pricing', () => {
   it('has no price until one is set, unless test prices are on', () => {
-    expect(unitPrice('tee', 'INR', false)).toBeNull();
-    expect(unitPrice('tee', 'INR', true)).toBe(999);
+    // the crop top has no price yet; the regular tee and the kids sizes have one
+    expect(unitPrice('tee', 'crop', 'M', 'INR', false)).toBeNull();
+    expect(unitPrice('tee', 'crop', 'M', 'INR', true)).toBe(999);
+    expect(unitPrice('tee', 'regular', 'M', 'INR', false)).toBe(2750);
+    expect(unitPrice('tee', 'kids', '36-48m', 'INR', false)).toBe(2450);
+    expect(unitPrice('tee', 'kids', '5-6y', 'INR', false)).toBe(2650);
+    expect(unitPrice('hoodie', 'hoodie', 'M', 'INR', false)).toBe(4850);
   });
 
   it('charges rupees in India and dollars elsewhere', () => {
@@ -44,7 +49,7 @@ describe('pricing', () => {
   it('totals the quantity of every line', () => {
     const parsed = parseLine(line);
     expect(parsed).not.toBeNull();
-    expect(cartTotal([parsed!], 'INR', true)).toBe(1998);
+    expect(cartTotal([parsed!], 'INR', true)).toBe(5500);
   });
 
   it('rejects things that are not for sale', () => {
@@ -78,7 +83,7 @@ describe('creating an order', () => {
     const result = await createOrder({ lines: [{ ...line, price: 1 }], customer }, local, d);
     expect(result.status).toBe(200);
     expect(result.body).toMatchObject({ mode: 'mock', orderId: 'MT-abc123' });
-    expect(d.saved[0]).toMatchObject({ amount: 1998, currency: 'INR', status: 'ACTIVE' });
+    expect(d.saved[0]).toMatchObject({ amount: 5500, currency: 'INR', status: 'ACTIVE' });
   });
 
   it('sends Cashfree the order and hands back the session id', async () => {
@@ -90,7 +95,7 @@ describe('creating an order', () => {
     expect(init.headers).toMatchObject({ 'x-client-id': 'id', 'x-client-secret': 'secret', 'x-api-version': '2025-01-01' });
     expect(JSON.parse(String(init.body))).toMatchObject({
       order_id: 'MT-abc123',
-      order_amount: 1998,
+      order_amount: 5500,
       order_currency: 'INR',
       customer_details: { customer_id: 'cabc123', customer_phone: '9876543210' },
       order_meta: { return_url: 'http://localhost:5176/order.html?order_id=MT-abc123' },

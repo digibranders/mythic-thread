@@ -1,6 +1,6 @@
 /** What can be bought and what it costs. Used by the page and by the server, so both agree. */
 import { PICKER } from './art.js';
-import { COLOURS, PIECES, type Product } from './products.js';
+import { COLOURS, PIECES, fitPrice, type Product } from './products.js';
 
 export type Currency = 'INR' | 'USD';
 
@@ -26,9 +26,10 @@ export function currencyFor(country: string): Currency {
   return country === 'IN' ? 'INR' : 'USD';
 }
 
-export function unitPrice(product: Product, currency: Currency, testPrices: boolean): number | null {
+/** The price of one item: set by its fit and size, with stand-in prices only in test modes. */
+export function unitPrice(product: Product, fitId: string, size: string, currency: Currency, testPrices: boolean): number | null {
   const key = currency === 'INR' ? 'inr' : 'usd';
-  return PIECES[product].price[key] ?? (testPrices ? TEST_PRICES[product][key] : null);
+  return fitPrice(product, fitId, size)[key] ?? (testPrices ? TEST_PRICES[product][key] : null);
 }
 
 /** Check an untrusted value is a piece we actually sell. Extra fields, such as a price, are dropped. */
@@ -47,7 +48,7 @@ export function parseLine(value: unknown): CartLine | null {
 export function cartTotal(lines: readonly CartLine[], currency: Currency, testPrices: boolean): number | null {
   let total = 0;
   for (const line of lines) {
-    const price = unitPrice(line.product, currency, testPrices);
+    const price = unitPrice(line.product, line.fit, line.size, currency, testPrices);
     if (price === null) return null;
     total += price * line.quantity;
   }

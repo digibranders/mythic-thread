@@ -629,6 +629,23 @@ img {
   font-size: 1.15rem;
   font-weight: 500;
 }
+/* the tax and delivery line sits under the price, and the age bands under the sizes: small and quiet */
+.buy__pricing {
+  text-align: right;
+}
+.buy__price-note,
+.buy__size-note {
+  margin: 4px 0 0;
+  color: rgba(34, 34, 34, 0.62);
+  font: 400 12px/1.4 var(--sans);
+}
+.buy__size-note {
+  margin-top: 10px;
+}
+.buy__price-note[hidden],
+.buy__size-note[hidden] {
+  display: none;
+}
 .buy__price[data-test="true"]::after {
   content: "test price";
   color: rgba(34, 34, 34, 0.55);
@@ -2978,6 +2995,11 @@ html, body, .wear, .shop, .manifesto, .maker {
   letter-spacing: -0.02em;
   line-height: 1.1;
 }
+
+/* the sketchbook's category row: the same quiet segmented control as the sketch picker, wrapping on small screens */
+.sketchbook__cats {
+  margin: 0 0 24px;
+}
 .sketchbook__grid {
   /* each drawing keeps its own shape, in columns that fill from the top: nothing is cut off or left floating in a box */
   columns: 2;
@@ -3040,8 +3062,34 @@ html, body, .wear, .shop, .manifesto, .maker {
   position: relative;
 }
 .thumbs__more,
-.thumbs__link {
+.thumbs__link,
+.thumbs__expand {
   display: none;
+}
+/* on desktop the sketches wrap into rows: the first three show, and a chevron opens or closes the rest */
+@media (min-width: 700px) {
+  .thumbs__expand:not([hidden]) {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    font: 500 13px/1.2 var(--sans);
+    cursor: pointer;
+  }
+  .thumbs.thumbs--collapsed {
+    max-height: 232px;
+    overflow: hidden;
+  }
+  .thumbs__chevron {
+    transition: transform 0.35s var(--ease);
+  }
+  .thumbs__expand[aria-expanded="true"] .thumbs__chevron {
+    transform: rotate(180deg);
+  }
 }
 @media (max-width: 699px) {
   .thumbs__link {

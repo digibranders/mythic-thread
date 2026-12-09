@@ -1,11 +1,15 @@
-import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
 import { createRoot } from 'react-dom/client';
 import Lenis from 'lenis';
 import './style.css';
-import { SKETCHBOOK } from './art';
+import { SKETCHBOOK, SKETCH_CATEGORIES, categoryOf } from './art';
 import { lockPageScroll, useSmoothScroller } from './scroll-lock';
 import { SiteNav } from './site-nav';
 import { SiteFooter } from './site-footer';
+
+/** The category row: every drawing, or the drawings in one of the picker's groups. */
+const CATEGORY_CHOICES = ['All', ...SKETCH_CATEGORIES] as const;
+type CategoryChoice = (typeof CATEGORY_CHOICES)[number];
 
 /** The bento rhythm: one large tile, then tall and small tiles that pack around it. */
 const PATTERN = ['big', 'small', 'tall', 'small', 'small', 'tall', 'small', 'small'] as const;
@@ -42,7 +46,12 @@ export function Sketchbook() {
   const gridRef = useRef<HTMLDivElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [openIndex, setOpenIndex] = useState<number | null>(null);
-  const current = openIndex === null ? undefined : SKETCHBOOK[openIndex];
+  const [category, setCategory] = useState<CategoryChoice>('All');
+  const items = useMemo(
+    () => (category === 'All' ? SKETCHBOOK : SKETCHBOOK.filter((art) => categoryOf(art) === category)),
+    [category],
+  );
+  const current = openIndex === null ? undefined : items[openIndex];
   const viewRef = useRef<HTMLElement>(null);
   const swipe = useRef<Swipe | null>(null);
   // the drawing that comes in next slides from this side: -1 from the left, 1 from the right, 0 not at all
@@ -65,7 +74,7 @@ export function Sketchbook() {
   const go = (delta: 1 | -1): void => {
     if (openIndex === null) return;
     enterFrom.current = delta;
-    setOpenIndex((i) => (i === null ? i : (i + delta + SKETCHBOOK.length) % SKETCHBOOK.length));
+    setOpenIndex((i) => (i === null ? i : (i + delta + items.length) % items.length));
   };
 
   // the new drawing slides in from the side the reader turned towards
@@ -122,7 +131,7 @@ export function Sketchbook() {
     }
   };
 
-  // each drawing rises into place as it scrolls into view
+  // each drawing rises into place as it scrolls into view; a newly chosen group reveals its drawings the same way
   useEffect(() => {
     const grid = gridRef.current;
     if (!grid || reduced) return;
@@ -139,15 +148,31 @@ export function Sketchbook() {
     );
     grid.querySelectorAll('.sketchbook__item').forEach((el) => observer.observe(el));
     return () => observer.disconnect();
-  }, []);
+  }, [items]);
 
   return (
     <>
     <SiteNav />
     <main className="sketchbook" id="sketchbook">
       <h1 className="sketchbook__title">Sketchbook</h1>
+      <div className="segmented sketchbook__cats" role="radiogroup" aria-label="Category">
+        {CATEGORY_CHOICES.map((choice) => (
+          <button
+            key={choice}
+            type="button"
+            role="radio"
+            aria-checked={choice === category}
+            onClick={() => {
+              setCategory(choice);
+              setOpenIndex(null);
+            }}
+          >
+            {choice}
+          </button>
+        ))}
+      </div>
       <div className="sketchbook__grid" ref={gridRef}>
-        {SKETCHBOOK.map((art, index) => (
+        {items.map((art, index) => (
           <figure
             key={art.id}
             className={`sketchbook__item sketchbook__item--${PATTERN[index % PATTERN.length] ?? 'small'}`}
@@ -184,7 +209,7 @@ export function Sketchbook() {
             <img src={current.src} alt={current.title} draggable={false} />
             <figcaption className="sketchbook__caption">
               <span className="sketchbook__count">
-                {String(openIndex + 1).padStart(2, '0')} / {String(SKETCHBOOK.length).padStart(2, '0')}
+                {String(openIndex + 1).padStart(2, '0')} / {String(items.length).padStart(2, '0')}
               </span>
               <span className="sketchbook__name">{current.title}</span>
             </figcaption>
