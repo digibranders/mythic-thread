@@ -4,6 +4,7 @@ import { addLine, readCart, setQuantity, writeCart } from './cart';
 import { drawMockup } from './mockup';
 import { enhanceSelect } from './dropdown';
 import { DETAIL_FIELDS, blankDetails, clearPending, clearSaved, detailsFrom, readSaved, stagePending, type Details } from './saved-details';
+import { visitorCurrency } from './region';
 import { cartTotal, currencyFor, formatMoney, unitPrice, type CartLine, type Currency } from './pricing';
 import { COLOURS, PIECES } from './products';
 import { lockPageScroll } from './scroll-lock';
@@ -249,11 +250,16 @@ export function initCart(shop: Shop): CartUi {
     const saved = readSaved();
     if (saved) fillForm(saved);
   });
-  must<HTMLButtonElement>('#useNew').addEventListener('click', () => fillForm(blankDetails()));
+  // a new buyer starts with the country their browser points to, so the price they see is the price they pay
+  const startingCountry = (): string => (visitorCurrency() === 'INR' ? 'IN' : 'US');
+  // until a buyer's saved details are shown, the country starts at the one their browser points to
+  country.value = startingCountry();
+  country.dispatchEvent(new Event('change'));
+  must<HTMLButtonElement>('#useNew').addEventListener('click', () => fillForm(blankDetails(startingCountry())));
   must<HTMLButtonElement>('#forgetSaved').addEventListener('click', () => {
     clearSaved();
     clearPending();
-    fillForm(blankDetails());
+    fillForm(blankDetails(startingCountry()));
     savedBox.hidden = true;
     remember.checked = false;
   });

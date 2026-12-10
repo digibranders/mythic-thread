@@ -1,7 +1,7 @@
 import { createHmac } from 'node:crypto';
 import { describe, expect, it, vi } from 'vitest';
 import { handlePaymentWebhook } from '../server/payment-webhook.js';
-import { notifyOwner, ownerMessage, type Mailer, type OwnerNotice } from '../server/notify.js';
+import { buyerMessage, notifyBuyer, notifyOwner, ownerMessage, type Mailer, type OwnerNotice } from '../server/notify.js';
 
 const notice: OwnerNotice = {
   orderId: 'MT-abc123',
@@ -46,13 +46,24 @@ describe('owner notification', () => {
     expect(mailer.send).not.toHaveBeenCalled();
   });
 
-  it('emails the owner once when a payment goes through', async () => {
+  it('emails the owner and the buyer a receipt when a payment goes through', async () => {
     const send = vi.fn<Mailer['send']>(async () => undefined);
     const body = paymentMessage('PAYMENT_SUCCESS_WEBHOOK');
     const result = await handlePaymentWebhook(body, '1700000000', signed(body, '1700000000', secret), secret, 'shop@example.com', { send });
     expect(result).toEqual({ status: 200, body: 'ok' });
-    expect(send).toHaveBeenCalledTimes(1);
+    expect(send).toHaveBeenCalledTimes(2);
     expect(send.mock.calls[0]?.[0]).toMatchObject({ to: 'shop@example.com', subject: 'Paid order MT-abc123' });
+    expect(send.mock.calls[1]?.[0]).toMatchObject({ to: 'asha@example.com', subject: 'Your Mythic Thread order MT-abc123' });
+  });
+
+  it('still records the payment when the buyer receipt cannot be sent', async () => {
+    const send = vi.fn<Mailer['send']>(async (message) => {
+      if (message.to === 'asha@example.com') throw new Error('mailbox refused');
+    });
+    const body = paymentMessage('PAYMENT_SUCCESS_WEBHOOK');
+    const result = await handlePaymentWebhook(body, '1700000000', signed(body, '1700000000', secret), secret, 'shop@example.com', { send });
+    expect(result).toEqual({ status: 200, body: 'ok' });
+    expect(send).toHaveBeenCalledTimes(2);
   });
 
   it('refuses a message whose signature does not match', async () => {
@@ -69,5 +80,24 @@ describe('owner notification', () => {
     const result = await handlePaymentWebhook(body, '1700000000', signed(body, '1700000000', secret), secret, 'shop@example.com', { send });
     expect(result).toEqual({ status: 200, body: 'ignored' });
     expect(send).not.toHaveBeenCalled();
+  });
+
+  it('writes the buyer a receipt with the order number, amount and delivery address', () => {
+    const message = buyerMessage(notice, notice.customerEmail);
+    expect(message.to).toBe('asha@example.com');
+    expect(message.subject).toBe('Your Mythic Thread order MT-abc123');
+    expect(message.text).toContain('Order number: MT-abc123');
+    expect(message.text).toContain('Amount paid: ₹1,798');
+    expect(message.text).toContain(notice.deliveryAddress);
+    expect(message.text).toContain('+918478000180');
+  });
+
+  it('sends the receipt to the buyer, and skips it when the email is missing or no mailbox is set up', async () => {
+    const send = vi.fn<Mailer['send']>(async () => undefined);
+    expect(await notifyBuyer(notice, { send })).toBe('sent');
+    expect(send).toHaveBeenCalledWith(expect.objectContaining({ to: 'asha@example.com' }));
+    expect(await notifyBuyer({ ...notice, customerEmail: '' }, { send })).toBe('off');
+    expect(await notifyBuyer(notice, undefined)).toBe('off');
+    expect(send).toHaveBeenCalledTimes(1);
   });
 });

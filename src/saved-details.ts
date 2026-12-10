@@ -14,8 +14,9 @@ export type Details = Record<DetailField, string>;
 const SAVED_KEY = 'mythic-thread-details';
 const PENDING_KEY = 'mythic-thread-details-pending';
 
-export const blankDetails = (): Details => ({
-  country: 'IN',
+/** Empty details. The country is where the buyer is, which also sets the currency they are charged in. */
+export const blankDetails = (country = 'IN'): Details => ({
+  country,
   name: '',
   email: '',
   phone: '',

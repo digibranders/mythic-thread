@@ -3,7 +3,7 @@
  * Cashfree retries a message it did not get a 200 for, so every other outcome is answered with a 200.
  */
 import { verifyWebhook } from './checkout.js';
-import { notifyOwner, type Mailer, type OwnerNotice } from './notify.js';
+import { notifyBuyer, notifyOwner, type Mailer, type OwnerNotice } from './notify.js';
 import { isCurrency } from '../src/pricing.js';
 
 export interface WebhookResult {
@@ -49,5 +49,11 @@ export async function handlePaymentWebhook(
     summary: text(order['order_note']).split('; ').join('\n'),
   };
   await notifyOwner(notice, owner, mailer);
+  // the receipt is a courtesy: if it fails, the order is still recorded and the owner has been told, so Cashfree is not asked to resend
+  try {
+    await notifyBuyer(notice, mailer);
+  } catch (err) {
+    console.error(`Receipt not sent for order ${notice.orderId}`, err);
+  }
   return { status: 200, body: 'ok' };
 }

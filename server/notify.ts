@@ -4,6 +4,7 @@
  */
 import { createTransport } from 'nodemailer';
 import { formatMoney, type Currency } from '../src/pricing.js';
+import { WHATSAPP_NUMBER } from '../src/contact.js';
 
 export interface OwnerNotice {
   readonly orderId: string;
@@ -39,6 +40,34 @@ export function ownerMessage(notice: OwnerNotice, to: string): { to: string; sub
     notice.deliveryAddress || 'The address was not included. Check the payment record.',
   ];
   return { to, subject: `Paid order ${notice.orderId}`, text: lines.join('\n') };
+}
+
+/** The receipt the buyer receives after paying: what they bought, what they paid, and where it is going. */
+export function buyerMessage(notice: OwnerNotice, to: string): { to: string; subject: string; text: string } {
+  const lines = [
+    'Thank you for your order.',
+    '',
+    `Order number: ${notice.orderId}`,
+    `Amount paid: ${formatMoney(notice.amount, notice.currency)}`,
+    '',
+    'Items:',
+    notice.summary || 'The items are listed in your order record.',
+    '',
+    'Delivering to:',
+    notice.deliveryAddress || 'The address was not included. Reply to this email and we will confirm it.',
+    '',
+    `Questions about this order? Reply to this email, or message us on WhatsApp at +${WHATSAPP_NUMBER}.`,
+    '',
+    'Mythic Thread',
+  ];
+  return { to, subject: `Your Mythic Thread order ${notice.orderId}`, text: lines.join('\n') };
+}
+
+/** Emails the buyer their receipt, if they gave a valid email address and a mailbox is set up. */
+export async function notifyBuyer(notice: OwnerNotice, mailer: Mailer | undefined): Promise<'sent' | 'off'> {
+  if (!mailer || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(notice.customerEmail)) return 'off';
+  await mailer.send(buyerMessage(notice, notice.customerEmail));
+  return 'sent';
 }
 
 /** Sends the owner's email if there is both an owner address and a mailbox. Returns whether it sent. */
