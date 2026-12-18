@@ -1,5 +1,3 @@
-import { createRoot } from 'react-dom/client';
-import './style.css';
 import { whatsappUrl } from './contact';
 import { PolicyLayout } from './policy-layout';
 
@@ -140,6 +138,3 @@ have. Last updated 7 December 2026.
   );
 }
 
-const root = document.getElementById('root');
-if (!root) throw new Error('Missing the privacy root');
-createRoot(root).render(<Privacy />);

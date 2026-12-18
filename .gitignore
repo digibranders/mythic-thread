@@ -1,8 +1,12 @@
 node_modules
+.next
+out
 dist
+next-env.d.ts
 .claude
 .DS_Store
 .data
 *.log
 .env
 .env.*
+*.tsbuildinfo

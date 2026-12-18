@@ -1,3 +1,5 @@
+'use client';
+
 import { useEffect } from 'react';
 import { whatsappUrl } from './contact';
 import { initFooterName } from './footer-name';

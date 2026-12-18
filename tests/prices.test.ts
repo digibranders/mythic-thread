@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fitPrice, formatStartingPrice } from '../src/products.js';
+import { fitPrice, formatStartingPrice } from '../src/products';
 
 describe('prices by fit and size', () => {
   it('prices each fit as announced in rupees', () => {

@@ -1,4 +1,3 @@
-const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const EXPO_OUT = 'cubic-bezier(0.16, 1, 0.3, 1)';
 const EXPO_IN_OUT = 'cubic-bezier(0.87, 0, 0.13, 1)';
@@ -9,6 +8,7 @@ const EXPO_IN_OUT = 'cubic-bezier(0.87, 0, 0.13, 1)';
  * It runs on the Web Animations API, so the pages that use it do not load the animation library.
  */
 export function initFooterName(): void {
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const wrap = document.querySelector<HTMLElement>('.footer__markwrap');
   const a = wrap?.querySelector<HTMLElement>('.fm__word--a');
   const b = wrap?.querySelector<HTMLElement>('.fm__word--b');

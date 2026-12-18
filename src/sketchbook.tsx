@@ -1,7 +1,7 @@
+'use client';
+
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
-import { createRoot } from 'react-dom/client';
 import Lenis from 'lenis';
-import './style.css';
 import { SKETCHBOOK, SKETCH_CATEGORIES, categoryOf } from './art';
 import { lockPageScroll, useSmoothScroller } from './scroll-lock';
 import { SiteNav } from './site-nav';
@@ -14,7 +14,7 @@ type CategoryChoice = (typeof CATEGORY_CHOICES)[number];
 /** The bento rhythm: one large tile, then tall and small tiles that pack around it. */
 const PATTERN = ['big', 'small', 'tall', 'small', 'small', 'tall', 'small', 'small'] as const;
 
-const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reducedMotion = (): boolean => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const EASE_OUT = 'cubic-bezier(0.16, 1, 0.3, 1)';
 
@@ -28,17 +28,6 @@ interface Swipe {
   readonly startY: number;
   dx: number;
   axis: 'x' | 'y' | null;
-}
-
-// the same smooth scrolling as the home page
-if (!reduced) {
-  const lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 0.9 });
-  useSmoothScroller(lenis);
-  const frame = (time: number): void => {
-    lenis.raf(time);
-    window.requestAnimationFrame(frame);
-  };
-  window.requestAnimationFrame(frame);
 }
 
 /** Every drawing from the sketchbook, in a bento grid. Shared with the sketch picker through art.ts. */
@@ -56,6 +45,24 @@ export function Sketchbook() {
   const swipe = useRef<Swipe | null>(null);
   // the drawing that comes in next slides from this side: -1 from the left, 1 from the right, 0 not at all
   const enterFrom = useRef<0 | 1 | -1>(0);
+
+  // the same smooth scrolling as the home page
+  useEffect(() => {
+    if (reducedMotion()) return;
+    const lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 0.9 });
+    useSmoothScroller(lenis);
+    let frame = 0;
+    const tick = (time: number): void => {
+      lenis.raf(time);
+      frame = window.requestAnimationFrame(tick);
+    };
+    frame = window.requestAnimationFrame(tick);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      lenis.destroy();
+      useSmoothScroller(null);
+    };
+  }, []);
 
   // the enlarged view: open as a modal, with the page behind it held still
   useEffect(() => {
@@ -82,7 +89,7 @@ export function Sketchbook() {
     const view = viewRef.current;
     const from = enterFrom.current;
     enterFrom.current = 0;
-    if (!view || from === 0 || reduced) return;
+    if (!view || from === 0 || reducedMotion()) return;
     view.animate([{ transform: `translateX(${from * 100}vw)` }, { transform: 'translateX(0)' }], {
       duration: 380,
       easing: EASE_OUT,
@@ -117,7 +124,7 @@ export function Sketchbook() {
     const view = event.currentTarget;
     view.style.transform = '';
     const threshold = Math.min(window.innerWidth * SWIPE_SHARE, 120);
-    if (Math.abs(drag.dx) > threshold && !reduced) {
+    if (Math.abs(drag.dx) > threshold && !reducedMotion()) {
       const delta: 1 | -1 = drag.dx < 0 ? 1 : -1;
       const out = view.animate(
         [{ transform: `translateX(${drag.dx}px)` }, { transform: `translateX(${-delta * window.innerWidth}px)` }],
@@ -134,7 +141,7 @@ export function Sketchbook() {
   // each drawing rises into place as it scrolls into view; a newly chosen group reveals its drawings the same way
   useEffect(() => {
     const grid = gridRef.current;
-    if (!grid || reduced) return;
+    if (!grid || reducedMotion()) return;
     grid.classList.add('is-revealing');
     const observer = new IntersectionObserver(
       (entries) => {
@@ -231,6 +238,3 @@ export function Sketchbook() {
   );
 }
 
-const root = document.getElementById('root');
-if (!root) throw new Error('Missing the sketchbook root');
-createRoot(root).render(<Sketchbook />);

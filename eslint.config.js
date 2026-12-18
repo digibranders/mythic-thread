@@ -3,15 +3,15 @@ import tseslint from 'typescript-eslint';
 import globals from 'globals';
 
 export default tseslint.config(
-  { ignores: ['dist', 'node_modules'] },
+  { ignores: ['.next', 'dist', 'node_modules', 'next-env.d.ts'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
-    files: ['src/**/*.ts', 'src/**/*.tsx'],
+    files: ['src/**/*.ts', 'src/**/*.tsx', 'app/**/*.tsx'],
     languageOptions: { globals: globals.browser },
   },
   {
-    files: ['server/**/*.ts', 'api/**/*.ts', 'tests/**/*.ts'],
+    files: ['server/**/*.ts', 'app/api/**/*.ts', 'tests/**/*.ts', 'next.config.ts'],
     languageOptions: { globals: globals.node },
   },
 );

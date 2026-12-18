@@ -1,6 +1,6 @@
 /** What can be bought and what it costs. Used by the page and by the server, so both agree. */
-import { PICKER } from './art.js';
-import { COLOURS, PIECES, fitPrice, type Product } from './products.js';
+import { PICKER } from './art';
+import { COLOURS, PIECES, fitPrice, type Product } from './products';
 
 export type Currency = 'INR' | 'USD';
 

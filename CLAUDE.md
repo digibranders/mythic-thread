@@ -2,7 +2,7 @@
 
 Portfolio and shop site for Mythic Thread (artist Sanchita Bhattacharya). Tees and hoodies printed with her hand-ink sketches.
 
-Stack: Vite, TypeScript (strict), GSAP + ScrollTrigger, Lenis.
+Stack: Next.js (App Router), TypeScript (strict), GSAP + ScrollTrigger, Lenis. Pages in app/, API routes in app/api/, client code in src/.
 
 ## Working rules
 - Do not commit or push. Keep every change as a local edit and say what changed.
@@ -10,7 +10,7 @@ Stack: Vite, TypeScript (strict), GSAP + ScrollTrigger, Lenis.
 - No "AI slop" looks or effects: no gel or glossy glass, no heavy glows, no gratuitous gradients.
 - Mobile first. Breakpoints 700px and 1000px.
 - No placeholders. Premium, quiet, tactile.
-- Before finishing: `npx tsc --noEmit`, `npm run lint`, `npm run build`. The preview server serves `dist`, so rebuild before looking.
+- Before finishing: `npx tsc --noEmit`, `npm run lint`, `npm run build`. `npm run dev` serves the site on localhost with simulated payments (no keys needed).
 
 ## Design system
 - Palette, roughly 60/30/10: ivory #FAF8F5, ochre #D4A359, terracotta #C84B31. Text charcoal #222222.
@@ -34,13 +34,13 @@ Stack: Vite, TypeScript (strict), GSAP + ScrollTrigger, Lenis.
 
 ## Products (src/products.ts)
 - Prices (INR, USD), colours and size charts live here. Prices are not set, colours are to be confirmed. Charts (Regular, Oversized, Crop top, Kids, Hoodie) are copied from the maker's images.
-- The return, exchange and refund policy is its own page, returns.html (second Vite entry).
+- The return, exchange and refund policy is its own page at /returns.
 - Tote bags, blouses and jackets come later. Payments are not built.
 
 ## Cart and payments (Cashfree)
-- Cart icon top right replaced the lapwing in the nav. Client code: src/cart.ts, src/cart-ui.ts, order.html + src/order.ts.
+- Cart icon top right replaced the lapwing in the nav. Client code: src/cart.ts, src/cart-ui.ts, app/order (src/order-page.tsx + src/order.ts).
 - src/pricing.ts is shared with the server: amounts are always worked out server side. TEST_PRICES apply only in mock and sandbox modes.
-- server/checkout.ts holds the logic; api/*.ts are the Vercel functions; server/dev-api.ts serves the same routes on localhost (orders in .data/, git-ignored).
+- server/checkout.ts holds the logic; app/api/*/route.ts are the route handlers. On localhost (server/runtime.ts isLocalRequest) simulated payments are on and orders go to .data/orders.json (git-ignored); deployed, orders are only logged.
 - Keys go in .env.local (see env.example) or Vercel settings, never in code or chat. Without keys localhost simulates payment.
 - Live payment stays off until ORDERS_ENABLED=true, to be set only once paid orders are recorded or emailed somewhere.
 - Tests: `npm test`.

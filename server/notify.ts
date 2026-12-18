@@ -3,8 +3,8 @@
  * SMTP server. Without a mailbox configured, nothing is sent and the function says so.
  */
 import { createTransport } from 'nodemailer';
-import { formatMoney, type Currency } from '../src/pricing.js';
-import { WHATSAPP_NUMBER } from '../src/contact.js';
+import { formatMoney, type Currency } from '../src/pricing';
+import { WHATSAPP_NUMBER } from '../src/contact';
 
 export interface OwnerNotice {
   readonly orderId: string;

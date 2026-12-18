@@ -288,7 +288,7 @@ export function initCart(shop: Shop): CartUi {
         return;
       }
       if (data.mode === 'mock') {
-        window.location.assign(`/order.html?order_id=${encodeURIComponent(data.orderId)}`);
+        window.location.assign(`/order?order_id=${encodeURIComponent(data.orderId)}`);
         return;
       }
       if ((data.mode === 'sandbox' || data.mode === 'production') && data.paymentSessionId) {

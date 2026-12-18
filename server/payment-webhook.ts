@@ -2,9 +2,9 @@
  * Cashfree's "payment succeeded" message. The signature is checked first, so only genuine messages count.
  * Cashfree retries a message it did not get a 200 for, so every other outcome is answered with a 200.
  */
-import { verifyWebhook } from './checkout.js';
-import { notifyBuyer, notifyOwner, type Mailer, type OwnerNotice } from './notify.js';
-import { isCurrency } from '../src/pricing.js';
+import { verifyWebhook } from './checkout';
+import { notifyBuyer, notifyOwner, type Mailer, type OwnerNotice } from './notify';
+import { isCurrency } from '../src/pricing';
 
 export interface WebhookResult {
   readonly status: number;

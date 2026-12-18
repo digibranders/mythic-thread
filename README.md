@@ -2,11 +2,11 @@
 
 Portfolio and shop site for Mythic Thread (Sanchita Bhattacharya): hand-sketched tees and hoodies.
 
-Vite, TypeScript, three.js and GSAP.
+Next.js (App Router), TypeScript, GSAP, Lenis.
 
 ```bash
 npm install
-npm run dev      # local dev server
+npm run dev      # local dev server (Next.js)
 npm run lint     # eslint
 npm run build    # typecheck and production build
 ```

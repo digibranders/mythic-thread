@@ -1,5 +1,3 @@
-import { createRoot } from 'react-dom/client';
-import './style.css';
 import { whatsappUrl } from './contact';
 import { PolicyLayout } from './policy-layout';
 
@@ -123,6 +121,3 @@ export function Terms() {
   );
 }
 
-const root = document.getElementById('root');
-if (!root) throw new Error('Missing the terms root');
-createRoot(root).render(<Terms />);

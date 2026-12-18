@@ -3,10 +3,10 @@
  * call these. The secret key is only ever read here, on the server.
  */
 import { createHmac, timingSafeEqual } from 'node:crypto';
-import { MAX_LINES, cartTotal, currencyFor, describeLine, parseLine, type CartLine, type Currency } from '../src/pricing.js';
-import { parseCustomer, type Customer } from './customer.js';
+import { MAX_LINES, cartTotal, currencyFor, describeLine, parseLine, type CartLine, type Currency } from '../src/pricing';
+import { parseCustomer, type Customer } from './customer';
 
-export type { Customer } from './customer.js';
+export type { Customer } from './customer';
 
 export type Mode = 'mock' | 'sandbox' | 'production' | 'off';
 
@@ -124,7 +124,7 @@ export async function createOrder(input: unknown, env: Env, deps: Deps): Promise
         customer_email: customer.email,
         customer_phone: customer.phone,
       },
-      order_meta: { return_url: `${env.siteUrl}/order.html?order_id=${orderId}` },
+      order_meta: { return_url: `${env.siteUrl}/order?order_id=${orderId}` },
       order_note: record.summary.join('; ').slice(0, 200),
       // the delivery address travels with the payment, so the shop's payment notice can show where to send the order
       order_tags: { delivery_address: `${customer.address}, ${customer.city}, ${customer.state} ${customer.postcode}, ${customer.country}`.slice(0, 255) },

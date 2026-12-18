@@ -1,5 +1,4 @@
 /** Where shoppers land after paying. The status shown always comes from the server, never from the address. */
-import './style.css';
 import { writeCart } from './cart';
 import { commitPending } from './saved-details';
 import { whatsappUrl } from './contact';

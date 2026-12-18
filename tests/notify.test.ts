@@ -1,7 +1,7 @@
 import { createHmac } from 'node:crypto';
 import { describe, expect, it, vi } from 'vitest';
-import { handlePaymentWebhook } from '../server/payment-webhook.js';
-import { buyerMessage, notifyBuyer, notifyOwner, ownerMessage, type Mailer, type OwnerNotice } from '../server/notify.js';
+import { handlePaymentWebhook } from '../server/payment-webhook';
+import { buyerMessage, notifyBuyer, notifyOwner, ownerMessage, type Mailer, type OwnerNotice } from '../server/notify';
 
 const notice: OwnerNotice = {
   orderId: 'MT-abc123',

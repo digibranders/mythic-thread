@@ -1,5 +1,3 @@
-import { createRoot } from 'react-dom/client';
-import './style.css';
 import { whatsappUrl } from './contact';
 import { PolicyLayout } from './policy-layout';
 
@@ -134,6 +132,3 @@ export function Returns() {
   );
 }
 
-const root = document.getElementById('root');
-if (!root) throw new Error('Missing the returns root');
-createRoot(root).render(<Returns />);

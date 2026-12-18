@@ -1,7 +1,7 @@
 import { createHmac } from 'node:crypto';
 import { describe, expect, it, vi } from 'vitest';
-import { cartTotal, currencyFor, parseLine, unitPrice } from '../src/pricing.js';
-import { createOrder, getConfig, modeFor, orderStatus, verifyWebhook, type Deps, type Env, type OrderRecord } from '../server/checkout.js';
+import { cartTotal, currencyFor, parseLine, unitPrice } from '../src/pricing';
+import { createOrder, getConfig, modeFor, orderStatus, verifyWebhook, type Deps, type Env, type OrderRecord } from '../server/checkout';
 
 const line = { product: 'tee', fit: 'regular', size: 'M', colour: 'white', sketch: 'kitten', quantity: 2 };
 const customer = {
@@ -98,7 +98,7 @@ describe('creating an order', () => {
       order_amount: 5500,
       order_currency: 'INR',
       customer_details: { customer_id: 'cabc123', customer_phone: '9876543210' },
-      order_meta: { return_url: 'http://localhost:5176/order.html?order_id=MT-abc123' },
+      order_meta: { return_url: 'http://localhost:5176/order?order_id=MT-abc123' },
     });
   });
 

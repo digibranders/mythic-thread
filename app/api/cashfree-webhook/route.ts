@@ -1,5 +1,7 @@
-import { handlePaymentWebhook } from '../server/payment-webhook.js';
-import { zohoMailer } from '../server/notify.js';
+import { handlePaymentWebhook } from '@/server/payment-webhook';
+import { zohoMailer } from '@/server/notify';
+
+export const dynamic = 'force-dynamic';
 
 /**
  * Cashfree's payment messages. A payment that went through sends the shop an email; anything else is

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { currencyForVisitor } from '../src/region.js';
+import { currencyForVisitor } from '../src/region';
 
 describe('the currency a visitor sees', () => {
   it('shows rupees to a visitor whose browser says India', () => {
