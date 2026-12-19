@@ -172,35 +172,16 @@ describe('the Shiprocket client', () => {
   });
 });
 
-describe('fulfilling a paid order', () => {
-  it('leaves orders from outside India to be sent by hand, without calling Shiprocket', async () => {
-    const { fn, calls } = fakeFetch([]);
-    const client = createShiprocketClient(settings, fn, () => 0);
+describe('routing a paid order', () => {
+  it('leaves Indian orders to the shop and its owner email, without calling Shiprocket', async () => {
+    const result = await fulfilPaidOrder(paidOrder());
+    expect(result).toEqual({ status: 'skipped', reason: 'Indian orders are shipped by the shop; the owner is emailed.' });
+  });
+
+  it('flags an international order for a person until international shipping through Shiprocket is built', async () => {
     const order = paidOrder({ currency: 'USD', customer: { ...paidOrder().customer, country: 'US', postcode: '10001' } });
-    const result = await fulfilPaidOrder(order, client, true);
-    expect(result).toEqual({ status: 'skipped', reason: 'Shipments outside India are sent by hand.' });
-    expect(calls).toHaveLength(0);
-  });
-
-  it('does nothing when Shiprocket is not configured', async () => {
-    expect(await fulfilPaidOrder(paidOrder(), null, true)).toEqual({ status: 'off' });
-  });
-
-  it('flags an order with a bad address for attention rather than failing', async () => {
-    const { fn } = fakeFetch([]);
-    const client = createShiprocketClient(settings, fn, () => 0);
-    const order = paidOrder({ customer: { ...paidOrder().customer, postcode: 'abc' } });
-    const result = await fulfilPaidOrder(order, client, true);
+    const result = await fulfilPaidOrder(order);
     expect(result.status).toBe('needs-attention');
-  });
-
-  it('reports the Shiprocket order and shipment it created', async () => {
-    const { fn } = fakeFetch([
-      { status: 200, body: { token: 'tok' } },
-      { status: 200, body: { order_id: 812, shipment_id: 9001 } },
-    ]);
-    const client = createShiprocketClient(settings, fn, () => 0);
-    expect(await fulfilPaidOrder(paidOrder(), client, true)).toEqual({ status: 'created', orderId: 812, shipmentId: 9001 });
   });
 });
 

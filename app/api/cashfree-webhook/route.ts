@@ -1,35 +1,29 @@
-import { modeFor } from '@/server/checkout';
 import { zohoMailer } from '@/server/notify';
 import { handlePaymentWebhook } from '@/server/payment-webhook';
-import { runtimeDeps, runtimeEnv } from '@/server/runtime';
-import { createShiprocketClient, fulfilPaidOrder, settingsFrom } from '@/server/shiprocket';
+import { runtimeDeps } from '@/server/runtime';
+import { fulfilPaidOrder } from '@/server/shiprocket';
 
 export const dynamic = 'force-dynamic';
 
-const shiprocketSettings = settingsFrom(process.env);
-const shiprocket = shiprocketSettings ? createShiprocketClient(shiprocketSettings) : null;
-
 /**
- * Cashfree's payment messages. A payment that went through sends the shop an email, and the order goes to
- * Shiprocket when it is set up; anything else is acknowledged and ignored. If the email cannot be sent, the
- * error is returned so Cashfree sends the message again.
+ * Cashfree's payment messages. A payment that went through emails the shop owner, who ships Indian orders by hand;
+ * international orders are flagged for a person until Shiprocket shipping is built. Anything else is acknowledged
+ * and ignored. If the owner email cannot be sent, the error is returned so Cashfree sends the message again.
  */
 export async function POST(request: Request): Promise<Response> {
   const raw = await request.text();
   const user = process.env['ZOHO_SMTP_USER'];
   const password = process.env['ZOHO_SMTP_PASSWORD'];
-  const env = runtimeEnv(request);
   const { store } = runtimeDeps(request);
-  // the order record is the source for the shipment; without one (no order store yet) nothing is sent
+  // the order record says where the order is going; without one (no order store yet) there is nothing to route
   const fulfil = async (orderId: string): Promise<void> => {
     const record = await store.get(orderId);
     if (!record) {
-      console.warn(`No order record for ${orderId}, so no shipment was created`);
+      console.warn(`No order record for ${orderId}, so it was not routed for shipping`);
       return;
     }
-    const result = await fulfilPaidOrder(record, shiprocket, modeFor(env) !== 'production');
+    const result = await fulfilPaidOrder(record);
     if (result.status === 'needs-attention') console.error(`Order ${orderId} needs a person to ship it: ${result.reason}`);
-    if (result.status === 'created') console.log(`Order ${orderId} sent to Shiprocket as shipment ${result.shipmentId}`);
   };
   const result = await handlePaymentWebhook(
     raw,

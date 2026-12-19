@@ -218,19 +218,11 @@ export function createShiprocketClient(
 }
 
 /**
- * Sends a paid order to Shiprocket if it is an Indian order and Shiprocket is set up. Never throws for an order
- * that cannot be sent automatically: it says why, so the shop can send it by hand.
+ * Decides what happens to a paid order after the owner has been emailed. Indian orders are shipped by the shop,
+ * which acts on the owner email, so they do not go to Shiprocket. International orders are meant to go through
+ * Shiprocket, but that flow is not built yet, so they are flagged for a person.
  */
-export async function fulfilPaidOrder(order: OrderRecord, client: ShiprocketClient | null, testPrices: boolean): Promise<FulfilResult> {
-  if (order.customer.country !== 'IN') return { status: 'skipped', reason: 'Shipments outside India are sent by hand.' };
-  if (client === null) return { status: 'off' };
-  let adhoc: AdhocOrder;
-  try {
-    adhoc = adhocOrderFor(order, client.pickupLocation, testPrices);
-  } catch (err) {
-    if (err instanceof ShippingDetailsError) return { status: 'needs-attention', reason: err.message };
-    throw err;
-  }
-  const shipment = await client.createOrder(adhoc);
-  return { status: 'created', ...shipment };
+export async function fulfilPaidOrder(order: OrderRecord): Promise<FulfilResult> {
+  if (order.customer.country === 'IN') return { status: 'skipped', reason: 'Indian orders are shipped by the shop; the owner is emailed.' };
+  return { status: 'needs-attention', reason: 'International shipping through Shiprocket is not built yet, so this order needs a person to ship it.' };
 }
