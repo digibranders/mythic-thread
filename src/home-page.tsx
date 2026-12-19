@@ -538,7 +538,7 @@ export function HomePage() {
               <dl className="cart__sums">
                 <div>
                   <dt>Shipping</dt>
-                  <dd>Confirmed before dispatch</dd>
+                  <dd id="cartShipping">Free</dd>
                 </div>
                 <div className="cart__subtotal">
                   <dt>Subtotal</dt>

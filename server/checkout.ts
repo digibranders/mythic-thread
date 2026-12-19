@@ -3,7 +3,7 @@
  * call these. The secret key is only ever read here, on the server.
  */
 import { createHmac, timingSafeEqual } from 'node:crypto';
-import { MAX_LINES, cartTotal, currencyFor, describeLine, parseLine, type CartLine, type Currency } from '../src/pricing';
+import { MAX_LINES, cartTotal, currencyFor, describeLine, formatMoney, parseLine, shippingFor, type CartLine, type Currency } from '../src/pricing';
 import { parseCustomer, type Customer } from './customer';
 
 export type { Customer } from './customer';
@@ -90,8 +90,11 @@ export async function createOrder(input: unknown, env: Env, deps: Deps): Promise
   if (typeof customer === 'string') return fail(400, customer);
 
   const currency = currencyFor(customer.country);
-  const amount = cartTotal(lines, currency, usesTestPrices(mode));
-  if (amount === null) return fail(503, 'Prices are not announced yet.');
+  const items = cartTotal(lines, currency, usesTestPrices(mode));
+  if (items === null) return fail(503, 'Prices are not announced yet.');
+  const shipping = shippingFor(customer.country, usesTestPrices(mode));
+  if (shipping === null) return fail(503, 'Shipping to that country is not announced yet.');
+  const amount = items + shipping;
 
   const id = deps.newId();
   const orderId = `MT-${id}`;
@@ -102,7 +105,7 @@ export async function createOrder(input: unknown, env: Env, deps: Deps): Promise
     currency,
     customer,
     lines,
-    summary: lines.map((line) => `${line.quantity} x ${describeLine(line)}`),
+    summary: [...lines.map((line) => `${line.quantity} x ${describeLine(line)}`), ...(shipping > 0 ? [`Shipping: ${formatMoney(shipping, currency)}`] : [])],
     status: 'ACTIVE',
   };
 

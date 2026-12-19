@@ -5,7 +5,7 @@ import { drawMockup } from './mockup';
 import { enhanceSelect } from './dropdown';
 import { DETAIL_FIELDS, blankDetails, clearPending, clearSaved, detailsFrom, readSaved, stagePending, type Details } from './saved-details';
 import { visitorCurrency } from './region';
-import { cartTotal, currencyFor, formatMoney, unitPrice, type CartLine, type Currency } from './pricing';
+import { cartTotal, currencyFor, formatMoney, shippingFor, unitPrice, type CartLine, type Currency } from './pricing';
 import { COLOURS, PIECES } from './products';
 import { lockPageScroll } from './scroll-lock';
 
@@ -75,6 +75,7 @@ export function initCart(shop: Shop): CartUi {
   const empty = must<HTMLElement>('#cartEmpty');
   const summary = must<HTMLElement>('#cartSummary');
   const total = must<HTMLElement>('#cartTotal');
+  const shippingCell = must<HTMLElement>('#cartShipping');
   const note = must<HTMLElement>('#cartNote');
   const toCheckout = must<HTMLButtonElement>('#toCheckout');
   const items = must<HTMLElement>('#cartItems');
@@ -176,12 +177,17 @@ export function initCart(shop: Shop): CartUi {
     list.replaceChildren(...lines.map(lineItem));
 
     const sum = cartTotal(lines, currency(), shop.testPrices);
-    const sumText = sum === null ? '' : formatMoney(sum, currency());
+    // delivery in India is free; abroad the fee is added to what is paid
+    const shipping = shippingFor(country.value, shop.testPrices);
+    shippingCell.textContent = shipping === null ? 'To be announced' : shipping === 0 ? 'Free' : formatMoney(shipping, currency());
+    const payable = sum === null || shipping === null ? null : sum + shipping;
+    const payableText = payable === null ? '' : formatMoney(payable, currency());
     total.textContent = money(sum);
-    checkoutTotal.textContent = payTotal.textContent = sumText;
-    orderSummary.textContent = `${quantity} ${quantity === 1 ? 'item' : 'items'}${sumText ? ` · ${sumText}` : ''}`;
+    checkoutTotal.textContent = payTotal.textContent = payableText;
+    const withShipping = shipping !== null && shipping > 0 ? ` including ${formatMoney(shipping, currency())} shipping` : '';
+    orderSummary.textContent = `${quantity} ${quantity === 1 ? 'item' : 'items'}${payableText ? ` · ${payableText}${withShipping}` : ''}`;
     heading.textContent = title(form.hidden ? 'items' : 'checkout');
-    toCheckout.disabled = !(shop.mode !== 'off' && sum !== null && lines.length > 0);
+    toCheckout.disabled = !(shop.mode !== 'off' && payable !== null && lines.length > 0);
     note.textContent = shop.testPrices
       ? 'Test mode: stand-in prices, no real money is taken.'
       : shop.mode === 'off'

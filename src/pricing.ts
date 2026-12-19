@@ -22,6 +22,18 @@ export const TEST_PRICES: Readonly<Record<Product, { readonly inr: number; reado
   hoodie: { inr: 1999, usd: 35 },
 };
 
+/** Stand-in international shipping fee, in dollars, for local and sandbox testing only. It is never used for real payments. */
+export const TEST_SHIPPING_USD = 25;
+
+/** The real international shipping fee in dollars, by country code. Empty until the shop sets its fees, so no international order can be taken for real yet. */
+const SHIPPING_USD: Readonly<Record<string, number>> = {};
+
+/** Delivery in India is free. Elsewhere the fee is set per country, with the stand-in fee only in test modes; null means there is no fee yet. */
+export function shippingFor(country: string, testPrices: boolean): number | null {
+  if (country === "IN") return 0;
+  return SHIPPING_USD[country] ?? (testPrices ? TEST_SHIPPING_USD : null);
+}
+
 export function currencyFor(country: string): Currency {
   return country === 'IN' ? 'INR' : 'USD';
 }
