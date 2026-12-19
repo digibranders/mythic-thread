@@ -1,4 +1,4 @@
-import { zohoMailer } from '@/server/notify';
+import { mailerFrom } from '@/server/notify';
 import { handlePaymentWebhook } from '@/server/payment-webhook';
 import { runtimeDeps } from '@/server/runtime';
 import { fulfilPaidOrder } from '@/server/shiprocket';
@@ -12,8 +12,6 @@ export const dynamic = 'force-dynamic';
  */
 export async function POST(request: Request): Promise<Response> {
   const raw = await request.text();
-  const user = process.env['ZOHO_SMTP_USER'];
-  const password = process.env['ZOHO_SMTP_PASSWORD'];
   const { store } = runtimeDeps(request);
   // the order record says where the order is going; without one (no order store yet) there is nothing to route
   const fulfil = async (orderId: string): Promise<void> => {
@@ -31,7 +29,7 @@ export async function POST(request: Request): Promise<Response> {
     request.headers.get('x-webhook-signature') ?? '',
     process.env['CASHFREE_SECRET_KEY'] ?? '',
     process.env['OWNER_EMAIL'],
-    user && password ? zohoMailer(user, password) : undefined,
+    mailerFrom(process.env),
     fulfil,
   );
   return new Response(result.body, { status: result.status });

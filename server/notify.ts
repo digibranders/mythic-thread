@@ -92,3 +92,29 @@ export function zohoMailer(user: string, password: string): Mailer {
     },
   };
 }
+
+/** Sends through Resend's API. The sender must be an address on a domain verified in Resend (its test address works for testing). */
+export function resendMailer(apiKey: string, from: string, fetchFn: typeof fetch = (input, init) => fetch(input, init)): Mailer {
+  return {
+    send: async (message) => {
+      const response = await fetchFn('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', authorization: `Bearer ${apiKey}` },
+        body: JSON.stringify({ from, to: message.to, subject: message.subject, text: message.text }),
+      });
+      if (!response.ok) {
+        const data = (await response.json().catch(() => ({}))) as { message?: unknown };
+        throw new Error(typeof data.message === 'string' ? data.message : `Resend refused the email (HTTP ${response.status}).`);
+      }
+    },
+  };
+}
+
+/** The mailbox to use: Resend when its key is set, else Zoho when its login is set, else none. */
+export function mailerFrom(env: Readonly<Record<string, string | undefined>>): Mailer | undefined {
+  const resendKey = env['RESEND_API_KEY'];
+  if (resendKey) return resendMailer(resendKey, env['RESEND_FROM'] || 'Mythic Thread <onboarding@resend.dev>');
+  const user = env['ZOHO_SMTP_USER'];
+  const password = env['ZOHO_SMTP_PASSWORD'];
+  return user && password ? zohoMailer(user, password) : undefined;
+}

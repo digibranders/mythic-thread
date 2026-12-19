@@ -1,7 +1,7 @@
 import { createHmac } from 'node:crypto';
 import { describe, expect, it, vi } from 'vitest';
 import { handlePaymentWebhook } from '../server/payment-webhook';
-import { buyerMessage, notifyBuyer, notifyOwner, ownerMessage, type Mailer, type OwnerNotice } from '../server/notify';
+import { buyerMessage, notifyBuyer, notifyOwner, ownerMessage, resendMailer, type Mailer, type OwnerNotice } from '../server/notify';
 
 const notice: OwnerNotice = {
   orderId: 'MT-abc123',
@@ -101,5 +101,24 @@ describe('owner notification', () => {
     expect(await notifyBuyer({ ...notice, customerEmail: '' }, { send })).toBe('off');
     expect(await notifyBuyer(notice, undefined)).toBe('off');
     expect(send).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('the Resend mailer', () => {
+  it('posts the message to Resend with the key as a bearer token and the configured sender', async () => {
+    const fetchFn = vi.fn(async () => new Response(JSON.stringify({ id: 'abc' }), { status: 200 }));
+    const mailer = resendMailer('re_test_key', 'Mythic Thread <orders@example.com>', fetchFn as unknown as typeof fetch);
+    await mailer.send({ to: 'asha@example.com', subject: 'Hello', text: 'Body' });
+    expect(fetchFn).toHaveBeenCalledTimes(1);
+    const [url, init] = fetchFn.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe('https://api.resend.com/emails');
+    expect((init.headers as Record<string, string>)['authorization']).toBe('Bearer re_test_key');
+    expect(JSON.parse(String(init.body))).toEqual({ from: 'Mythic Thread <orders@example.com>', to: 'asha@example.com', subject: 'Hello', text: 'Body' });
+  });
+
+  it('throws with Resend\'s reason when it refuses, so the payment message is retried', async () => {
+    const fetchFn = vi.fn(async () => new Response(JSON.stringify({ message: 'The domain is not verified.' }), { status: 403 }));
+    const mailer = resendMailer('re_test_key', 'orders@example.com', fetchFn as unknown as typeof fetch);
+    await expect(mailer.send({ to: 'a@b.co', subject: 's', text: 't' })).rejects.toThrow('The domain is not verified.');
   });
 });
