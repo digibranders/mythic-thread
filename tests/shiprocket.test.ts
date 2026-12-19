@@ -13,7 +13,7 @@ import {
   type ShiprocketSettings,
 } from '../server/shiprocket';
 
-const settings: ShiprocketSettings = { email: 'shop@example.com', password: 'api-password', pickupLocation: 'Home' };
+const settings: ShiprocketSettings = { email: 'shop@example.com', password: 'api-password', pickupLocation: 'Home', apiUrl: 'https://apiv2.shiprocket.in/v1/external' };
 
 function paidOrder(overrides: Partial<OrderRecord> = {}): OrderRecord {
   return {
@@ -112,6 +112,7 @@ describe('building a Shiprocket order', () => {
       email: 'a@b.co',
       password: 'p',
       pickupLocation: 'Home',
+      apiUrl: 'https://apiv2.shiprocket.in/v1/external',
     });
     expect(settingsFrom({ SHIPROCKET_EMAIL: 'a@b.co', SHIPROCKET_PASSWORD: 'p' })).toBeNull();
     expect(settingsFrom({})).toBeNull();
@@ -239,5 +240,19 @@ describe('the payment message', () => {
     const result = await handlePaymentWebhook(body, '1', signed(body, '1'), secret, undefined, undefined, fulfil);
     expect(result.status).toBe(200);
     expect(fulfil).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('the Shiprocket address', () => {
+  it('uses the sandbox address when SHIPROCKET_API_URL is set', () => {
+    const sandbox = 'https://api-sandbox.shiprocket.in/v1/external';
+    expect(settingsFrom({ SHIPROCKET_EMAIL: 'a@b.co', SHIPROCKET_PASSWORD: 'p', SHIPROCKET_PICKUP_LOCATION: 'Home', SHIPROCKET_API_URL: sandbox })?.apiUrl).toBe(sandbox);
+  });
+
+  it('sends the login to whichever address the settings give', async () => {
+    const sandbox = 'https://api-sandbox.shiprocket.in/v1/external';
+    const { fn, calls } = fakeFetch([{ status: 200, body: { token: 'tok' } }]);
+    await createShiprocketClient({ ...settings, apiUrl: sandbox }, fn, () => 0).createOrder(adhocOrderFor(paidOrder(), 'Home', true)).catch(() => undefined);
+    expect(calls[0]?.url).toBe(`${sandbox}/auth/login`);
   });
 });

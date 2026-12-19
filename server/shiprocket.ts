@@ -6,7 +6,8 @@
 import { unitPrice, type CartLine } from '../src/pricing';
 import type { OrderRecord } from './checkout';
 
-const BASE_URL = 'https://apiv2.shiprocket.in/v1/external';
+/** Shiprocket's live API. SHIPROCKET_API_URL points the code at the sandbox instead. */
+const LIVE_API_URL = 'https://apiv2.shiprocket.in/v1/external';
 
 /** Shiprocket's documented token lifetime has been stated two ways, so the token is kept for the shorter one. */
 const TOKEN_LIFETIME_MS = 12 * 60 * 60 * 1000;
@@ -24,6 +25,8 @@ export interface ShiprocketSettings {
   readonly password: string;
   /** The name of the pickup address set up in the Shiprocket panel. */
   readonly pickupLocation: string;
+  /** The API address, ending in /v1/external. */
+  readonly apiUrl: string;
 }
 
 /** The order as Shiprocket's adhoc order endpoint takes it. */
@@ -95,8 +98,9 @@ export function settingsFrom(env: Readonly<Record<string, string | undefined>>):
   const email = env['SHIPROCKET_EMAIL'];
   const password = env['SHIPROCKET_PASSWORD'];
   const pickupLocation = env['SHIPROCKET_PICKUP_LOCATION'];
+  const apiUrl = env['SHIPROCKET_API_URL'] || LIVE_API_URL;
   if (!email || !password || !pickupLocation) return null;
-  return { email, password, pickupLocation };
+  return { email, password, pickupLocation, apiUrl };
 }
 
 /** The indian date and time, as Shiprocket writes it: "2026-12-19 02:00". */
@@ -174,7 +178,7 @@ export function createShiprocketClient(
   let token: { readonly value: string; readonly expiresAt: number } | null = null;
 
   const login = async (): Promise<string> => {
-    const response = await fetchFn(`${BASE_URL}/auth/login`, {
+    const response = await fetchFn(`${settings.apiUrl}/auth/login`, {
       method: 'POST',
       headers: { 'content-type': 'application/json', accept: 'application/json' },
       body: JSON.stringify({ email: settings.email, password: settings.password }),
@@ -190,7 +194,7 @@ export function createShiprocketClient(
   const currentToken = async (): Promise<string> => (token && token.expiresAt > now() ? token.value : login());
 
   const send = (path: string, body: AdhocOrder, bearer: string): Promise<Response> =>
-    fetchFn(`${BASE_URL}${path}`, {
+    fetchFn(`${settings.apiUrl}${path}`, {
       method: 'POST',
       headers: { 'content-type': 'application/json', accept: 'application/json', authorization: `Bearer ${bearer}` },
       body: JSON.stringify(body),
