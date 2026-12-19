@@ -21,6 +21,8 @@ export async function handlePaymentWebhook(
   owner: string | undefined,
   mailer: Mailer | undefined,
   fulfil?: (orderId: string) => Promise<void>,
+  /** True the first time an order's payment message is seen. A repeat (Cashfree resends until it gets a 200) is acknowledged and not acted on. */
+  claim?: (orderId: string) => Promise<boolean>,
 ): Promise<WebhookResult> {
   if (!secret || !verifyWebhook(raw, timestamp, signature, secret)) return { status: 401, body: 'Bad signature' };
   let event: Record<string, unknown>;
@@ -38,6 +40,8 @@ export async function handlePaymentWebhook(
   const currency = order['order_currency'];
   const amount = Number(order['order_amount']);
   if (!text(order['order_id']) || !Number.isFinite(amount) || !isCurrency(currency)) return { status: 200, body: 'ignored' };
+
+  if (claim && !(await claim(text(order['order_id'])))) return { status: 200, body: 'duplicate' };
 
   const notice: OwnerNotice = {
     orderId: text(order['order_id']),

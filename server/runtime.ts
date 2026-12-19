@@ -5,6 +5,7 @@
 import { randomBytes } from 'node:crypto';
 import type { ApiResult, Deps, Env } from './checkout';
 import { localStore } from './local-store';
+import { sharedOrderStore, type OrderStore } from './order-store';
 
 const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
 
@@ -26,18 +27,23 @@ export function runtimeEnv(request: Request): Env {
   };
 }
 
-/** Local requests keep orders in the git-ignored file; deployed requests only log them (there is no order database yet). */
+/** The order store for this request: local requests use the git-ignored file, deployed ones use the database when one is connected. */
+export function orderStoreFor(request: Request): Deps['store'] & Partial<Pick<OrderStore, 'markPaid'>> {
+  if (isLocalRequest(request)) return localStore;
+  return (
+    sharedOrderStore(process.env) ?? {
+      // No database connected: orders are only logged. Personal details stay out of the logs.
+      save: async (record) => console.log(`Order ${record.orderId} created: ${record.amount} ${record.currency}`),
+      get: async () => null,
+    }
+  );
+}
+
 export function runtimeDeps(request: Request): Deps {
   return {
     fetch: (input, init) => fetch(input, init),
     newId: () => randomBytes(8).toString('hex'),
-    store: isLocalRequest(request)
-      ? localStore
-      : {
-          // Personal details stay out of the logs.
-          save: async (record) => console.log(`Order ${record.orderId} created: ${record.amount} ${record.currency}`),
-          get: async () => null,
-        },
+    store: orderStoreFor(request),
   };
 }
 

@@ -222,6 +222,27 @@ describe('the payment message', () => {
     expect(result.status).toBe(200);
     expect(fulfil).toHaveBeenCalledTimes(1);
   });
+
+  it('acts on a payment message only the first time, so a repeat from Cashfree sends no second email', async () => {
+    const fulfil = vi.fn(async () => undefined);
+    const send = vi.fn(async () => undefined);
+    const claim = vi.fn(async () => false);
+    const body = message('PAYMENT_SUCCESS_WEBHOOK');
+    const result = await handlePaymentWebhook(body, '1', signed(body, '1'), secret, 'shop@example.com', { send }, fulfil, claim);
+    expect(result).toEqual({ status: 200, body: 'duplicate' });
+    expect(claim).toHaveBeenCalledWith('MT-abc123');
+    expect(send).not.toHaveBeenCalled();
+    expect(fulfil).not.toHaveBeenCalled();
+  });
+
+  it('goes ahead when this is the first message for the order', async () => {
+    const send = vi.fn(async () => undefined);
+    const claim = vi.fn(async () => true);
+    const body = message('PAYMENT_SUCCESS_WEBHOOK');
+    const result = await handlePaymentWebhook(body, '1', signed(body, '1'), secret, 'shop@example.com', { send }, undefined, claim);
+    expect(result.status).toBe(200);
+    expect(send).toHaveBeenCalled();
+  });
 });
 
 describe('the Shiprocket address', () => {
