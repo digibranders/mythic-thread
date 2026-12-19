@@ -20,6 +20,7 @@ export async function handlePaymentWebhook(
   secret: string,
   owner: string | undefined,
   mailer: Mailer | undefined,
+  fulfil?: (orderId: string) => Promise<void>,
 ): Promise<WebhookResult> {
   if (!secret || !verifyWebhook(raw, timestamp, signature, secret)) return { status: 401, body: 'Bad signature' };
   let event: Record<string, unknown>;
@@ -54,6 +55,12 @@ export async function handlePaymentWebhook(
     await notifyBuyer(notice, mailer);
   } catch (err) {
     console.error(`Receipt not sent for order ${notice.orderId}`, err);
+  }
+  // the shipment is also a separate step: a failure is logged for the shop to send by hand, and the payment is still answered with a 200
+  try {
+    await fulfil?.(notice.orderId);
+  } catch (err) {
+    console.error(`Shipment not created for order ${notice.orderId}`, err);
   }
   return { status: 200, body: 'ok' };
 }

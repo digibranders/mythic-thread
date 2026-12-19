@@ -42,5 +42,6 @@ Stack: Next.js (App Router), TypeScript (strict), GSAP + ScrollTrigger, Lenis. P
 - src/pricing.ts is shared with the server: amounts are always worked out server side. TEST_PRICES apply only in mock and sandbox modes.
 - server/checkout.ts holds the logic; app/api/*/route.ts are the route handlers. On localhost (server/runtime.ts isLocalRequest) simulated payments are on and orders go to .data/orders.json (git-ignored); deployed, orders are only logged.
 - Keys go in .env.local (see env.example) or Vercel settings, never in code or chat. Without keys localhost simulates payment.
+- Shipping: server/shiprocket.ts sends paid Indian orders to Shiprocket (adhoc order) after the payment message. Off until SHIPROCKET_EMAIL, SHIPROCKET_PASSWORD and SHIPROCKET_PICKUP_LOCATION are set. It needs the stored order record, so it does nothing until an order database exists.
 - Live payment stays off until ORDERS_ENABLED=true, to be set only once paid orders are recorded or emailed somewhere.
 - Tests: `npm test`.
