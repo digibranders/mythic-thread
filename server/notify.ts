@@ -6,9 +6,6 @@ import { createTransport } from 'nodemailer';
 import { formatMoney, type Currency } from '../src/pricing';
 import { WHATSAPP_NUMBER } from '../src/contact';
 
-/** Shiprocket's public tracking page. A buyer enters their order number there to see the parcel's progress. */
-export const SHIPMENT_TRACKING_URL = 'https://shiprocket.in/shipment-tracking';
-
 export interface OwnerNotice {
   readonly orderId: string;
   readonly amount: number;
@@ -58,9 +55,6 @@ export function buyerMessage(notice: OwnerNotice, to: string): { to: string; sub
     '',
     'Delivering to:',
     notice.deliveryAddress || 'The address was not included. Reply to this email and we will confirm it.',
-    '',
-    `Track your order: ${SHIPMENT_TRACKING_URL}`,
-    `Enter ${notice.orderId} on that page. Tracking appears once your parcel is booked.`,
     '',
     `Questions about this order? Reply to this email, or message us on WhatsApp at +${WHATSAPP_NUMBER}.`,
     '',

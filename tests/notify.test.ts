@@ -90,8 +90,8 @@ describe('owner notification', () => {
     expect(message.text).toContain('Amount paid: ₹1,798');
     expect(message.text).toContain(notice.deliveryAddress);
     expect(message.text).toContain('+918478000180');
-    expect(message.text).toContain('Track your order: https://shiprocket.in/shipment-tracking');
-    expect(message.text).toContain('Enter MT-abc123 on that page. Tracking appears once your parcel is booked.');
+    expect(message.text).not.toContain('Track your order');
+    expect(message.text).not.toContain('shiprocket');
   });
 
   it('sends the receipt to the buyer, and skips it when the email is missing or no mailbox is set up', async () => {
