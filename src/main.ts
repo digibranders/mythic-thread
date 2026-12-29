@@ -9,6 +9,7 @@ import { visitorCurrency } from './region';
 import { initCtaHover } from './cta';
 import { whatsappUrl } from './contact';
 import { initCart, loadShop, type CartUi, type Shop } from './cart-ui';
+import { initWelcome } from './welcome';
 import { MAX_QUANTITY, formatMoney, unitPrice } from './pricing';
 import { initSizeGuide } from './size-guide';
 import { useSmoothScroller } from './scroll-lock';
@@ -129,10 +130,10 @@ function initConfigurator(stage: WearStage, plates: readonly HTMLCanvasElement[]
   /** The bar shows the piece as it is being chosen, so its thumbnail follows the product, sketch and colour. */
   const drawBuyBarThumb = (): void => {
     const motif = motifNow();
-    const key = `${product}|${colour.id}|${motif.id}`;
+    const key = `${product}|${fit.id}|${colour.id}|${motif.id}`;
     if (key === buyBarThumbKey) return;
     buyBarThumbKey = key;
-    drawMockup(buyBarThumb, product, motif, buyBarThumb.width, colour).catch((err: unknown) =>
+    drawMockup(buyBarThumb, product, motif, buyBarThumb.width, colour, fit.id).catch((err: unknown) =>
       console.error('Could not draw the buy bar preview', err),
     );
   };
@@ -165,7 +166,7 @@ function initConfigurator(stage: WearStage, plates: readonly HTMLCanvasElement[]
     fit = nextFit;
     size = nextSize;
     markChosen();
-    describe();
+    apply();
   });
   must<HTMLButtonElement>('#sizeGuideOpen').addEventListener('click', () => guide.open(product, fit, size));
 
@@ -220,7 +221,7 @@ function initConfigurator(stage: WearStage, plates: readonly HTMLCanvasElement[]
   const apply = (animate = true): void => {
     describe();
     const motif = motifNow();
-    void stage.setState(product, motif, colour, animate).then(() => drawPieceThumbs(motif, colour));
+    void stage.setState(product, motif, colour, animate, fit.id).then(() => drawPieceThumbs(motif, colour));
   };
 
   const pickProduct = (next: Product): void => {
@@ -288,7 +289,7 @@ function initConfigurator(stage: WearStage, plates: readonly HTMLCanvasElement[]
         fit = option;
         size = option.usual;
         showSizes();
-        describe();
+        apply();
       });
       b.textContent = option.name;
     });
@@ -355,6 +356,10 @@ function initConfigurator(stage: WearStage, plates: readonly HTMLCanvasElement[]
   expandBtn.addEventListener('click', () => {
     expanded = !expanded;
     syncExpander(shownCount);
+    // closing from far down the list would leave the shopper past the picker, so bring it back into view
+    if (!expanded && thumbBox.getBoundingClientRect().top < 0) {
+      thumbBox.scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' });
+    }
   });
   const updateMoreTab = (count: number): void => {
     shownCount = count;
@@ -674,6 +679,7 @@ async function boot(): Promise<void> {
   const initPicker = (plates: readonly HTMLCanvasElement[]): void => {
     void shopReady.then((shop) => {
       const cart = initCart(shop);
+      if (shop.mode !== 'off') initWelcome();
       initConfigurator(new WearStage(must<HTMLCanvasElement>('#shirtCanvas')), plates, shop, cart);
     });
     // lift the ink from every sketch while the browser is idle, so the first click on each one is quick

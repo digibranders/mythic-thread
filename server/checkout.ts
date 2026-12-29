@@ -3,8 +3,9 @@
  * call these. The secret key is only ever read here, on the server.
  */
 import { createHmac, timingSafeEqual } from 'node:crypto';
-import { MAX_LINES, cartTotal, currencyFor, describeLine, formatMoney, parseLine, shippingFor, type CartLine, type Currency } from '../src/pricing';
+import { MAX_LINES, cartTotal, currencyFor, describeLine, formatMoney, parseLine, shippingFor, toCents, welcomeDiscount, WELCOME_DISCOUNT_PERCENT, type CartLine, type Currency } from '../src/pricing';
 import { parseCustomer, type Customer } from './customer';
+import { isWelcomeEligible, type Subscribe, type WelcomeEligible } from './subscribers';
 
 export type { Customer } from './customer';
 
@@ -30,6 +31,8 @@ export interface OrderRecord {
   readonly customer: Customer;
   readonly lines: readonly CartLine[];
   readonly summary: readonly string[];
+  /** Taken off the pieces, when the welcome discount was given. */
+  readonly discount?: number;
   status: string;
 }
 
@@ -39,6 +42,9 @@ export interface Deps {
   readonly store: {
     readonly save: (record: OrderRecord) => Promise<void>;
     readonly get: (orderId: string) => Promise<OrderRecord | null>;
+    /** Absent where no subscriber list can be kept, and then nobody gets the discount. */
+    readonly subscribe?: Subscribe;
+    readonly welcomeEligible?: WelcomeEligible;
   };
 }
 
@@ -94,7 +100,8 @@ export async function createOrder(input: unknown, env: Env, deps: Deps): Promise
   if (items === null) return fail(503, 'Prices are not announced yet.');
   const shipping = shippingFor(customer.country, usesTestPrices(mode));
   if (shipping === null) return fail(503, 'Shipping to that country is not announced yet.');
-  const amount = items + shipping;
+  const discount = (await isWelcomeEligible(customer.email.toLowerCase(), deps.store.welcomeEligible)) ? welcomeDiscount(items) : 0;
+  const amount = toCents(items - discount + shipping);
 
   const id = deps.newId();
   const orderId = `MT-${id}`;
@@ -105,7 +112,12 @@ export async function createOrder(input: unknown, env: Env, deps: Deps): Promise
     currency,
     customer,
     lines,
-    summary: [...lines.map((line) => `${line.quantity} x ${describeLine(line)}`), ...(shipping > 0 ? [`Shipping: ${formatMoney(shipping, currency)}`] : [])],
+    summary: [
+      ...lines.map((line) => `${line.quantity} x ${describeLine(line)}`),
+      ...(discount > 0 ? [`Welcome discount (${WELCOME_DISCOUNT_PERCENT}%): -${formatMoney(discount, currency)}`] : []),
+      ...(shipping > 0 ? [`Shipping: ${formatMoney(shipping, currency)}`] : []),
+    ],
+    ...(discount > 0 ? { discount } : {}),
     status: 'ACTIVE',
   };
 

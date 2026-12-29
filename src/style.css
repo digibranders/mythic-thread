@@ -3069,16 +3069,27 @@ html, body, .wear, .shop, .manifesto, .maker {
 /* on desktop the sketches wrap into rows: the first three show, and a chevron opens or closes the rest */
 @media (min-width: 700px) {
   .thumbs__expand:not([hidden]) {
-    display: inline-flex;
+    display: flex;
     align-items: center;
     gap: 8px;
-    margin-top: 12px;
-    padding: 0;
-    border: 0;
-    background: none;
+    width: max-content;
+    min-height: 40px;
+    margin: 12px auto 0;
+    padding: 0 18px;
+    border: 1px solid rgba(34, 34, 34, 0.14);
+    border-radius: 999px;
+    background: var(--ivory);
     color: var(--ink);
     font: 500 13px/1.2 var(--sans);
+    text-decoration: none;
     cursor: pointer;
+  }
+  /* open, the list is long: the button stays at the foot of the screen so it can be closed from anywhere in it */
+  .thumbs__expand[aria-expanded="true"]:not([hidden]) {
+    position: sticky;
+    bottom: 20px;
+    z-index: 2;
+    box-shadow: 0 6px 18px -10px rgba(34, 34, 34, 0.35);
   }
   .thumbs.thumbs--collapsed {
     max-height: 232px;
@@ -3283,4 +3294,152 @@ html, body, .wear, .shop, .manifesto, .maker {
 }
 .music-toggle__icon[hidden] {
   display: none;
+}
+
+/* ───────── welcome offer ───────── */
+/* a sheet from the bottom on phones, a small centred card from 700px */
+.welcome {
+  width: 100%;
+  max-width: none;
+  max-height: 92svh;
+  margin: auto 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-card) var(--r-card) 0 0;
+  background: var(--ivory) var(--tex-grain);
+  color: var(--ink);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.welcome::backdrop {
+  background: rgba(34, 34, 34, 0.42);
+}
+.welcome[open] {
+  animation: welcome-in 0.6s var(--ease);
+}
+@keyframes welcome-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+.welcome[open]::backdrop {
+  animation: welcome-shade 0.5s ease;
+}
+@keyframes welcome-shade {
+  from {
+    opacity: 0;
+  }
+}
+/* closing: the same journey in reverse, held at the end until the dialog is gone */
+.welcome[open].is-closing {
+  animation: welcome-out 0.32s cubic-bezier(0.4, 0, 0.6, 1) forwards;
+}
+.welcome[open].is-closing::backdrop {
+  animation: welcome-unshade 0.32s ease forwards;
+}
+@keyframes welcome-out {
+  to {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+@keyframes welcome-unshade {
+  to {
+    opacity: 0;
+  }
+}
+.welcome__box {
+  position: relative;
+  padding: 34px var(--pad) calc(28px + env(safe-area-inset-bottom));
+}
+.welcome__close {
+  position: absolute;
+  top: 10px;
+  right: 14px;
+  margin: 0;
+}
+.welcome__body {
+  display: grid;
+  gap: 12px;
+  text-align: center;
+}
+.welcome .cta .cta__inner {
+  justify-content: center;
+}
+.welcome__body[hidden] {
+  display: none;
+}
+.welcome__body:focus {
+  outline: none;
+}
+.welcome__title {
+  margin: 0;
+  font: 400 clamp(1.9rem, 8vw, 2.3rem)/1.1 var(--serif);
+  text-wrap: balance;
+}
+.welcome__text {
+  margin: 0;
+  font-size: 15px;
+  color: rgba(34, 34, 34, 0.7);
+}
+.welcome__field {
+  display: grid;
+  gap: 6px;
+  margin-top: 6px;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 500;
+}
+/* 16px so phones do not zoom when the field is tapped */
+.welcome__field input {
+  width: 100%;
+  min-height: 46px;
+  padding: 0 12px;
+  border: 1px solid rgba(34, 34, 34, 0.2);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+  font: 400 16px/1.2 var(--sans);
+}
+.welcome__field input:focus {
+  border-color: var(--ink);
+  outline: 1px solid var(--ink);
+}
+.welcome__error {
+  margin: 0;
+  color: var(--terracotta-deep);
+  font-size: 13px;
+}
+.welcome__error:empty,
+.checkout__discount:empty {
+  display: none;
+}
+.welcome__small {
+  margin: 0;
+  font-size: 12px;
+  color: rgba(34, 34, 34, 0.6);
+}
+.welcome__small a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.checkout__discount {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--terracotta-deep);
+}
+@media (min-width: 700px) {
+  .welcome {
+    width: 440px;
+    margin: auto;
+    border-radius: var(--r-card);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .welcome[open],
+  .welcome[open]::backdrop {
+    animation: none;
+  }
 }

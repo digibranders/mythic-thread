@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 import { FontLinks } from './fonts';
+import { SocialGlyph } from './social-icons';
 
 // SVG elements take the hidden attribute through a spread, since the SVG props type does not list it
 const HIDDEN = { hidden: true };
@@ -416,62 +417,17 @@ export function HomePage() {
             <ul className="footer__social" aria-label="Social channels">
               <li>
                 <a href="https://www.instagram.com/mythicthreadshop" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
-                  <svg
-                    className="footer__icon"
-                    viewBox="0 0 24 24"
-                    width="22"
-                    height="22"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth={1.6}
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                    focusable="false"
-                  >
-                    <rect x="3" y="3" width="18" height="18" rx="5" />
-                    <circle cx="12" cy="12" r="4" />
-                    <circle cx="17.4" cy="6.6" r="0.9" fill="currentColor" stroke="none" />
-                  </svg>
+                  <SocialGlyph name="instagram" />
                 </a>
               </li>
               <li>
                 <a href="https://www.facebook.com/share/1EtgSa2Gnd/" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
-                  <svg
-                    className="footer__icon"
-                    viewBox="0 0 24 24"
-                    width="22"
-                    height="22"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth={1.6}
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                    focusable="false"
-                  >
-                    <path d="M15 3h-2.5A4.5 4.5 0 0 0 8 7.5V10H5.5v3.5H8V21h3.5v-7.5h2.7l.5-3.5h-3.2V7.7c0-.4.3-.7.7-.7H15z" />
-                  </svg>
+                  <SocialGlyph name="facebook" />
                 </a>
               </li>
               <li>
                 <a data-wa href="#" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">
-                  <svg
-                    className="footer__icon"
-                    viewBox="0 0 24 24"
-                    width="22"
-                    height="22"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth={1.6}
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                    focusable="false"
-                  >
-                    <path d="M3.5 20.5l1.2-4.1A8.5 8.5 0 1 1 8 19.3z" />
-                    <path d="M9 8.8c0 3.3 2.9 6.2 6.2 6.2l.8-1.3-1.8-.9-.9.9c-1-.5-2-1.5-2.5-2.5l.9-.9-.9-1.8z" fill="currentColor" stroke="none" />
-                  </svg>
+                  <SocialGlyph name="whatsapp" />
                 </a>
               </li>
             </ul>
@@ -598,6 +554,7 @@ export function HomePage() {
                   Email
                   <input name="email" type="email" autoComplete="email" required />
                 </label>
+                <p className="checkout__discount checkout__wide" id="discountNote" aria-live="polite" />
                 <label className="checkout__wide">
                   Mobile phone
                   <input name="phone" type="tel" autoComplete="tel" required />
@@ -637,6 +594,43 @@ export function HomePage() {
           </form>
         </aside>
       </div>
+
+      {/* the welcome offer */}
+      <dialog className="welcome" id="welcome" aria-labelledby="welcome-h" data-lenis-prevent>
+        <div className="welcome__box">
+          <button type="button" className="sheet__close welcome__close" data-welcome-close aria-label="Close">
+            &times;
+          </button>
+          <form id="welcomeForm" className="welcome__body" noValidate>
+            <p className="eyebrow">A welcome from the sketchbook</p>
+            <h2 id="welcome-h" className="welcome__title">
+              <span data-welcome-percent>10%</span> off your first order
+            </h2>
+            <p className="welcome__text">Leave your email address and use it at checkout.</p>
+            <label className="welcome__field">
+              <span>Email address</span>
+              <input id="welcomeEmail" name="email" type="email" autoComplete="email" maxLength={100} required />
+            </label>
+            <p className="welcome__error" id="welcomeError" role="alert" />
+            <button type="submit" className="cta" data-flood id="welcomeJoin">
+              <span>Get my discount</span>
+            </button>
+            <p className="welcome__small">
+              We keep your address to apply the discount and may write about new pieces. See the <a href="/privacy">privacy policy</a>.
+            </p>
+          </form>
+          <div className="welcome__body" id="welcomeDone" hidden tabIndex={-1}>
+            <p className="eyebrow">You are on the list</p>
+            <h2 className="welcome__title">
+              <span data-welcome-percent>10%</span> is yours
+            </h2>
+            <p className="welcome__text">Enter the same email address at checkout and the discount comes off your first order.</p>
+            <button type="button" className="cta" data-flood data-welcome-close>
+              <span>Keep looking</span>
+            </button>
+          </div>
+        </div>
+      </dialog>
 
       <dialog className="guide" id="sizeGuide" aria-labelledby="guide-h" data-lenis-prevent>
         <div className="guide__box">

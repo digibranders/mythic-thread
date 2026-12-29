@@ -10,7 +10,7 @@ export function Terms() {
       title="Terms and Conditions"
       lead={
         <>
-          These terms apply to your use of this site and to every order you place through it. Please read them before you buy. Last updated 7 December 2026.
+          These terms apply to your use of this site and to every order you place through it. Please read them before you buy. Last updated 29 December 2026.
         </>
       }
     >
@@ -71,6 +71,10 @@ export function Terms() {
         <h2>6. Delivery</h2>
         <ul>
           <li>Delivery within India is free. We deliver to the address you enter at checkout, so please check it carefully before you pay.</li>
+          <li>We also deliver to the countries listed at checkout. A shipping charge for orders outside India is shown before you pay.</li>
+          <li>
+            Customs duties, import taxes and clearance fees charged by the destination country are not included in our prices or shipping charge. You pay them.
+          </li>
           <li>We will tell you the expected delivery time when we confirm your order.</li>
           <li>Parcels returned to us because of an incorrect or incomplete address are dealt with under section 8 of the returns policy.</li>
         </ul>

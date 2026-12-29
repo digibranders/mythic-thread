@@ -1,14 +1,14 @@
 import { mailerFrom } from '@/server/notify';
 import { handlePaymentWebhook } from '@/server/payment-webhook';
 import { orderStoreFor } from '@/server/runtime';
-import { fulfilPaidOrder } from '@/server/shiprocket';
+import { createShiprocketClient, fulfilPaidOrder, internationalSettingsFrom } from '@/server/shiprocket';
 
 export const dynamic = 'force-dynamic';
 
 /**
  * Cashfree's payment messages. A payment that went through emails the shop owner, who ships Indian orders by hand;
- * international orders are flagged for a person until Shiprocket shipping is built. Anything else is acknowledged
- * and ignored. If the owner email cannot be sent, the error is returned so Cashfree sends the message again.
+ * international orders are created in Shiprocket when SHIPROCKET_INTERNATIONAL is on, and otherwise flagged for a
+ * person. Anything else is acknowledged and ignored. If the owner email cannot be sent, the error is returned so Cashfree sends the message again.
  */
 export async function POST(request: Request): Promise<Response> {
   const raw = await request.text();
@@ -20,7 +20,12 @@ export async function POST(request: Request): Promise<Response> {
       console.warn(`No order record for ${orderId}, so it was not routed for shipping`);
       return;
     }
-    const result = await fulfilPaidOrder(record);
+    const settings = internationalSettingsFrom(process.env);
+    const result = await fulfilPaidOrder(
+      record,
+      settings && { client: createShiprocketClient(settings), testPrices: process.env['CASHFREE_ENV'] !== 'production' },
+    );
+    if (result.status === 'created') console.log(`Order ${orderId} created in Shiprocket as ${result.orderId}`);
     if (result.status === 'needs-attention') console.error(`Order ${orderId} needs a person to ship it: ${result.reason}`);
   };
   // a payment message is acted on once: only an order that exists and is already paid counts as a repeat, so a payment
@@ -29,6 +34,9 @@ export async function POST(request: Request): Promise<Response> {
     if (!store.markPaid) return true;
     if (await store.markPaid(orderId)) return true;
     return (await store.get(orderId)) === null;
+  };
+  const release = async (orderId: string): Promise<void> => {
+    await store.releasePaid?.(orderId);
   };
   const result = await handlePaymentWebhook(
     raw,
@@ -39,6 +47,7 @@ export async function POST(request: Request): Promise<Response> {
     mailerFrom(process.env),
     fulfil,
     claim,
+    release,
   );
   return new Response(result.body, { status: result.status });
 }

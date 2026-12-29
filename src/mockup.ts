@@ -53,6 +53,21 @@ const SPECS: Readonly<Record<Product, Spec>> = {
   },
 };
 
+/**
+ * The T-shirt cuts, each with its own photo (made by scripts/make-fit-photos.py from the regular one, to the
+ * proportions of the size charts) so a shopper can see the shape before choosing it.
+ */
+const TEE_FITS: Readonly<Record<string, Spec>> = {
+  crop: { ...SPECS.tee, src: '/stock/tee-crop.webp', mask: '/stock/tee-crop-mask.webp', print: { cx: 800, cy: 475, maxW: 300, maxH: 310 } },
+  oversized: { ...SPECS.tee, src: '/stock/tee-oversized.webp', mask: '/stock/tee-oversized-mask.webp', print: { cx: 803, cy: 540, maxW: 375, maxH: 450 } },
+  kids: { ...SPECS.tee, src: '/stock/tee-kids.webp', mask: '/stock/tee-kids-mask.webp', print: { cx: 800, cy: 395, maxW: 252, maxH: 310 } },
+};
+
+/** The photo, dye mask and print position for a piece in a fit. An unknown or missing fit shows the regular piece. */
+export function photoFor(product: Product, fitId?: string): Spec {
+  return (product === 'tee' && fitId ? TEE_FITS[fitId] : undefined) ?? SPECS[product];
+}
+
 function seeded(seed: number): () => number {
   let s = seed | 0;
   return () => {
@@ -100,8 +115,9 @@ export async function drawMockup(
   motif: Artwork,
   size = OUTPUT,
   colour: Colour = PLAIN,
+  fitId?: string,
 ): Promise<void> {
-  const spec = SPECS[product];
+  const spec = photoFor(product, fitId);
   const dyed = colour.hex !== PLAIN.hex;
   const [photo, art, mask] = await Promise.all([
     loadImage(spec.src),
@@ -150,7 +166,7 @@ export async function drawMockup(
   const th = Math.max(1, Math.round(h * k));
 
   // the ink, partly taking on the colour and folds of the cloth beneath it
-  const inkKey = `${motif.id}:${product}:${size}:${colour.ink}`;
+  const inkKey = `${motif.id}:${spec.src}:${size}:${colour.ink}`;
   let ink = inkCache.get(inkKey);
   if (!ink) {
     ink = document.createElement('canvas');
@@ -209,10 +225,10 @@ export class WearStage {
 
   constructor(private readonly canvas: HTMLCanvasElement) {}
 
-  async setState(product: Product, motif: Artwork, colour: Colour, animate = true): Promise<void> {
+  async setState(product: Product, motif: Artwork, colour: Colour, animate = true, fitId?: string): Promise<void> {
     const id = ++this.requestId;
     const scratch = document.createElement('canvas');
-    await drawMockup(scratch, product, motif, OUTPUT, colour);
+    await drawMockup(scratch, product, motif, OUTPUT, colour, fitId);
     if (id !== this.requestId) return;
     this.canvas.width = scratch.width;
     this.canvas.height = scratch.height;

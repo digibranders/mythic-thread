@@ -3,32 +3,7 @@
 import { useEffect } from 'react';
 import { whatsappUrl } from './contact';
 import { initFooterName } from './footer-name';
-
-const ICON_PATHS = {
-  instagram: (
-    <>
-      <rect x="3" y="3" width="18" height="18" rx="5" />
-      <circle cx="12" cy="12" r="4" />
-      <circle cx="17.4" cy="6.6" r="0.9" fill="currentColor" stroke="none" />
-    </>
-  ),
-  facebook: <path d="M15 3h-2.5A4.5 4.5 0 0 0 8 7.5V10H5.5v3.5H8V21h3.5v-7.5h2.7l.5-3.5h-3.2V7.7c0-.4.3-.7.7-.7H15z" />,
-  whatsapp: (
-    <>
-      <path d="M3.5 20.5l1.2-4.1A8.5 8.5 0 1 1 8 19.3z" />
-      <path d="M9 8.8c0 3.3 2.9 6.2 6.2 6.2l.8-1.3-1.8-.9-.9.9c-1-.5-2-1.5-2.5-2.5l.9-.9-.9-1.8z" fill="currentColor" stroke="none" />
-    </>
-  ),
-} as const;
-
-/** A quiet line icon for a social channel. The link around it carries the name for screen readers. */
-function SocialIcon({ name }: { readonly name: keyof typeof ICON_PATHS }) {
-  return (
-    <svg className="footer__icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
-      {ICON_PATHS[name]}
-    </svg>
-  );
-}
+import { SocialGlyph } from './social-icons';
 
 /** The site footer: the closing line, the links, the copyright and the MYTHIC THREAD wordmark. Shared by the pages that are not the home page. */
 export function SiteFooter() {
@@ -78,17 +53,17 @@ export function SiteFooter() {
           <ul className="footer__social" aria-label="Social channels">
             <li>
               <a href="https://www.instagram.com/mythicthreadshop" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
-                <SocialIcon name="instagram" />
+                <SocialGlyph name="instagram" />
               </a>
             </li>
             <li>
               <a href="https://www.facebook.com/share/1EtgSa2Gnd/" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
-                <SocialIcon name="facebook" />
+                <SocialGlyph name="facebook" />
               </a>
             </li>
             <li>
               <a href={whatsappUrl('Hi Mythic Thread, I would like to know more.')} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">
-                <SocialIcon name="whatsapp" />
+                <SocialGlyph name="whatsapp" />
               </a>
             </li>
           </ul>

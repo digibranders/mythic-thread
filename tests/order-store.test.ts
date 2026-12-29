@@ -49,14 +49,14 @@ describe.skipIf(!url)('the order store', () => {
 
   beforeAll(async () => {
     const dir = join(process.cwd(), 'db', 'migrations');
-    await pool.query('DROP TABLE IF EXISTS payment_events, orders CASCADE');
+    await pool.query('DROP TABLE IF EXISTS payment_events, orders, subscribers CASCADE');
     for (const file of readdirSync(dir).filter((f) => f.endsWith('.sql')).sort()) {
       await pool.query(readFileSync(join(dir, file), 'utf8'));
     }
   });
 
   beforeEach(async () => {
-    await pool.query('TRUNCATE payment_events, orders CASCADE');
+    await pool.query('TRUNCATE payment_events, orders, subscribers CASCADE');
   });
 
   afterAll(async () => {
@@ -82,6 +82,25 @@ describe.skipIf(!url)('the order store', () => {
     expect(await store.markPaid('MT-store-0001')).toBe(true);
     expect(await store.markPaid('MT-store-0001')).toBe(false);
     expect((await store.get('MT-store-0001'))?.status).toBe('PAID');
+  });
+
+  it('can give a paid mark back, so a message that could not be acted on is taken again', async () => {
+    await store.save(record());
+    await store.markPaid('MT-store-0001');
+    await store.releasePaid('MT-store-0001');
+    expect((await store.get('MT-store-0001'))?.status).toBe('ACTIVE');
+    expect(await store.markPaid('MT-store-0001')).toBe(true);
+  });
+
+  it('offers the welcome discount to a subscribed address until its first paid order', async () => {
+    expect(await store.welcomeEligible('asha@example.com')).toBe(false);
+    await store.subscribe('asha@example.com');
+    await store.subscribe('asha@example.com');
+    expect(await store.welcomeEligible('asha@example.com')).toBe(true);
+    await store.save(record({ customer: { ...record().customer, email: 'Asha@Example.com' } }));
+    expect(await store.welcomeEligible('asha@example.com')).toBe(true);
+    await store.markPaid('MT-store-0001');
+    expect(await store.welcomeEligible('asha@example.com')).toBe(false);
   });
 
   it('does not mark an order that does not exist', async () => {

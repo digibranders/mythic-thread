@@ -11,7 +11,7 @@ export function Privacy() {
       lead={
         <>
           This policy explains what personal information Mythic Thread collects when you browse this site or place an order, why we collect it, and what choices you
-have. Last updated 7 December 2026.
+have. Last updated 29 December 2026.
         </>
       }
     >
@@ -35,6 +35,10 @@ have. Last updated 7 December 2026.
             <strong>Delivery details</strong> entered at checkout: name, email address, phone number, delivery address, city, state, postcode and country.
           </li>
           <li>
+            <strong>Email address for the welcome discount</strong>, if you sign up for it. We keep it to apply the discount and may write to you about new pieces.
+            Ask us and we will remove it.
+          </li>
+          <li>
             <strong>Order details</strong>: the pieces, sizes, colours and quantities you choose, the amount paid and the status of the order.
           </li>
           <li>
@@ -55,6 +59,7 @@ have. Last updated 7 December 2026.
         <h2>3. How we use it</h2>
         <ul>
           <li>To take, confirm and deliver your order.</li>
+          <li>To apply the welcome discount and tell you about new pieces, if you signed up.</li>
           <li>To contact you about your order, a delivery, or a return or exchange.</li>
           <li>To fill in your details again at checkout when you have chosen to save them.</li>
           <li>To keep the records we need for accounts, tax and legal obligations.</li>
@@ -69,10 +74,14 @@ have. Last updated 7 December 2026.
             <strong>Cashfree Payments</strong>, which processes your payment. It receives the details needed to take the payment.
           </li>
           <li>
-            <strong>Delivery partners</strong>, who receive your name, address and phone number so they can deliver your order.
+            <strong>Delivery partners</strong>, including Shiprocket and courier companies, who receive your name, address, phone number, email address and order
+            details so they can deliver your order. For orders outside India, these details are also used for customs declarations.
           </li>
           <li>
-            <strong>Hosting providers</strong> that run this site and the order service.
+            <strong>Email services</strong>, which carry your order receipt to you and the order notice to us.
+          </li>
+          <li>
+            <strong>Hosting and database providers</strong> that run this site and store order records.
           </li>
           <li>
             <strong>Google Fonts and Fontshare</strong>, which load the typefaces used on the site. When a font loads, your IP address is sent to them.

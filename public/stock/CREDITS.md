@@ -10,3 +10,6 @@ Credit is given anyway.
 | hoodie.webp | [White hoodie and distressed jeans](https://unsplash.com/photos/white-hoodie-and-distressed-jeans-kJXGTOY1wLQ) | Mediamodifier |
 
 Photos are downloaded at 1600px wide. The sketches are printed onto them in `src/mockup.ts`.
+
+The crop, oversize and kids T-shirts (`tee-crop`, `tee-oversized`, `tee-kids` and their masks) are reshaped from
+`tee.webp` with `python3 scripts/make-fit-photos.py public/stock <preview.png>`.

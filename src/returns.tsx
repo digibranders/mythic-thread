@@ -74,10 +74,9 @@ export function Returns() {
         <h2>6. Return Shipping Costs</h2>
         <ul>
           <li>
-            We cover the return shipping fee for all approved size exchanges, printing defects, and damaged items. Once your request is approved, we will provide a
-            prepaid return shipping label or arrange courier pickup.
+            Customers may return goods only after receiving prior approval, and all return shipping costs are borne by the customer. They can choose their own courier
+            partner.
           </li>
-          <li>Unapproved returns sent without prior authorization or using an unapproved courier may not be reimbursed.</li>
         </ul>
       </section>
 
