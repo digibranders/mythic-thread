@@ -130,11 +130,11 @@ export function HomePage() {
             <div className="hero__copy">
               <h1 className="hero__title" id="hero-h">
                 <span className="line">
-                  <span>Stories that walk</span>
+                  <span>Sketches in ink.</span>
                 </span>
                 <span className="line">
                   <span>
-                    out the <em>front door.</em>
+                    Stitched in <em>myth.</em>
                   </span>
                 </span>
               </h1>
@@ -373,11 +373,23 @@ export function HomePage() {
               <h2 id="maker-h" className="maker__title">
                 Sanchita Bhattacharya.
               </h2>
+              <p>We believe the best stories don’t just sit on bookshelves. They walk out the front door with you.</p>
               <p>
-                I started Mythic Thread to bridge sketchbooks, literature and daily streetwear. My t-shirts and hoodies are made for men, women and children alike. They
-                are crafted to be effortlessly wearable for anyone, while holding subtle layers of meaning for those who look a little closer.
+                Mythic Thread turns raw ink sketches and mythic imagination into everyday tees and hoodies for men and women. Built for the thinkers, the wanderers, and
+                anyone who refuses to wear something forgettable.
               </p>
-              <p>No loud gimmicks, no disposable hype. Just thoughtful art you can wear to a coffee shop, a gallery, or a late-night walk.</p>
+              <p>No hollow trends, just timeless art stitched for the modern street.</p>
+              <p>No loud gimmicks, no disposable hype, just thoughtful art you can wear to a coffee shop, a gallery, or a late-night walk.</p>
+              <p>Every piece starts with a sketch, carries a bit of story, and is made to feel right at home on you.</p>
+              <p>Good art shouldn’t stay locked behind glass, and good stories shouldn’t end on the last page.</p>
+              <p>I am Sanchita Bhattacharya, who started Mythic Thread to bridge sketchbooks, literature, and daily streetwear.</p>
+              <p>
+                My t-shirts and hoodies are made for men and women and children alike, crafted to be effortlessly wearable for anyone, while holding subtle layers of
+                meaning for those who look a little closer. From quiet lines on my Facebook feed to light cotton on your shoulders, this is my world in thread.
+              </p>
+              <a className="btn btn--ink maker__follow" href="https://www.facebook.com/share/1EtgSa2Gnd/" target="_blank" rel="noopener noreferrer" data-hover>
+                Read my writings on Facebook <span className="arrow" aria-hidden="true">↗</span>
+              </a>
             </div>
           </div>
         </section>
