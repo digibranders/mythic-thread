@@ -1,6 +1,6 @@
 /**
- * Tells the shop owner when a payment has gone through. Sent from the owner's Zoho Mail mailbox, over its
- * SMTP server. Without a mailbox configured, nothing is sent and the function says so.
+ * Tells the shop owner when a payment has gone through, and sends the buyer a receipt. Sent through Brevo,
+ * Resend or a Zoho Mail mailbox, whichever is configured. Without one, nothing is sent and the function says so.
  */
 import { createTransport } from 'nodemailer';
 import { formatMoney, type Currency } from '../src/pricing';
@@ -104,8 +104,44 @@ export function resendMailer(apiKey: string, from: string, fetchFn: typeof fetch
   };
 }
 
-/** The mailbox to use: Resend when its key is set, else Zoho when its login is set, else none. */
+const escapeHtml = (value: string): string => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+/** "Name <address>", or a bare address, as the object Brevo takes. */
+function brevoSender(from: string): { name?: string; email: string } {
+  const named = /^\s*(.+?)\s*<([^<>]+)>\s*$/.exec(from);
+  const [, name, email] = named ?? [];
+  return name && email ? { name, email } : { email: from.trim() };
+}
+
+/** Sends through Brevo's API. The sender must be an address, or on a domain, verified in Brevo. */
+export function brevoMailer(apiKey: string, from: string, fetchFn: typeof fetch = (input, init) => fetch(input, init)): Mailer {
+  return {
+    send: async (message) => {
+      const response = await fetchFn('https://api.brevo.com/v3/smtp/email', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', accept: 'application/json', 'api-key': apiKey },
+        body: JSON.stringify({
+          sender: brevoSender(from),
+          to: [{ email: message.to }],
+          subject: message.subject,
+          textContent: message.text,
+          htmlContent: `<p style="white-space:pre-wrap">${escapeHtml(message.text)}</p>`,
+        }),
+      });
+      if (!response.ok) {
+        const data = (await response.json().catch(() => ({}))) as { message?: unknown };
+        throw new Error(typeof data.message === 'string' ? data.message : `Brevo refused the email (HTTP ${response.status}).`);
+      }
+    },
+  };
+}
+
+/** The mailbox to use: Brevo when its key and sender are set, else Resend, else Zoho, else none. */
 export function mailerFrom(env: Readonly<Record<string, string | undefined>>): Mailer | undefined {
+  const brevoKey = env['BREVO_API_KEY'];
+  const brevoFrom = env['BREVO_FROM'];
+  if (brevoKey && brevoFrom) return brevoMailer(brevoKey, brevoFrom);
+  if (brevoKey) console.warn('BREVO_API_KEY is set without BREVO_FROM, so Brevo is not used.');
   const resendKey = env['RESEND_API_KEY'];
   if (resendKey) return resendMailer(resendKey, env['RESEND_FROM'] || 'Mythic Thread <onboarding@resend.dev>');
   const user = env['ZOHO_SMTP_USER'];

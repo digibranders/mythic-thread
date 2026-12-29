@@ -554,6 +554,7 @@ export function HomePage() {
                   Email
                   <input name="email" type="email" autoComplete="email" required />
                 </label>
+                <p className="checkout__discount checkout__wide" id="discountNote" aria-live="polite" />
                 <label className="checkout__wide">
                   Mobile phone
                   <input name="phone" type="tel" autoComplete="tel" required />
@@ -593,6 +594,43 @@ export function HomePage() {
           </form>
         </aside>
       </div>
+
+      {/* the welcome offer */}
+      <dialog className="welcome" id="welcome" aria-labelledby="welcome-h" data-lenis-prevent>
+        <div className="welcome__box">
+          <button type="button" className="sheet__close welcome__close" data-welcome-close aria-label="Close">
+            &times;
+          </button>
+          <form id="welcomeForm" className="welcome__body" noValidate>
+            <p className="eyebrow">A welcome from the sketchbook</p>
+            <h2 id="welcome-h" className="welcome__title">
+              <span data-welcome-percent>10%</span> off your first order
+            </h2>
+            <p className="welcome__text">Leave your email address and use it at checkout.</p>
+            <label className="welcome__field">
+              <span>Email address</span>
+              <input id="welcomeEmail" name="email" type="email" autoComplete="email" maxLength={100} required />
+            </label>
+            <p className="welcome__error" id="welcomeError" role="alert" />
+            <button type="submit" className="cta" data-flood id="welcomeJoin">
+              <span>Get my discount</span>
+            </button>
+            <p className="welcome__small">
+              We keep your address to apply the discount and may write about new pieces. See the <a href="/privacy">privacy policy</a>.
+            </p>
+          </form>
+          <div className="welcome__body" id="welcomeDone" hidden tabIndex={-1}>
+            <p className="eyebrow">You are on the list</p>
+            <h2 className="welcome__title">
+              <span data-welcome-percent>10%</span> is yours
+            </h2>
+            <p className="welcome__text">Enter the same email address at checkout and the discount comes off your first order.</p>
+            <button type="button" className="cta" data-flood data-welcome-close>
+              <span>Keep looking</span>
+            </button>
+          </div>
+        </div>
+      </dialog>
 
       <dialog className="guide" id="sizeGuide" aria-labelledby="guide-h" data-lenis-prevent>
         <div className="guide__box">

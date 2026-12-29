@@ -1,7 +1,7 @@
 import { createHmac } from 'node:crypto';
 import { describe, expect, it, vi } from 'vitest';
 import { handlePaymentWebhook } from '../server/payment-webhook';
-import { buyerMessage, notifyBuyer, notifyOwner, ownerMessage, resendMailer, type Mailer, type OwnerNotice } from '../server/notify';
+import { brevoMailer, buyerMessage, mailerFrom, notifyBuyer, notifyOwner, ownerMessage, resendMailer, type Mailer, type OwnerNotice } from '../server/notify';
 
 const notice: OwnerNotice = {
   orderId: 'MT-abc123',
@@ -120,5 +120,49 @@ describe('the Resend mailer', () => {
     const fetchFn = vi.fn(async () => new Response(JSON.stringify({ message: 'The domain is not verified.' }), { status: 403 }));
     const mailer = resendMailer('re_test_key', 'orders@example.com', fetchFn as unknown as typeof fetch);
     await expect(mailer.send({ to: 'a@b.co', subject: 's', text: 't' })).rejects.toThrow('The domain is not verified.');
+  });
+});
+
+describe('the Brevo mailer', () => {
+  const message = { to: 'buyer@example.com', subject: 'Your order', text: 'Sketch "Kitten" & <friends>\nThank you.' };
+
+  it('posts the message to Brevo with its key, the sender name and address, and both kinds of body', async () => {
+    const fetchFn = vi.fn(async () => new Response('{"messageId":"m1"}', { status: 201 }));
+    await brevoMailer('brevo-key', 'Mythic Thread <orders@example.com>', fetchFn as unknown as typeof fetch).send(message);
+    const [url, init] = fetchFn.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe('https://api.brevo.com/v3/smtp/email');
+    expect((init.headers as Record<string, string>)['api-key']).toBe('brevo-key');
+    expect(JSON.parse(String(init.body))).toEqual({
+      sender: { name: 'Mythic Thread', email: 'orders@example.com' },
+      to: [{ email: 'buyer@example.com' }],
+      subject: 'Your order',
+      textContent: message.text,
+      htmlContent: '<p style="white-space:pre-wrap">Sketch &quot;Kitten&quot; &amp; &lt;friends&gt;\nThank you.</p>',
+    });
+  });
+
+  it('takes a bare address as the sender', async () => {
+    const fetchFn = vi.fn(async () => new Response('{}', { status: 201 }));
+    await brevoMailer('k', 'orders@example.com', fetchFn as unknown as typeof fetch).send(message);
+    const [, init] = fetchFn.mock.calls[0] as unknown as [string, RequestInit];
+    expect(JSON.parse(String(init.body)).sender).toEqual({ email: 'orders@example.com' });
+  });
+
+  it("throws with Brevo's reason when it refuses", async () => {
+    const fetchFn = vi.fn(async () => new Response('{"code":"unauthorized","message":"Key not found"}', { status: 401 }));
+    await expect(brevoMailer('k', 'orders@example.com', fetchFn as unknown as typeof fetch).send(message)).rejects.toThrow('Key not found');
+  });
+});
+
+describe('choosing how to send email', () => {
+  it('uses Brevo over Resend when both are set', async () => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('{}', { status: 201 }));
+    await mailerFrom({ BREVO_API_KEY: 'b', BREVO_FROM: 'orders@example.com', RESEND_API_KEY: 'r' })?.send({ to: 'a@b.co', subject: 's', text: 't' });
+    expect(fetchSpy.mock.calls[0]?.[0]).toBe('https://api.brevo.com/v3/smtp/email');
+    fetchSpy.mockRestore();
+  });
+
+  it('does not use Brevo without a sender address, as it has no test sender', () => {
+    expect(mailerFrom({ BREVO_API_KEY: 'b' })).toBeUndefined();
   });
 });

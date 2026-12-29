@@ -34,6 +34,18 @@ export function shippingFor(country: string, testPrices: boolean): number | null
   return SHIPPING_USD[country] ?? (testPrices ? TEST_SHIPPING_USD : null);
 }
 
+/** Off the pieces, not the shipping, on the first order of an address that signed up for it. */
+export const WELCOME_DISCOUNT_PERCENT = 10;
+
+/** Money to the paisa or cent. */
+export function toCents(amount: number): number {
+  return Math.round(amount * 100) / 100;
+}
+
+export function welcomeDiscount(itemsTotal: number): number {
+  return toCents((itemsTotal * WELCOME_DISCOUNT_PERCENT) / 100);
+}
+
 export function currencyFor(country: string): Currency {
   return country === 'IN' ? 'INR' : 'USD';
 }
@@ -72,7 +84,9 @@ export function isCurrency(value: unknown): value is Currency {
 }
 
 export function formatMoney(amount: number, currency: Currency): string {
-  return currency === 'INR' ? `₹${amount.toLocaleString('en-IN')}` : `$${amount.toLocaleString('en-US')}`;
+  // whole amounts show no decimals; anything else shows both
+  const digits = Number.isInteger(amount) ? undefined : { minimumFractionDigits: 2, maximumFractionDigits: 2 };
+  return currency === 'INR' ? `₹${amount.toLocaleString('en-IN', digits)}` : `$${amount.toLocaleString('en-US', digits)}`;
 }
 
 /** "Hoodie, size L, charcoal, Kitten sketch", for the cart and the order record. */

@@ -23,6 +23,8 @@ export async function handlePaymentWebhook(
   fulfil?: (orderId: string) => Promise<void>,
   /** True the first time an order's payment message is seen. A repeat (Cashfree resends until it gets a 200) is acknowledged and not acted on. */
   claim?: (orderId: string) => Promise<boolean>,
+  /** Undoes a claim when the owner could not be told, so the message Cashfree sends again is not taken for a repeat. */
+  release?: (orderId: string) => Promise<void>,
 ): Promise<WebhookResult> {
   if (!secret || !verifyWebhook(raw, timestamp, signature, secret)) return { status: 401, body: 'Bad signature' };
   let event: Record<string, unknown>;
@@ -53,7 +55,12 @@ export async function handlePaymentWebhook(
     deliveryAddress: text(tags['delivery_address']),
     summary: text(order['order_note']).split('; ').join('\n'),
   };
-  await notifyOwner(notice, owner, mailer);
+  try {
+    await notifyOwner(notice, owner, mailer);
+  } catch (err) {
+    await release?.(notice.orderId);
+    throw err;
+  }
   // the receipt is a courtesy: if it fails, the order is still recorded and the owner has been told, so Cashfree is not asked to resend
   try {
     await notifyBuyer(notice, mailer);

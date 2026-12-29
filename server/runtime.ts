@@ -28,7 +28,7 @@ export function runtimeEnv(request: Request): Env {
 }
 
 /** The order store for this request: local requests use the git-ignored file, deployed ones use the database when one is connected. */
-export function orderStoreFor(request: Request): Deps['store'] & Partial<Pick<OrderStore, 'markPaid'>> {
+export function orderStoreFor(request: Request): Deps['store'] & Partial<Pick<OrderStore, 'markPaid' | 'releasePaid'>> {
   if (isLocalRequest(request)) return localStore;
   return (
     sharedOrderStore(process.env) ?? {

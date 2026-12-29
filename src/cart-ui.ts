@@ -5,7 +5,7 @@ import { drawMockup } from './mockup';
 import { enhanceSelect } from './dropdown';
 import { DETAIL_FIELDS, blankDetails, clearPending, clearSaved, detailsFrom, readSaved, stagePending, type Details } from './saved-details';
 import { visitorCurrency } from './region';
-import { cartTotal, currencyFor, formatMoney, shippingFor, unitPrice, type CartLine, type Currency } from './pricing';
+import { cartTotal, currencyFor, formatMoney, shippingFor, toCents, unitPrice, welcomeDiscount, type CartLine, type Currency } from './pricing';
 import { COLOURS, PIECES } from './products';
 import { lockPageScroll } from './scroll-lock';
 
@@ -88,7 +88,13 @@ export function initCart(shop: Shop): CartUi {
   const country = must<HTMLSelectElement>('#country');
   const heading = must<HTMLElement>('#cart-h');
 
+  const discountNote = must<HTMLElement>('#discountNote');
+  const emailInput = must<HTMLInputElement>('#checkoutForm input[name="email"]');
+
   let lines = readCart();
+  // the address last asked about, and whether the server said it gets the welcome discount
+  let checkedEmail = '';
+  let discounted = false;
   const currency = (): Currency => currencyFor(country.value);
 
   const money = (amount: number | null): string =>
@@ -140,7 +146,7 @@ export function initCart(shop: Shop): CartUi {
     const motif = PICKER.find((a) => a.id === line.sketch);
     const colour = COLOURS.find((c) => c.id === line.colour);
     if (motif) {
-      drawMockup(thumb, line.product, motif, 240, colour).catch((err: unknown) => console.error('Could not draw the cart preview', err));
+      drawMockup(thumb, line.product, motif, 240, colour, line.fit).catch((err: unknown) => console.error('Could not draw the cart preview', err));
     }
 
     const piece = PIECES[line.product];
@@ -180,12 +186,15 @@ export function initCart(shop: Shop): CartUi {
     // delivery in India is free; abroad the fee is added to what is paid
     const shipping = shippingFor(country.value, shop.testPrices);
     shippingCell.textContent = shipping === null ? 'To be announced' : shipping === 0 ? 'Free' : formatMoney(shipping, currency());
-    const payable = sum === null || shipping === null ? null : sum + shipping;
+    const off = discounted && sum !== null ? welcomeDiscount(sum) : 0;
+    const payable = sum === null || shipping === null ? null : toCents(sum - off + shipping);
+    discountNote.textContent = off > 0 ? `Welcome discount applied: ${formatMoney(off, currency())} off.` : '';
     const payableText = payable === null ? '' : formatMoney(payable, currency());
     total.textContent = money(sum);
     checkoutTotal.textContent = payTotal.textContent = payableText;
     const withShipping = shipping !== null && shipping > 0 ? ` including ${formatMoney(shipping, currency())} shipping` : '';
-    orderSummary.textContent = `${quantity} ${quantity === 1 ? 'item' : 'items'}${payableText ? ` · ${payableText}${withShipping}` : ''}`;
+    const withDiscount = off > 0 ? ` after ${formatMoney(off, currency())} welcome discount` : '';
+    orderSummary.textContent = `${quantity} ${quantity === 1 ? 'item' : 'items'}${payableText ? ` · ${payableText}${withShipping}${withDiscount}` : ''}`;
     heading.textContent = title(form.hidden ? 'items' : 'checkout');
     toCheckout.disabled = !(shop.mode !== 'off' && payable !== null && lines.length > 0);
     note.textContent = shop.testPrices
@@ -195,6 +204,33 @@ export function initCart(shop: Shop): CartUi {
         : '';
     if (lines.length === 0) showView('items');
   }
+
+  /** Asks whether the address typed at checkout gets the welcome discount. The server decides again when paying. */
+  async function refreshDiscount(): Promise<void> {
+    const email = emailInput.value.trim().toLowerCase();
+    if (email === checkedEmail) return;
+    checkedEmail = email;
+    let given = false;
+    if (emailInput.validity.valid && email !== '') {
+      try {
+        const response = await fetch('/api/discount', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ email }),
+        });
+        const data = (await response.json()) as { percent?: unknown };
+        given = response.ok && typeof data.percent === 'number' && data.percent > 0;
+      } catch (err) {
+        console.error('Could not check the welcome discount', err);
+        checkedEmail = '';
+      }
+    }
+    // a slower answer for an address since changed is ignored
+    if (email !== emailInput.value.trim().toLowerCase()) return;
+    discounted = given;
+    render();
+  }
+  emailInput.addEventListener('change', () => void refreshDiscount());
 
   let lastFocus: HTMLElement | null = null;
   let releaseScroll: (() => void) | null = null;
@@ -245,6 +281,7 @@ export function initCart(shop: Shop): CartUi {
     }
     // the country drives the currency and the dropdown, so its change event is sent
     country.dispatchEvent(new Event('change'));
+    void refreshDiscount();
   };
   const showSaved = (): void => {
     const saved = readSaved();

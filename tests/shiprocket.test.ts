@@ -235,6 +235,20 @@ describe('the payment message', () => {
     expect(fulfil).not.toHaveBeenCalled();
   });
 
+  it('gives the order back when the owner email fails, so the resent message is acted on', async () => {
+    let claimed = false;
+    const claim = vi.fn(async () => !claimed && (claimed = true));
+    const release = vi.fn(async () => {
+      claimed = false;
+    });
+    const send = vi.fn(async () => undefined).mockRejectedValueOnce(new Error('mail is down'));
+    const body = message('PAYMENT_SUCCESS_WEBHOOK');
+    const deliver = () => handlePaymentWebhook(body, '1', signed(body, '1'), secret, 'shop@example.com', { send }, undefined, claim, release);
+    await expect(deliver()).rejects.toThrow('mail is down');
+    expect(release).toHaveBeenCalledWith('MT-abc123');
+    await expect(deliver()).resolves.toEqual({ status: 200, body: 'ok' });
+  });
+
   it('goes ahead when this is the first message for the order', async () => {
     const send = vi.fn(async () => undefined);
     const claim = vi.fn(async () => true);
