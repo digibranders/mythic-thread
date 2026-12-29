@@ -1140,6 +1140,10 @@ img {
 .maker__copy p {
   color: rgba(34, 34, 34, 0.88);
 }
+.maker__follow {
+  align-self: flex-start;
+  margin-top: 8px;
+}
 .maker__title {
   font-family: var(--serif);
   letter-spacing: -0.022em;
