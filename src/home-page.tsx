@@ -400,9 +400,6 @@ export function HomePage() {
           <h2 className="footer__quote">
             Good art shouldn’t stay <em>locked behind glass.</em>
           </h2>
-          <a className="btn btn--ink" href="https://www.facebook.com/share/1EtgSa2Gnd/" target="_blank" rel="noopener noreferrer" data-hover>
-            Read my writings on Facebook <span className="arrow" aria-hidden="true">↗</span>
-          </a>
           <nav className="footer__links" aria-label="Footer">
             <ul className="footer__pages">
               <li>
