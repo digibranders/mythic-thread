@@ -188,7 +188,7 @@ export function initCart(shop: Shop): CartUi {
     shippingCell.textContent = shipping === null ? 'To be announced' : shipping === 0 ? 'Free' : formatMoney(shipping, currency());
     const off = discounted && sum !== null ? welcomeDiscount(sum) : 0;
     const payable = sum === null || shipping === null ? null : toCents(sum - off + shipping);
-    discountNote.textContent = off > 0 ? `Welcome discount applied: ${formatMoney(off, currency())} off.` : '';
+    discountNote.textContent = off > 0 ? `You saved ${formatMoney(off, currency())} with your welcome discount` : '';
     const payableText = payable === null ? '' : formatMoney(payable, currency());
     total.textContent = money(sum);
     checkoutTotal.textContent = payTotal.textContent = payableText;

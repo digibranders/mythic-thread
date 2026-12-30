@@ -569,7 +569,6 @@ export function HomePage() {
                   Email
                   <input name="email" type="email" autoComplete="email" required />
                 </label>
-                <p className="checkout__discount checkout__wide" id="discountNote" aria-live="polite" />
                 <label className="checkout__wide">
                   Mobile phone
                   <input name="phone" type="tel" autoComplete="tel" required />
@@ -597,6 +596,7 @@ export function HomePage() {
               </div>
             </div>
             <div className="cart__foot">
+              <p className="checkout__discount" id="discountNote" aria-live="polite" />
               <p className="checkout__error" id="formError" role="alert" />
               <button type="submit" className="cta" data-flood id="payButton">
                 <span>Pay</span>
