@@ -24,6 +24,7 @@ export function runtimeEnv(request: Request): Env {
     ordersEnabled: !local && process.env['ORDERS_ENABLED'] === 'true',
     allowMock: local,
     siteUrl: process.env['SITE_URL'] ?? new URL(request.url).origin,
+    oneRupeeTestEmail: process.env['ONE_RUPEE_TEST_EMAIL'] || undefined,
   };
 }
 

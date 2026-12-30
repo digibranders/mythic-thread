@@ -48,6 +48,7 @@ export async function POST(request: Request): Promise<Response> {
     fulfil,
     claim,
     release,
+    (orderId) => store.get(orderId),
   );
   return new Response(result.body, { status: result.status });
 }

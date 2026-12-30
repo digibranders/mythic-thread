@@ -2,7 +2,7 @@
  * Cashfree's "payment succeeded" message. A payment message counts only with a valid signature.
  * Cashfree retries a message it did not get a 200 for, so every other outcome is answered with a 200.
  */
-import { verifyWebhook } from './checkout';
+import { verifyWebhook, type OrderRecord } from './checkout';
 import { notifyBuyer, notifyOwner, type Mailer, type OwnerNotice } from './notify';
 import { isCurrency } from '../src/pricing';
 
@@ -25,6 +25,8 @@ export async function handlePaymentWebhook(
   claim?: (orderId: string) => Promise<boolean>,
   /** Undoes a claim when the owner could not be told, so the message Cashfree sends again is not taken for a repeat. */
   release?: (orderId: string) => Promise<void>,
+  /** The saved order. Cashfree's message does not carry the items, so the emails take them from here. */
+  lookup?: (orderId: string) => Promise<OrderRecord | null>,
 ): Promise<WebhookResult> {
   const genuine = secret !== '' && verifyWebhook(raw, timestamp, signature, secret);
   let event: Record<string, unknown>;
@@ -47,15 +49,25 @@ export async function handlePaymentWebhook(
 
   if (claim && !(await claim(text(order['order_id'])))) return { status: 200, body: 'duplicate' };
 
+  // an email with fewer details is better than none, so a failed read is logged and the message's own fields are used
+  let record: OrderRecord | null = null;
+  try {
+    record = (await lookup?.(text(order['order_id']))) ?? null;
+  } catch (err) {
+    console.error(`Order ${text(order['order_id'])} could not be read for its email`, err);
+  }
+  const saved = record?.customer;
+
   const notice: OwnerNotice = {
     orderId: text(order['order_id']),
     amount,
     currency,
-    customerName: text(details['customer_name']),
-    customerEmail: text(details['customer_email']),
-    customerPhone: text(details['customer_phone']),
-    deliveryAddress: text(tags['delivery_address']),
-    summary: text(order['order_note']).split('; ').join('\n'),
+    customerName: text(details['customer_name']) || (saved?.name ?? ''),
+    customerEmail: text(details['customer_email']) || (saved?.email ?? ''),
+    customerPhone: text(details['customer_phone']) || (saved?.phone ?? ''),
+    deliveryAddress: saved ? `${saved.address}, ${saved.city}, ${saved.state} ${saved.postcode}, ${saved.country}` : text(tags['delivery_address']),
+    summary: record?.summary.join('\n') || text(order['order_note']).split('; ').join('\n'),
+    ...(record?.discount ? { discount: record.discount } : {}),
   };
   try {
     await notifyOwner(notice, owner, mailer);
