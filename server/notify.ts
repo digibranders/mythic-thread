@@ -5,6 +5,7 @@
 import { createTransport } from 'nodemailer';
 import { formatMoney, type Currency } from '../src/pricing';
 import { WHATSAPP_NUMBER } from '../src/contact';
+import { buyerHtml, ownerHtml } from './order-email';
 
 export interface OwnerNotice {
   readonly orderId: string;
@@ -15,14 +16,24 @@ export interface OwnerNotice {
   readonly customerPhone: string;
   readonly deliveryAddress: string;
   readonly summary: string;
+  /** The welcome discount taken off, when there was one. */
+  readonly discount?: number;
+}
+
+export interface Email {
+  readonly to: string;
+  readonly subject: string;
+  readonly text: string;
+  /** The designed version. The plain text stands in wherever it cannot be shown. */
+  readonly html?: string;
 }
 
 export interface Mailer {
-  readonly send: (message: { readonly to: string; readonly subject: string; readonly text: string }) => Promise<void>;
+  readonly send: (message: Email) => Promise<void>;
 }
 
-/** The plain-text email the owner receives. Every line is something needed to pack and dispatch the order. */
-export function ownerMessage(notice: OwnerNotice, to: string): { to: string; subject: string; text: string } {
+/** The email the owner receives. Every line is something needed to pack and dispatch the order. */
+export function ownerMessage(notice: OwnerNotice, to: string): Email {
   const lines = [
     `Order ${notice.orderId} has been paid.`,
     '',
@@ -39,11 +50,11 @@ export function ownerMessage(notice: OwnerNotice, to: string): { to: string; sub
     'Deliver to:',
     notice.deliveryAddress || 'The address was not included. Check the payment record.',
   ];
-  return { to, subject: `Paid order ${notice.orderId}`, text: lines.join('\n') };
+  return { to, subject: `Paid order ${notice.orderId}`, text: lines.join('\n'), html: ownerHtml(notice) };
 }
 
 /** The receipt the buyer receives after paying: what they bought, what they paid, and where it is going. */
-export function buyerMessage(notice: OwnerNotice, to: string): { to: string; subject: string; text: string } {
+export function buyerMessage(notice: OwnerNotice, to: string): Email {
   const lines = [
     'Thank you for your order.',
     '',
@@ -60,7 +71,7 @@ export function buyerMessage(notice: OwnerNotice, to: string): { to: string; sub
     '',
     'Mythic Thread',
   ];
-  return { to, subject: `Your Mythic Thread order ${notice.orderId}`, text: lines.join('\n') };
+  return { to, subject: `Your Mythic Thread order ${notice.orderId}`, text: lines.join('\n'), html: buyerHtml(notice) };
 }
 
 /** Emails the buyer their receipt, if they gave a valid email address and a mailbox is set up. */
@@ -94,7 +105,7 @@ export function resendMailer(apiKey: string, from: string, fetchFn: typeof fetch
       const response = await fetchFn('https://api.resend.com/emails', {
         method: 'POST',
         headers: { 'content-type': 'application/json', authorization: `Bearer ${apiKey}` },
-        body: JSON.stringify({ from, to: message.to, subject: message.subject, text: message.text }),
+        body: JSON.stringify({ from, to: message.to, subject: message.subject, text: message.text, html: message.html }),
       });
       if (!response.ok) {
         const data = (await response.json().catch(() => ({}))) as { message?: unknown };
@@ -125,7 +136,7 @@ export function brevoMailer(apiKey: string, from: string, fetchFn: typeof fetch 
           to: [{ email: message.to }],
           subject: message.subject,
           textContent: message.text,
-          htmlContent: `<p style="white-space:pre-wrap">${escapeHtml(message.text)}</p>`,
+          htmlContent: message.html ?? `<p style="white-space:pre-wrap">${escapeHtml(message.text)}</p>`,
         }),
       });
       if (!response.ok) {
