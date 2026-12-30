@@ -1,5 +1,5 @@
 /**
- * Cashfree's "payment succeeded" message. The signature is checked first, so only genuine messages count.
+ * Cashfree's "payment succeeded" message. A payment message counts only with a valid signature.
  * Cashfree retries a message it did not get a 200 for, so every other outcome is answered with a 200.
  */
 import { verifyWebhook } from './checkout';
@@ -26,13 +26,15 @@ export async function handlePaymentWebhook(
   /** Undoes a claim when the owner could not be told, so the message Cashfree sends again is not taken for a repeat. */
   release?: (orderId: string) => Promise<void>,
 ): Promise<WebhookResult> {
-  if (!secret || !verifyWebhook(raw, timestamp, signature, secret)) return { status: 401, body: 'Bad signature' };
+  const genuine = secret !== '' && verifyWebhook(raw, timestamp, signature, secret);
   let event: Record<string, unknown>;
   try {
-    event = JSON.parse(raw) as Record<string, unknown>;
+    event = (JSON.parse(raw) ?? {}) as Record<string, unknown>;
   } catch {
-    return { status: 400, body: 'Not JSON' };
+    return genuine ? { status: 400, body: 'Not JSON' } : { status: 401, body: 'Bad signature' };
   }
+  // only a payment message is acted on, so only it has to be signed: Cashfree's "test this address" call is answered
+  if (!genuine && event['type'] === 'PAYMENT_SUCCESS_WEBHOOK') return { status: 401, body: 'Bad signature' };
   if (event['type'] !== 'PAYMENT_SUCCESS_WEBHOOK') return { status: 200, body: 'ignored' };
 
   const data = (event['data'] ?? {}) as Record<string, unknown>;
