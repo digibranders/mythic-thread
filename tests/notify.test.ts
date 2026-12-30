@@ -66,6 +66,23 @@ describe('owner notification', () => {
     expect(send).toHaveBeenCalledTimes(2);
   });
 
+  it('answers a test message with no valid signature, and does nothing with it', async () => {
+    const send = vi.fn<Mailer['send']>(async () => undefined);
+    const claim = vi.fn(async () => true);
+    const fulfil = vi.fn(async () => undefined);
+    const body = JSON.stringify({ type: 'WEBHOOK', data: { test_object: { test_key: 'test_value' } } });
+    const result = await handlePaymentWebhook(body, '', '', secret, 'shop@example.com', { send }, fulfil, claim);
+    expect(result).toEqual({ status: 200, body: 'ignored' });
+    expect(send).not.toHaveBeenCalled();
+    expect(claim).not.toHaveBeenCalled();
+    expect(fulfil).not.toHaveBeenCalled();
+  });
+
+  it('refuses an unsigned message that is not readable', async () => {
+    const result = await handlePaymentWebhook('not json', '', '', secret, 'shop@example.com', undefined);
+    expect(result.status).toBe(401);
+  });
+
   it('refuses a message whose signature does not match', async () => {
     const send = vi.fn<Mailer['send']>(async () => undefined);
     const body = paymentMessage('PAYMENT_SUCCESS_WEBHOOK');
