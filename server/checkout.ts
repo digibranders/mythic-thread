@@ -20,6 +20,8 @@ export interface Env {
   /** Simulated payments. Only the local preview sets this. */
   readonly allowMock: boolean;
   readonly siteUrl: string;
+  /** While set, an order for one piece from this email is charged ₹1, to try a real payment. Remove it afterwards. */
+  readonly oneRupeeTestEmail?: string | undefined;
 }
 
 
@@ -100,8 +102,16 @@ export async function createOrder(input: unknown, env: Env, deps: Deps): Promise
   if (items === null) return fail(503, 'Prices are not announced yet.');
   const shipping = shippingFor(customer.country, usesTestPrices(mode));
   if (shipping === null) return fail(503, 'Shipping to that country is not announced yet.');
-  const discount = (await isWelcomeEligible(customer.email.toLowerCase(), deps.store.welcomeEligible)) ? welcomeDiscount(items) : 0;
-  const amount = toCents(items - discount + shipping);
+  // one piece only, so a whole cart can never be had for a rupee
+  const testCharge =
+    currency === 'INR' &&
+    lines.length === 1 &&
+    lines[0]?.quantity === 1 &&
+    env.oneRupeeTestEmail !== undefined &&
+    env.oneRupeeTestEmail.trim().toLowerCase() === customer.email.toLowerCase();
+  const eligible = !testCharge && (await isWelcomeEligible(customer.email.toLowerCase(), deps.store.welcomeEligible));
+  const discount = eligible ? welcomeDiscount(items) : 0;
+  const amount = testCharge ? 1 : toCents(items - discount + shipping);
 
   const id = deps.newId();
   const orderId = `MT-${id}`;
@@ -116,6 +126,7 @@ export async function createOrder(input: unknown, env: Env, deps: Deps): Promise
       ...lines.map((line) => `${line.quantity} x ${describeLine(line)}`),
       ...(discount > 0 ? [`Welcome discount (${WELCOME_DISCOUNT_PERCENT}%): -${formatMoney(discount, currency)}`] : []),
       ...(shipping > 0 ? [`Shipping: ${formatMoney(shipping, currency)}`] : []),
+      ...(testCharge ? ['Test order, charged ₹1'] : []),
     ],
     ...(discount > 0 ? { discount } : {}),
     status: 'ACTIVE',
