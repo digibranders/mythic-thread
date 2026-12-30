@@ -153,7 +153,10 @@ export function SiteNav() {
               WhatsApp ↗
             </a>
             <a href="/returns" onClick={() => setOpen(false)}>
-              Returns and refunds
+              Refunds and cancellations
+            </a>
+            <a href="/contact" onClick={() => setOpen(false)}>
+              Contact us
             </a>
           </div>
           <div>

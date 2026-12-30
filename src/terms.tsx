@@ -84,7 +84,7 @@ export function Terms() {
         <h2>7. Returns, exchanges and refunds</h2>
         <p>
           Size exchanges, replacements and refunds are governed by our{' '}
-          <a href="/returns">Refund Policy</a>, which forms part of these terms.
+          <a href="/returns">Refund and Cancellation Policy</a>, which forms part of these terms.
         </p>
       </section>
 
