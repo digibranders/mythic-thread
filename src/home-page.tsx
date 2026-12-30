@@ -102,7 +102,8 @@ export function HomePage() {
             <a data-wa href="#" target="_blank" rel="noopener noreferrer">
               WhatsApp ↗
             </a>
-            <a href="/returns">Returns and refunds</a>
+            <a href="/returns">Refunds and cancellations</a>
+            <a href="/contact">Contact us</a>
           </div>
           <div>
             <h3>Follow us</h3>
@@ -409,7 +410,7 @@ export function HomePage() {
               </li>
               <li>
                 <a href="/returns" data-hover>
-                  Returns and refunds
+                  Refunds and cancellations
                 </a>
               </li>
               <li>
@@ -420,6 +421,11 @@ export function HomePage() {
               <li>
                 <a href="/terms" data-hover>
                   Terms and conditions
+                </a>
+              </li>
+              <li>
+                <a href="/contact" data-hover>
+                  Contact us
                 </a>
               </li>
             </ul>

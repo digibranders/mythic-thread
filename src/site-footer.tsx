@@ -36,7 +36,7 @@ export function SiteFooter() {
             </li>
             <li>
               <a href="/returns" data-hover>
-                Returns and refunds
+                Refunds and cancellations
               </a>
             </li>
             <li>
@@ -47,6 +47,11 @@ export function SiteFooter() {
             <li>
               <a href="/terms" data-hover>
                 Terms and conditions
+              </a>
+            </li>
+            <li>
+              <a href="/contact" data-hover>
+                Contact us
               </a>
             </li>
           </ul>

@@ -1,16 +1,17 @@
 import { whatsappUrl } from './contact';
 import { PolicyLayout } from './policy-layout';
 
+const CANCEL_MESSAGE = 'Hi Mythic Thread, I would like to cancel my order. My order number is ';
 const START_RETURN_MESSAGE = 'Hi Mythic Thread, I would like to start a return or exchange. My order number is ';
 
 /** The shop's return, exchange and refund policy. Its own page, linked from the shop footer and the sketchbook footer. */
 export function Returns() {
   return (
     <PolicyLayout
-      title="Refund Policy"
+      title="Refund and Cancellation Policy"
       lead={
         <>
-          At Mythic Thread, every piece is crafted and printed with care. If your order isn’t quite right, please review our return and exchange guidelines below.
+          At Mythic Thread, every piece is crafted and printed with care. If your order isn’t quite right, please review our cancellation, return and exchange guidelines below.
         </>
       }
     >
@@ -18,6 +19,7 @@ export function Returns() {
       <section>
         <h2>1. 7-Day Return &amp; Claim Window</h2>
         <ul>
+          <li>Returns are accepted only with our approval, and only for a size change or damage to the print or the material.</li>
           <li>
             All requests for size exchanges, damaged items, or printing defects must be submitted within 7 calendar days of the delivery date recorded on your tracking
             information.
@@ -54,8 +56,8 @@ export function Returns() {
             Any printing defect, misprint, or physical damage present upon arrival qualifies for a free replacement, provided it is reported within the 7-day window.
           </li>
           <li>
-            Before shipping the item back, please send us clear photos or a short video showing the defect and the outer packaging so we can approve your replacement
-            right away. The item must be returned with the purchase receipt per our return instructions.
+            Before shipping the item back, please send us clear photos and a video showing the damage and the outer packaging so we can approve your replacement
+            right away. Damage claims without proper photos and video will not be accepted. The item must be returned with the purchase receipt per our return instructions.
           </li>
         </ul>
       </section>
@@ -123,9 +125,27 @@ export function Returns() {
             </a>{' '}
             within 7 days of delivery with your order number and purchase receipt.
           </li>
-          <li>State whether you need a size exchange (include your desired size) or a defect replacement (attach clear photos of the issue).</li>
+          <li>State whether you need a size exchange (include your desired size) or a damage replacement (attach clear photos and a video of the damage).</li>
           <li>Wait for our team to confirm approval and send your return shipping instructions before dispatching the parcel.</li>
         </ol>
+      </section>
+
+      <section>
+        <h2>11. Cancelling an Order</h2>
+        <ul>
+          <li>You can cancel an order within 1 hour of placing it, for a full refund to your original payment method.</li>
+          <li>
+            After 1 hour the order goes into production, and it cannot be cancelled or refunded. Damaged or misprinted pieces are still covered, as set out above.
+          </li>
+          <li>
+            To cancel,{' '}
+            <a href={whatsappUrl(CANCEL_MESSAGE)} target="_blank" rel="noopener noreferrer">
+              message us on WhatsApp
+            </a>{' '}
+            with your order number.
+          </li>
+          <li>Refunds for cancelled orders are made as soon as the bank clears the payment, within 72 hours.</li>
+        </ul>
       </section>
     </PolicyLayout>
   );
