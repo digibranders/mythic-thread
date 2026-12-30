@@ -92,8 +92,8 @@ export const PIECES: Readonly<Record<Product, Piece>> = {
       {
         id: 'crop',
         name: 'Crop top',
-        // no price given yet
-        price: { inr: null, usd: null },
+        // no dollar price given yet
+        price: { inr: 2300, usd: null },
         sizes: ['XS', 'S', 'M', 'L', 'XL', '2XL'],
         usual: 'M',
         rows: [

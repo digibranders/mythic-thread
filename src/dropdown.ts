@@ -4,8 +4,22 @@
  * arrows move, Enter or Space chooses, Escape closes.
  */
 
+import { flagFor } from './flag';
+
 const CHEVRON =
   '<svg class="dd__chevron" viewBox="0 0 12 8" width="12" height="8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>';
+
+/** An option as shown: its flag, when it stands for a country, then its name. The flag is decoration, so it is not read out. */
+function label(option: HTMLOptionElement): Node[] {
+  const name = document.createTextNode(option.text);
+  const flag = flagFor(option.value);
+  if (!flag) return [name];
+  const mark = document.createElement('span');
+  mark.className = 'dd__flag';
+  mark.setAttribute('aria-hidden', 'true');
+  mark.textContent = flag;
+  return [mark, name];
+}
 
 export function enhanceSelect(select: HTMLSelectElement): void {
   const id = select.id || 'select';
@@ -35,7 +49,7 @@ export function enhanceSelect(select: HTMLSelectElement): void {
     li.className = 'dd__option';
     li.id = `${id}-option-${index}`;
     li.setAttribute('role', 'option');
-    li.textContent = option.text;
+    li.append(...label(option));
     return li;
   });
   list.append(...items);
@@ -48,7 +62,8 @@ export function enhanceSelect(select: HTMLSelectElement): void {
   let active = Math.max(0, select.selectedIndex);
 
   const paint = (): void => {
-    if (value) value.textContent = options[select.selectedIndex]?.text ?? '';
+    const chosen = options[select.selectedIndex];
+    value?.replaceChildren(...(chosen ? label(chosen) : []));
     items.forEach((li, index) => {
       li.setAttribute('aria-selected', String(index === select.selectedIndex));
       li.classList.toggle('is-selected', index === select.selectedIndex);

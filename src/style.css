@@ -2857,6 +2857,9 @@ html, body, .wear, .shop, .manifesto, .maker {
   white-space: nowrap;
   text-overflow: ellipsis;
 }
+.dd__flag {
+  margin-right: 10px;
+}
 .dd__list {
   position: absolute;
   top: calc(100% + 6px);
@@ -3428,11 +3431,16 @@ html, body, .wear, .shop, .manifesto, .maker {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+/* the saving, just above Pay: green, so it reads as good news and not as an error */
 .checkout__discount {
-  margin: 0;
+  margin: 0 0 8px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: rgba(46, 107, 62, 0.1);
+  color: #2e6b3e;
   font-size: 13px;
   font-weight: 500;
-  color: var(--terracotta-deep);
+  text-align: center;
 }
 @media (min-width: 700px) {
   .welcome {

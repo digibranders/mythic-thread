@@ -15,12 +15,12 @@ describe('prices by fit and size', () => {
     expect(fitPrice('tee', 'kids', '13-14y').inr).toBe(2650);
   });
 
-  it('leaves the crop top unpriced until a price is given', () => {
-    expect(fitPrice('tee', 'crop', 'M').inr).toBeNull();
+  it('prices the crop top in rupees', () => {
+    expect(fitPrice('tee', 'crop', 'M').inr).toBe(2300);
   });
 
   it('shows the lowest price as "From" when a piece has several prices', () => {
-    expect(formatStartingPrice('tee', 'INR')).toBe('From ₹2,450');
+    expect(formatStartingPrice('tee', 'INR')).toBe('From ₹2,300');
     expect(formatStartingPrice('hoodie', 'INR')).toBe('₹4,850');
     expect(formatStartingPrice('tee', 'USD')).toBe('From $25');
     expect(formatStartingPrice('hoodie', 'USD')).toBe('$50');

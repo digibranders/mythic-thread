@@ -32,9 +32,10 @@ function deps(fetcher: typeof fetch = vi.fn()): Deps & { saved: OrderRecord[] } 
 
 describe('pricing', () => {
   it('has no price until one is set, unless test prices are on', () => {
-    // the crop top has no price yet; the regular tee and the kids sizes have one
-    expect(unitPrice('tee', 'crop', 'M', 'INR', false)).toBeNull();
-    expect(unitPrice('tee', 'crop', 'M', 'INR', true)).toBe(999);
+    // the crop top has no dollar price yet, so only a test mode can sell it abroad
+    expect(unitPrice('tee', 'crop', 'M', 'USD', false)).toBeNull();
+    expect(unitPrice('tee', 'crop', 'M', 'USD', true)).toBe(20);
+    expect(unitPrice('tee', 'crop', 'M', 'INR', false)).toBe(2300);
     expect(unitPrice('tee', 'regular', 'M', 'INR', false)).toBe(2750);
     expect(unitPrice('tee', 'kids', '36-48m', 'INR', false)).toBe(2450);
     expect(unitPrice('tee', 'kids', '5-6y', 'INR', false)).toBe(2650);
